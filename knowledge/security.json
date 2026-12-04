@@ -1,10 +1,241 @@
+
 [
   {
+    "id": "CWE-79",
+    "name": "Cross-Site Scripting",
+    "indicators": [
+      "innerHTML",
+      "outerHTML",
+      "document.write",
+      "dangerouslySetInnerHTML",
+      "Unescaped EJS output"
+    ],
+    "validation": [
+      "Trace the origin of the input",
+      "Check whether the input is attacker-controlled",
+      "Check sanitization and output encoding"
+    ],
+    "remediation": "Use context-aware output encoding or safe DOM APIs.",
+    "source": "https://cwe.mitre.org/data/definitions/79.html"
+  },
+  {
     "id": "CWE-89",
-    "condition": "Requête SQL construite avec une entrée non fiable",
-    "exceptions": "Requête paramétrée",
-    "verification": "Remonter à la provenance des valeurs",
-    "correction": "Utiliser des requêtes paramétrées",
-    "url": "https://cwe.mitre.org/data/definitions/89.html"
+    "name": "SQL Injection",
+    "indicators": [
+      "SQL string concatenation",
+      "SQL template literals",
+      "Dynamic queries using request parameters"
+    ],
+    "validation": [
+      "Trace input from req.body, req.query or req.params",
+      "Check parameterized queries",
+      "Check database API usage"
+    ],
+    "remediation": "Use parameterized queries and prepared statements.",
+    "source": "https://cwe.mitre.org/data/definitions/89.html"
+  },
+  {
+    "id": "CWE-798",
+    "name": "Hardcoded Credentials",
+    "indicators": [
+      "Hardcoded passwords",
+      "API keys",
+      "Authentication tokens",
+      "JWT signing secrets"
+    ],
+    "validation": [
+      "Distinguish placeholders from credentials",
+      "Determine how the value is used",
+      "Do not assume public browser keys are unrestricted",
+      "Never test or expose the credential"
+    ],
+    "remediation": "Use secure secret management and rotate exposed credentials when necessary.",
+    "source": "https://cwe.mitre.org/data/definitions/798.html"
+  },
+  {
+    "id": "CWE-78",
+    "name": "OS Command Injection",
+    "indicators": [
+      "child_process.exec",
+      "execSync",
+      "spawn with shell enabled"
+    ],
+    "validation": [
+      "Trace untrusted input into command arguments",
+      "Check whether a shell interprets the input"
+    ],
+    "remediation": "Avoid shell execution and use validated arguments.",
+    "source": "https://cwe.mitre.org/data/definitions/78.html"
+  },
+  {
+    "id": "CWE-22",
+    "name": "Path Traversal",
+    "indicators": [
+      "User-controlled file paths",
+      "Dynamic fs.readFile paths",
+      "Dynamic res.sendFile paths"
+    ],
+    "validation": [
+      "Check path normalization",
+      "Check containment within the allowed directory",
+      "Check symbolic link handling"
+    ],
+    "remediation": "Restrict resolved paths to an approved directory.",
+    "source": "https://cwe.mitre.org/data/definitions/22.html"
+  },
+  {
+    "id": "CWE-862",
+    "name": "Missing Authorization",
+    "indicators": [
+      "Sensitive routes without authorization",
+      "Administrative endpoints",
+      "Unrestricted resource modification"
+    ],
+    "validation": [
+      "Inspect route-level and global middleware",
+      "Check roles and permissions",
+      "Identify the protected operation"
+    ],
+    "remediation": "Enforce server-side authorization for protected operations.",
+    "source": "https://cwe.mitre.org/data/definitions/862.html"
+  },
+  {
+    "id": "CWE-639",
+    "name": "Authorization Bypass Through User-Controlled Key",
+    "indicators": [
+      "User-controlled resource identifiers",
+      "Database lookups by req.params.id",
+      "Updates or deletions using supplied IDs"
+    ],
+    "validation": [
+      "Check resource ownership",
+      "Check authorization before accessing the resource"
+    ],
+    "remediation": "Verify that the authenticated user is authorized to access each resource.",
+    "source": "https://cwe.mitre.org/data/definitions/639.html"
+  },
+  {
+    "id": "CWE-352",
+    "name": "Cross-Site Request Forgery",
+    "indicators": [
+      "State-changing endpoints",
+      "Cookie-based authentication",
+      "Missing CSRF protections"
+    ],
+    "validation": [
+      "Check authentication mechanism",
+      "Check CSRF tokens and origin validation",
+      "Check cookie SameSite configuration"
+    ],
+    "remediation": "Apply appropriate CSRF protection to state-changing operations.",
+    "source": "https://cwe.mitre.org/data/definitions/352.html"
+  },
+  {
+    "id": "CWE-942",
+    "name": "Permissive Cross-domain Security Policy",
+    "indicators": [
+      "Wildcard CORS",
+      "Reflected Origin headers",
+      "Overly permissive allowed origins"
+    ],
+    "validation": [
+      "Check credential handling",
+      "Determine whether sensitive resources are exposed",
+      "Distinguish public endpoints from private endpoints"
+    ],
+    "remediation": "Restrict cross-origin access according to application requirements.",
+    "source": "https://cwe.mitre.org/data/definitions/942.html"
+  },
+  {
+    "id": "CWE-20",
+    "name": "Improper Input Validation",
+    "indicators": [
+      "Unvalidated request bodies",
+      "Unchecked query parameters",
+      "Missing type or range validation"
+    ],
+    "validation": [
+      "Check validation middleware",
+      "Identify a concrete security consequence",
+      "Avoid duplicate findings for the same root cause"
+    ],
+    "remediation": "Validate untrusted input using explicit schemas and constraints.",
+    "source": "https://cwe.mitre.org/data/definitions/20.html"
+  },
+  {
+    "id": "CWE-916",
+    "name": "Insufficient Password Hashing Effort",
+    "indicators": [
+      "Plain SHA256 for passwords",
+      "MD5 password hashing",
+      "SHA1 password hashing"
+    ],
+    "validation": [
+      "Confirm that the value is a password",
+      "Check salt and computational cost",
+      "Distinguish password hashing from checksums"
+    ],
+    "remediation": "Use Argon2id, scrypt or an appropriately configured password hashing algorithm.",
+    "source": "https://cwe.mitre.org/data/definitions/916.html"
+  },
+  {
+    "id": "CWE-614",
+    "name": "Sensitive Cookie Without Secure Attribute",
+    "indicators": [
+      "Session cookies without secure flag",
+      "Insecure cookie configuration"
+    ],
+    "validation": [
+      "Inspect session configuration",
+      "Check production and HTTPS settings"
+    ],
+    "remediation": "Set Secure on sensitive cookies in HTTPS deployments.",
+    "source": "https://cwe.mitre.org/data/definitions/614.html"
+  },
+  {
+    "id": "CWE-598",
+    "name": "Sensitive Information in Query Strings",
+    "indicators": [
+      "Sensitive data in URL parameters",
+      "GET forms collecting personal data",
+      "Tokens in query strings"
+    ],
+    "validation": [
+      "Identify the sensitive information",
+      "Check form submission behavior",
+      "Check possible exposure through logs and browser history"
+    ],
+    "remediation": "Keep sensitive information out of URLs.",
+    "source": "https://cwe.mitre.org/data/definitions/598.html"
+  },
+  {
+    "id": "SRI",
+    "name": "Missing Subresource Integrity",
+    "indicators": [
+      "External CDN scripts without integrity"
+    ],
+    "validation": [
+      "Confirm the resource is externally hosted",
+      "Check whether integrity verification is feasible",
+      "Treat this as a conditional supply-chain risk"
+    ],
+    "remediation": "Use Subresource Integrity for applicable fixed external resources or vetted local copies.",
+    "source": "https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity"
+  },
+  {
+    "id": "CWE-1395",
+    "name": "Dependency on Vulnerable Third-Party Component",
+    "indicators": [
+      "Potentially vulnerable dependency versions",
+      "Outdated packages"
+    ],
+    "validation": [
+      "Identify exact versions from lockfiles",
+      "Verify against OSV or another vulnerability database",
+      "Never invent CVE identifiers",
+      "Distinguish affected versions from actual exploitability"
+    ],
+    "remediation": "Update to a verified patched version.",
+    "source": "https://cwe.mitre.org/data/definitions/1395.html"
   }
 ]

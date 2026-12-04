@@ -1,7 +1,20 @@
-.venv/
+# Clones des projets audites : contenu local uniquement.
+targets/
+
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Secrets
 .env
 .env.*
-targets/
+
+# Logs bruts pouvant contenir des secrets
 logs/
+
+# Editeurs et systemes
+.DS_Store
+Thumbs.db

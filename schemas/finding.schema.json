@@ -1,125 +1,133 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "axis",
-    "title",
-    "severity",
-    "status",
-    "confidence",
-    "file",
-    "line_start",
-    "line_end",
-    "evidence",
-    "description",
-    "impact",
-    "reference",
-    "recommendation",
-    "suggested_fix",
-    "detected_by"
-  ],
-  "properties": {
-    "id": {
-      "type": "string",
-      "minLength": 1
-    },
-    "axis": {
-      "enum": [
-        "security",
-        "accessibility",
-        "green-it"
-      ]
-    },
-    "title": {
-      "type": "string",
-      "minLength": 1
-    },
-    "severity": {
-      "enum": [
-        "critical",
-        "major",
-        "minor"
-      ]
-    },
-    "status": {
-      "enum": [
-        "confirmed",
-        "suspected"
-      ]
-    },
-    "confidence": {
-      "enum": [
-        "high",
-        "medium",
-        "low"
-      ]
-    },
-    "file": {
-      "type": "string",
-      "minLength": 1
-    },
-    "line_start": {
-      "type": [
-        "integer",
-        "null"
-      ],
-      "minimum": 1
-    },
-    "line_end": {
-      "type": [
-        "integer",
-        "null"
-      ],
-      "minimum": 1
-    },
-    "evidence": {
-      "type": "string",
-      "minLength": 1
-    },
-    "description": {
-      "type": "string",
-      "minLength": 1
-    },
-    "impact": {
-      "type": "string",
-      "minLength": 1
-    },
-    "reference": {
-      "type": [
-        "object",
-        "null"
-      ],
+  "$id": "https://auditai.local/schemas/finding.schema.json",
+  "title": "AuditAI - contrat JSON commun",
+  "description": "Source unique du contrat (constitution, article 1). La racine valide un finding. Pour valider la réponse complète d'un agent, utiliser $defs/agent_response. Toute modification se décide à trois.",
+  "$ref": "#/$defs/finding",
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "description": "Un problème détecté sur un des trois axes.",
+      "additionalProperties": false,
       "required": [
-        "id",
-        "url"
+        "axis",
+        "title",
+        "severity",
+        "status",
+        "confidence",
+        "file",
+        "line_start",
+        "line_end",
+        "evidence",
+        "description",
+        "impact",
+        "reference",
+        "recommendation",
+        "suggested_fix",
+        "detected_by"
       ],
       "properties": {
         "id": {
           "type": "string",
-          "minLength": 1
+          "description": "Identifiant unique attribué par l'orchestrateur après déduplication. Absent dans la sortie des agents."
         },
-        "url": {
+        "axis": {
+          "enum": ["security", "accessibility", "green-it"]
+        },
+        "title": {
           "type": "string",
           "minLength": 1
+        },
+        "severity": {
+          "enum": ["critical", "major", "minor"]
+        },
+        "status": {
+          "enum": ["confirmed", "suspected"]
+        },
+        "confidence": {
+          "enum": ["high", "medium", "low"]
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?![/\\\\]|[A-Za-z]:)",
+          "description": "Chemin relatif à la racine du dépôt cible (jamais absolu). Le validator vérifie qu'il reste dans le dépôt."
+        },
+        "line_start": {
+          "type": ["integer", "null"],
+          "minimum": 1,
+          "description": "Première ligne, à partir de 1. null si le problème porte sur un asset entier."
+        },
+        "line_end": {
+          "type": ["integer", "null"],
+          "minimum": 1,
+          "description": "Dernière ligne, à partir de 1. Le validator vérifie que line_end >= line_start."
+        },
+        "evidence": {
+          "type": "string",
+          "description": "Extrait réel du fichier ou mesure réelle, avec les secrets masqués."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "impact": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reference": {
+          "description": "Référence issue du catalogue knowledge/*.json ou d'une réponse OSV vérifiée. null si elle n'est pas vérifiée.",
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "url"],
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "url": { "type": "string", "format": "uri" }
+              }
+            }
+          ]
+        },
+        "recommendation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "suggested_fix": {
+          "type": ["string", "null"]
+        },
+        "detected_by": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Origine de la détection, par exemple llm, gitleaks, semgrep, osv ou python."
         }
       }
     },
-    "recommendation": {
-      "type": "string",
-      "minLength": 1
-    },
-    "suggested_fix": {
-      "type": [
-        "string",
-        "null"
-      ]
-    },
-    "detected_by": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "minLength": 1
+    "agent_response": {
+      "type": "object",
+      "description": "Réponse d'un agent (sécurité, accessibilité ou Green IT). Une liste findings vide signifie « rien trouvé », une panne va dans errors (constitution, article 2).",
+      "additionalProperties": false,
+      "required": ["findings", "analyzed_files", "limitations", "errors"],
+      "properties": {
+        "findings": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/finding" }
+        },
+        "analyzed_files": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "limitations": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "errors": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
       }
     }
   }

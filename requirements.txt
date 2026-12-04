@@ -1,4 +1,6 @@
+ollama
 requests
 beautifulsoup4
-pillow
-jsonschema
+Pillow
+jsonschema>=4.21,<5
+pytest>=8,<9

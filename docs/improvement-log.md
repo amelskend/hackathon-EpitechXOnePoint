@@ -1,7 +1,13 @@
 # Journal des améliorations
 
-| Date/heure | Dépôt | Erreur | Cause | Règle modifiée | Test ajouté | Avant/après | Commit |
+Une ligne par amélioration générique (specs/Plan.md §8, constitution article 8).
+Aucune règle ne doit citer un chemin ni une réponse propre aux dépôts évalués.
+
+| Date/heure | Dépôt d'entraînement | Erreur observée | Cause | Règle modifiée | Test ajouté | Résultat avant/après | Commit |
 |---|---|---|---|---|---|---|---|
 
-## Décision D1
-2026-12-04 : bascule vers l' API Ollama locale. Mesure : `opencode run` avec `qwen3.5:4b` (agent green-it, 100 % CPU) a échoué avec « Timed out waiting for response headers », aucune réponse exploitable.
+## Décisions
+
+| Date/heure | Décision | Mesure qui la justifie |
+|---|---|---|
+| | D1 : OpenCode ou API Ollama directe | TODO (T00) : durée et qualité du JSON mesurées |

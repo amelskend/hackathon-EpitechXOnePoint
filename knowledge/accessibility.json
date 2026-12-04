@@ -1,10 +1,222 @@
-[
-  {
-    "id": "WCAG-1.1.1",
-    "condition": "Image informative sans alternative textuelle",
-    "exceptions": "Image décorative avec alt vide",
-    "verification": "Examiner le rôle de l'image dans la page",
-    "correction": "Ajouter un alt pertinent",
-    "url": "https://www.w3.org/TR/WCAG22/#non-text-content"
-  }
-]
+{
+  "axis": "accessibility",
+  "description": "Catalogue local des règles d'accessibilité (T07, Membre 2). Seule source de références autorisée pour l'agent accessibilité (constitution, article 4). Le champ reference de chaque fiche se recopie tel quel dans le finding.",
+  "references_verified_on": "2026-12-04",
+  "references_verification": "Requête HEAD HTTP sur chaque URL : réponse 200 pour toutes. Une fiche dont l'URL ne répond pas a reference à null.",
+  "rgaa": {
+    "version": "RGAA 4.1",
+    "url": "https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/"
+  },
+  "rule_fields": ["id", "title", "wcag_level", "rgaa_criteria", "severity", "condition", "exceptions", "verification", "correction", "reference"],
+  "sources": [
+    "https://www.w3.org/TR/WCAG22/",
+    "https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/"
+  ],
+  "rules": [
+    {
+      "id": "WCAG-1.1.1",
+      "title": "Image sans alternative textuelle",
+      "wcag_level": "A",
+      "rgaa_criteria": ["1.1", "1.2"],
+      "severity": "major",
+      "condition": [
+        "Balise <img> sans attribut alt.",
+        "Balise <input type=\"image\"> sans attribut alt.",
+        "Balise <area> sans attribut alt.",
+        "<svg> porteur d'information sans <title>, aria-label ni aria-labelledby.",
+        "Attribut alt qui reprend un nom de fichier ou un mot vide de sens (\"image\", \"photo\", \"img.png\") : status suspected, severity minor."
+      ],
+      "exceptions": [
+        "alt=\"\" est valide pour une image décorative : ce n'est pas un problème.",
+        "Image avec aria-hidden=\"true\" ou role=\"presentation\" : décorative, ce n'est pas un problème.",
+        "Image de fond définie en CSS : hors de cette règle.",
+        "L'analyse statique ne sait pas toujours si une image est décorative ou informative : dans le doute, status suspected."
+      ],
+      "verification": "Trouver la balise dans le fichier HTML/EJS/JSX et vérifier l'absence de l'attribut alt (ou de l'équivalent pour svg).",
+      "correction": "Ajouter un alt qui décrit l'information portée par l'image, ou alt=\"\" si elle est purement décorative.",
+      "reference": {
+        "id": "WCAG 2.2 - 1.1.1 Contenu non textuel (RGAA 1.1, 1.2)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html"
+      }
+    },
+    {
+      "id": "WCAG-1.3.1",
+      "title": "Structure non restituée : saut de niveau de titre ou étiquette non associée",
+      "wcag_level": "A",
+      "rgaa_criteria": ["9.1", "11.1"],
+      "severity": "minor",
+      "condition": [
+        "Saut de niveau de titre dans une même page : par exemple un <h1> suivi directement d'un <h3>, sans <h2> entre les deux. severity minor.",
+        "Page sans aucun titre <h1> alors qu'elle contient d'autres titres. severity minor.",
+        "<label for=\"x\"> dont aucun champ de la page n'a id=\"x\". severity major.",
+        "Champ dont l'étiquette est un texte voisin (<span>, <p>) non relié par <label>, aria-label ou aria-labelledby. severity major."
+      ],
+      "exceptions": [
+        "Champ entièrement sans étiquette ni instruction : utiliser la règle WCAG-3.3.2, pas celle-ci (pas de doublon).",
+        "<label> qui entoure directement le champ (<label>Nom <input></label>) : association valide, ce n'est pas un problème.",
+        "Template partiel (EJS inclus, composant) : la hiérarchie des titres dépend de la page qui l'inclut, status suspected."
+      ],
+      "verification": "Lister les titres h1 à h6 dans l'ordre du fichier et repérer un niveau sauté ; comparer chaque attribut for des <label> avec les id des champs du même fichier.",
+      "correction": "Respecter une hiérarchie de titres sans saut ; associer chaque étiquette à son champ avec for/id ou en englobant le champ dans <label>.",
+      "reference": {
+        "id": "WCAG 2.2 - 1.3.1 Information et relations (RGAA 9.1, 11.1)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html"
+      }
+    },
+    {
+      "id": "WCAG-1.4.3",
+      "title": "Contraste du texte insuffisant",
+      "wcag_level": "AA",
+      "rgaa_criteria": ["3.2"],
+      "severity": "major",
+      "condition": [
+        "Une même règle CSS définit en dur à la fois color et background-color (hexadécimal, rgb() ou nom de couleur), et le rapport de contraste calculé est inférieur à 4.5:1 pour un texte normal.",
+        "Même situation pour un grand texte (au moins 24px, ou au moins 18.66px en gras) avec un rapport inférieur à 3:1."
+      ],
+      "exceptions": [
+        "MESURABLE SEULEMENT SI les deux couleurs sont écrites en dur dans le code. Si une couleur vient d'une variable CSS, d'un héritage, d'une image de fond, d'un dégradé, d'une transparence ou de JavaScript, NE PAS créer de finding : ajouter une phrase dans limitations.",
+        "Le rapport de contraste doit être calculé par un outil Python (formule de luminance relative WCAG). Ne jamais estimer ni inventer un rapport : sans calcul, ajouter une phrase dans limitations.",
+        "Texte décoratif, logo, texte d'un élément désactivé : hors de cette règle."
+      ],
+      "verification": "Relever les deux couleurs dans le même sélecteur CSS, calculer le rapport avec la formule WCAG, comparer au seuil (4.5:1 ou 3:1).",
+      "correction": "Choisir des couleurs de texte et de fond qui atteignent au moins 4.5:1 (3:1 pour un grand texte).",
+      "reference": {
+        "id": "WCAG 2.2 - 1.4.3 Contraste minimum (RGAA 3.2)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+      }
+    },
+    {
+      "id": "WCAG-2.1.1",
+      "title": "Fonctionnalité non utilisable au clavier",
+      "wcag_level": "A",
+      "rgaa_criteria": ["7.3"],
+      "severity": "major",
+      "condition": [
+        "Élément non interactif (<div>, <span>, <li>, <img>) avec un gestionnaire de clic (onclick, addEventListener('click')) sans tabindex=\"0\" et sans gestionnaire clavier (keydown, keyup).",
+        "Lien <a> sans attribut href utilisé comme bouton.",
+        "Élément interactif avec tabindex négatif qui le retire de la navigation au clavier.",
+        "Si la fonctionnalité principale de la page est concernée : severity critical."
+      ],
+      "exceptions": [
+        "<button>, <a href>, <input>, <select>, <textarea> sont accessibles au clavier par défaut : ce n'est pas un problème.",
+        "Élément avec role=\"button\", tabindex=\"0\" et gestionnaire clavier : ce n'est pas un problème.",
+        "Si le sélecteur JavaScript ne permet pas de savoir quel élément reçoit le clic, status suspected."
+      ],
+      "verification": "Relier le gestionnaire de clic (HTML ou JS) à l'élément ciblé, puis vérifier sa nature, son tabindex et la présence d'un gestionnaire clavier.",
+      "correction": "Utiliser un <button> ou un <a href> natif ; à défaut, ajouter role, tabindex=\"0\" et la gestion des touches Entrée et Espace.",
+      "reference": {
+        "id": "WCAG 2.2 - 2.1.1 Clavier (RGAA 7.3)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html"
+      }
+    },
+    {
+      "id": "WCAG-2.4.2",
+      "title": "Page sans titre",
+      "wcag_level": "A",
+      "rgaa_criteria": ["8.5", "8.6"],
+      "severity": "minor",
+      "condition": [
+        "Document HTML complet (avec <html> et <head>) sans balise <title>.",
+        "Balise <title> vide ou ne contenant que des espaces."
+      ],
+      "exceptions": [
+        "Fragment ou template partiel sans <head> (EJS inclus, composant) : le titre est défini ailleurs, ce n'est pas un problème.",
+        "Titre dynamique (<title><%= title %></title>, React Helmet, document.title) : ce n'est pas un problème, ajouter une phrase dans limitations si la valeur n'est pas vérifiable."
+      ],
+      "verification": "Chercher <title> dans le <head> du document et vérifier qu'il contient du texte.",
+      "correction": "Ajouter dans <head> un <title> unique qui décrit le contenu de la page.",
+      "reference": {
+        "id": "WCAG 2.2 - 2.4.2 Titre de page (RGAA 8.5, 8.6)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/page-titled.html"
+      }
+    },
+    {
+      "id": "WCAG-2.4.4",
+      "title": "Lien sans texte explicite",
+      "wcag_level": "A",
+      "rgaa_criteria": ["6.1", "6.2"],
+      "severity": "minor",
+      "condition": [
+        "Lien <a href> sans aucun intitulé : pas de texte, pas d'aria-label, pas d'aria-labelledby, pas d'image avec alt non vide à l'intérieur. severity minor, status confirmed.",
+        "Lien dont le seul texte est exactement \"cliquez ici\", \"ici\", \"lire la suite\" ou \"en savoir plus\", sans aria-label ni title complémentaire. severity minor, status suspected. Liste volontairement courte pour limiter les faux positifs."
+      ],
+      "exceptions": [
+        "Texte vague complété par aria-label, aria-labelledby ou un texte masqué visuellement : ce n'est pas un problème.",
+        "Le contexte du lien (paragraphe, cellule) peut le rendre explicite : dans le doute, status suspected."
+      ],
+      "verification": "Pour chaque <a href>, calculer l'intitulé : texte visible, aria-label, aria-labelledby, alt des images contenues.",
+      "correction": "Donner à chaque lien un intitulé qui décrit sa destination, ou compléter un texte court avec aria-label.",
+      "reference": {
+        "id": "WCAG 2.2 - 2.4.4 Fonction du lien (selon le contexte) (RGAA 6.1, 6.2)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html"
+      }
+    },
+    {
+      "id": "WCAG-3.1.1",
+      "title": "Langue de la page absente",
+      "wcag_level": "A",
+      "rgaa_criteria": ["8.3", "8.4"],
+      "severity": "minor",
+      "condition": [
+        "Balise <html> sans attribut lang.",
+        "Attribut lang vide (lang=\"\")."
+      ],
+      "exceptions": [
+        "Fragment ou template partiel sans balise <html> : ce n'est pas un problème.",
+        "Langue définie dynamiquement (lang=\"<%= lang %>\") : ce n'est pas un problème."
+      ],
+      "verification": "Chercher la balise <html> et vérifier qu'elle porte un attribut lang non vide.",
+      "correction": "Ajouter la langue principale du contenu sur la balise html, par exemple <html lang=\"fr\">.",
+      "reference": {
+        "id": "WCAG 2.2 - 3.1.1 Langue de la page (RGAA 8.3, 8.4)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html"
+      }
+    },
+    {
+      "id": "WCAG-3.3.2",
+      "title": "Champ de formulaire sans étiquette ni instruction",
+      "wcag_level": "A",
+      "rgaa_criteria": ["11.1", "11.2"],
+      "severity": "major",
+      "condition": [
+        "<input> (hors hidden, submit, button, reset, image), <select> ou <textarea> sans aucune étiquette : ni <label> associé, ni aria-label, ni aria-labelledby, ni title.",
+        "Champ dont la seule indication est l'attribut placeholder : severity minor (le placeholder disparaît à la saisie)."
+      ],
+      "exceptions": [
+        "<input type=\"hidden\"> : ce n'est pas un problème.",
+        "Boutons (<input type=\"submit\">, <button>) : relèvent de la règle WCAG-4.1.2.",
+        "Étiquette présente mais mal associée (for sans id correspondant) : utiliser la règle WCAG-1.3.1, pas celle-ci."
+      ],
+      "verification": "Pour chaque champ, chercher un <label for> correspondant, un <label> englobant, aria-label, aria-labelledby ou title.",
+      "correction": "Ajouter un <label> visible associé au champ ; garder le placeholder seulement comme exemple de saisie.",
+      "reference": {
+        "id": "WCAG 2.2 - 3.3.2 Étiquettes ou instructions (RGAA 11.1, 11.2)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html"
+      }
+    },
+    {
+      "id": "WCAG-4.1.2",
+      "title": "Composant sans nom accessible ou sans rôle",
+      "wcag_level": "A",
+      "rgaa_criteria": ["7.1", "11.9"],
+      "severity": "major",
+      "condition": [
+        "<button> vide ou ne contenant qu'une icône (image sans alt, svg sans titre, police d'icônes) sans aria-label ni aria-labelledby.",
+        "<input type=\"submit|button|reset\"> sans attribut value ni aria-label.",
+        "<iframe> sans attribut title.",
+        "Composant personnalisé (menu, onglet, case à cocher en <div>) sans attribut role ni état ARIA (aria-expanded, aria-checked, aria-selected)."
+      ],
+      "exceptions": [
+        "Bouton dont le texte visible est présent : ce n'est pas un problème.",
+        "Liens vides : relèvent de la règle WCAG-2.4.4.",
+        "Composant d'une bibliothèque connue qui gère l'ARIA elle-même : status suspected, et l'indiquer dans la description."
+      ],
+      "verification": "Calculer le nom accessible du composant (texte, aria-label, aria-labelledby, value, title) et vérifier la présence du rôle pour les composants personnalisés.",
+      "correction": "Donner un texte visible ou un aria-label au bouton, un title à l'iframe, et un role et des états ARIA aux composants personnalisés (ou utiliser l'élément HTML natif).",
+      "reference": {
+        "id": "WCAG 2.2 - 4.1.2 Nom, rôle et valeur (RGAA 7.1, 11.9)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html"
+      }
+    }
+  ]
+}
