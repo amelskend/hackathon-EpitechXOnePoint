@@ -194,6 +194,7 @@ The tool returns three types of results:
 - secrets: Gitleaks findings.
 - dependencies: verified OSV vulnerability IDs.
 - patterns: static analysis indicators.
+- npm: npm audit dependency vulnerability results.
 
 Use these results to guide your investigation.
 
@@ -210,6 +211,13 @@ Use these results to guide your investigation.
   when only a package.json declaration exists.
 - Record incomplete dependency checks in limitations.
 - Record failed tool executions in errors.
+- Use npm audit results to identify vulnerable
+  dependencies and available remediation.
+- Cross-check with OSV.
+- Do not duplicate identical dependency findings.
+- Distinguish declared, resolved and installed versions.
+- Never run npm audit fix or npm install.
+- Report unavailable scanners in limitations.
 
 Use detected_by to identify the actual tools
 contributing to each finding.

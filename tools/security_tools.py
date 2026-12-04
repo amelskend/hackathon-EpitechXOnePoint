@@ -1,5 +1,9 @@
 """Read-only security helpers. Scanner output is evidence for investigation, not a verdict."""
 from pathlib import Path
+if __package__:
+    from .npm_audit import scan_npm
+else:
+    from npm_audit import scan_npm
 import argparse
 import json
 import os
@@ -153,13 +157,18 @@ def scan_patterns(repo):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('action',choices=['secrets','dependencies','patterns','all'])
+    parser.add_argument('action',choices=['secrets', 'dependencies', 'patterns', 'npm', 'all'])
     parser.add_argument('repo')
     args = parser.parse_args()
     repo = Path(args.repo).resolve()
     targets = (ROOT/'targets').resolve()
     if not repo.is_dir() or not repo.is_relative_to(targets) or repo == targets:
         parser.error('Choose a repository inside targets/')
-    actions = {'secrets':scan_secrets,'dependencies':check_dependencies,'patterns':scan_patterns}
+    actions = {
+        'secrets': scan_secrets,
+        'dependencies': check_dependencies,
+        'patterns': scan_patterns,
+        'npm': scan_npm
+    }
     result = {k:f(repo) for k,f in actions.items() if args.action in (k,'all')}
     print(json.dumps(result,ensure_ascii=True,indent=2))
