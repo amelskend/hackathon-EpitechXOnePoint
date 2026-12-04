@@ -2,7 +2,7 @@
 
 - **Dépôt audité** : audit-00-echauffement
 - **Commit audité** : 21e195e820821ffeaf26a27a31693b718ba310be
-- **Date du rapport** : 2026-12-04T13:36:52+00:00
+- **Date du rapport** : 2026-12-04T14:17:26+00:00
 - **Modèle** : qwen3.5:4b, non sollicité pendant cet audit (option --llm absente) (local, via Ollama)
 - **Outils** : beautifulsoup4, python
 
@@ -229,4 +229,10 @@ Aucun finding rejeté par le validator.
 
 ## Fichiers non analysés
 
-Aucun fichier exclu de l'analyse n'a été signalé.
+5 fichier(s) non analysé(s). Liste complète dans coverage.json.
+
+| Raison | Nombre | Exemples |
+|---|---:|---|
+| type « .gitattributes » couvert par aucun outil de contenu | 1 | .gitattributes |
+| documentation, non analysée | 1 | README.md |
+| image : poids mesuré par Green IT, contenu non analysé | 3 | img/devanture.png, img/logo.png, img/separateur.svg |

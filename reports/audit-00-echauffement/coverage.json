@@ -66,7 +66,28 @@
       }
     }
   },
-  "excluded": [],
+  "excluded": [
+    {
+      "file": ".gitattributes",
+      "reason": "type « .gitattributes » couvert par aucun outil de contenu"
+    },
+    {
+      "file": "README.md",
+      "reason": "documentation, non analysée"
+    },
+    {
+      "file": "img/devanture.png",
+      "reason": "image : poids mesuré par Green IT, contenu non analysé"
+    },
+    {
+      "file": "img/logo.png",
+      "reason": "image : poids mesuré par Green IT, contenu non analysé"
+    },
+    {
+      "file": "img/separateur.svg",
+      "reason": "image : poids mesuré par Green IT, contenu non analysé"
+    }
+  ],
   "rejected": [],
   "limitations": [
     "Contrôle des preuves minimal : existence du fichier et des lignes citées ; l'extrait n'est pas recomparé au fichier par un validator complet.",
@@ -75,7 +96,7 @@
   "errors": [],
   "repo": "audit-00-echauffement",
   "commit": "21e195e820821ffeaf26a27a31693b718ba310be",
-  "generated_at": "2026-12-04T13:36:52+00:00",
+  "generated_at": "2026-12-04T14:17:26+00:00",
   "counts": {
     "critical": {
       "security": {

@@ -1,0 +1,162 @@
+{
+  "model": "qwen3.5:4b, non sollicité pendant cet audit (option --llm absente)",
+  "tools": [
+    "beautifulsoup4",
+    "python"
+  ],
+  "axes": {
+    "security": {
+      "status": "analyzed",
+      "analyzed_files": [
+        ".env",
+        ".env.example",
+        "Dockerfile",
+        "package.json",
+        "src/db.js",
+        "src/jobs/rappels.js",
+        "src/middleware/authentification.js",
+        "src/routes/auth.js",
+        "src/routes/export.js",
+        "src/routes/reservations.js",
+        "src/routes/salles.js",
+        "src/server.js",
+        "src/templates/confirmation.html",
+        "src/utils/mail.js",
+        "src/utils/preferences.js"
+      ],
+      "limitations": [
+        "Analyse statique par motifs (expressions régulières) : le flux de données n'est pas suivi d'un fichier à l'autre ; une variable non visible sur la ligne est signalée comme suspectée.",
+        "Dépendances vulnérables (OSV), routes sans autorisation, CSRF et XSS ne sont pas couverts par cette version minimale de l'outil."
+      ],
+      "errors": [],
+      "not_applicable": null,
+      "findings": {
+        "confirmed": 2,
+        "suspected": 4
+      }
+    },
+    "accessibility": {
+      "status": "analyzed",
+      "analyzed_files": [
+        "src/templates/confirmation.html"
+      ],
+      "limitations": [
+        "Contraste (WCAG 1.4.3) mesuré seulement quand color et background-color sont écrits en dur dans la même règle CSS ; héritage et superposition réels non vérifiés.",
+        "Analyse statique du code source : le rendu réel dans le navigateur n'est pas vérifié.",
+        "Focus visible, ordre de tabulation et gestionnaires JavaScript (addEventListener) ne sont pas vérifiés."
+      ],
+      "errors": [],
+      "not_applicable": null,
+      "findings": {
+        "confirmed": 3,
+        "suspected": 1
+      }
+    },
+    "green-it": {
+      "status": "analyzed",
+      "analyzed_files": [
+        ".env",
+        ".env.example",
+        ".gitattributes",
+        ".gitignore",
+        "Dockerfile",
+        "README.md",
+        "exports/.gitkeep",
+        "package.json",
+        "src/db.js",
+        "src/jobs/rappels.js",
+        "src/middleware/authentification.js",
+        "src/routes/auth.js",
+        "src/routes/export.js",
+        "src/routes/reservations.js",
+        "src/routes/salles.js",
+        "src/server.js",
+        "src/templates/confirmation.html",
+        "src/utils/mail.js",
+        "src/utils/preferences.js"
+      ],
+      "limitations": [
+        "Mesures statiques sur les fichiers du dépôt : le poids réellement transféré (compression, cache, chargement différé) n'est pas mesuré, aucune estimation CO2 n'est produite.",
+        "Les ressources externes ajoutées dynamiquement en JavaScript ne sont pas détectées."
+      ],
+      "errors": [],
+      "not_applicable": null,
+      "findings": {
+        "confirmed": 2,
+        "suspected": 0
+      }
+    }
+  },
+  "excluded": [
+    {
+      "file": ".gitattributes",
+      "reason": "type « .gitattributes » couvert par aucun outil de contenu"
+    },
+    {
+      "file": ".gitignore",
+      "reason": "type « .gitignore » couvert par aucun outil de contenu"
+    },
+    {
+      "file": "README.md",
+      "reason": "documentation, non analysée"
+    },
+    {
+      "file": "exports/.gitkeep",
+      "reason": "type « .gitkeep » couvert par aucun outil de contenu"
+    }
+  ],
+  "rejected": [],
+  "limitations": [
+    "Contrôle des preuves minimal : existence du fichier et des lignes citées ; l'extrait n'est pas recomparé au fichier par un validator complet.",
+    "Les constats viennent d'outils déterministes Python ; seuls les constats d'accessibilité peuvent être soumis au modèle local (option --llm)."
+  ],
+  "errors": [],
+  "repo": "audit-02-api-node",
+  "commit": "1f7f7244a1eb473c3f21dfef337f3414880aa7ec",
+  "generated_at": "2026-12-04T14:17:27+00:00",
+  "counts": {
+    "critical": {
+      "security": {
+        "confirmed": 1,
+        "suspected": 0
+      },
+      "accessibility": {
+        "confirmed": 0,
+        "suspected": 0
+      },
+      "green-it": {
+        "confirmed": 0,
+        "suspected": 0
+      }
+    },
+    "major": {
+      "security": {
+        "confirmed": 1,
+        "suspected": 4
+      },
+      "accessibility": {
+        "confirmed": 1,
+        "suspected": 0
+      },
+      "green-it": {
+        "confirmed": 0,
+        "suspected": 0
+      }
+    },
+    "minor": {
+      "security": {
+        "confirmed": 0,
+        "suspected": 0
+      },
+      "accessibility": {
+        "confirmed": 2,
+        "suspected": 1
+      },
+      "green-it": {
+        "confirmed": 2,
+        "suspected": 0
+      }
+    }
+  },
+  "rejected_by_reason": {}
+}

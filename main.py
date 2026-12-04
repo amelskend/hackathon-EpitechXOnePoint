@@ -31,6 +31,48 @@ AXIS_MODULES = {
 }
 ID_PREFIX = {"security": "SEC", "accessibility": "A11Y", "green-it": "GREEN"}
 
+# Axes dont l'outil lit le contenu des fichiers (Green IT ne fait que mesurer les tailles).
+CONTENT_AXES = ("security", "accessibility")
+IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tif", ".tiff", ".webp", ".avif", ".svg", ".ico"}
+DOC_EXTENSIONS = {".md", ".txt", ".rst", ".adoc"}
+GENERATED_PARTS = {"dist", "build", "vendor", "coverage", ".next", "out"}
+
+
+def exclusion_reason(relative: str, taille: int) -> str:
+    """Raison pour laquelle un fichier n'est lu par aucun outil de contenu."""
+    from tools.repo_files import LOCKFILES, MAX_TEXT_SIZE
+    chemin = Path(relative)
+    extension = chemin.suffix.lower()
+    if GENERATED_PARTS & set(chemin.parts[:-1]) or ".min." in chemin.name:
+        return "fichier généré ou minifié, non analysé"
+    if chemin.name in LOCKFILES:
+        return "lockfile : versions des dépendances non vérifiées (OSV non branché)"
+    if extension in IMAGE_EXTENSIONS:
+        return "image : poids mesuré par Green IT, contenu non analysé"
+    if taille > MAX_TEXT_SIZE:
+        return "fichier de plus de 1 Mo, contenu non analysé"
+    if extension in DOC_EXTENSIONS:
+        return "documentation, non analysée"
+    return f"type « {extension or chemin.name} » couvert par aucun outil de contenu"
+
+
+def excluded_files(repo: Path, reponses: dict) -> list[dict]:
+    """Fichiers versionnés (hors node_modules/.git) lus par aucun outil de contenu, avec la raison.
+
+    Sans cette liste, le rapport afficherait « aucun fichier exclu » alors que des fichiers
+    n'ont été ni analysés en sécurité ni en accessibilité (constitution, article 2).
+    """
+    if not any(axe in reponses for axe in CONTENT_AXES):
+        return []
+    from tools.repo_files import is_safe, list_files
+    lus = {f for axe in CONTENT_AXES for f in (reponses.get(axe) or {}).get("analyzed_files", [])}
+    exclus = []
+    for relative in list_files(repo)["files"]:
+        if relative in lus or not is_safe(repo, relative):
+            continue
+        exclus.append({"file": relative, "reason": exclusion_reason(relative, (repo / relative).stat().st_size)})
+    return exclus
+
 
 def run_axis(axis: str, repo: Path, use_llm: bool, llm_max: int) -> dict:
     """Lance l'outil d'un axe et renvoie un agent_response ; une exception devient une erreur de l'axe."""
@@ -127,6 +169,13 @@ def main(argv: list[str] | None = None) -> int:
         compteurs[prefixe] = compteurs.get(prefixe, 0) + 1
         f["id"] = f"{prefixe}-{compteurs[prefixe]:02d}"
 
+    erreurs_globales = []
+    try:
+        exclus = excluded_files(repo, reponses)
+    except Exception as exc:
+        exclus = []
+        erreurs_globales.append(f"Liste des fichiers non analysés indisponible : {exc.__class__.__name__}: {exc}")
+
     outils = ["python"]
     if "accessibility" in axes:
         outils.append("beautifulsoup4")
@@ -137,7 +186,7 @@ def main(argv: list[str] | None = None) -> int:
         "tools": outils,
         "axes": {axe: {"analyzed_files": r["analyzed_files"], "limitations": r["limitations"],
                        "errors": r["errors"]} for axe, r in reponses.items()},
-        "excluded": [],
+        "excluded": exclus,
         "rejected": rejetes,
         "limitations": [
             "Contrôle des preuves minimal : existence du fichier et des lignes citées ; l'extrait n'est pas "
@@ -145,7 +194,7 @@ def main(argv: list[str] | None = None) -> int:
             "Les constats viennent d'outils déterministes Python ; seuls les constats d'accessibilité peuvent "
             "être soumis au modèle local (option --llm).",
         ],
-        "errors": [],
+        "errors": erreurs_globales,
     }
 
     sortie = REPORTS_ROOT / repo.name

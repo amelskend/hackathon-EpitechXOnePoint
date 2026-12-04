@@ -1,0 +1,182 @@
+{
+  "model": "qwen3.5:4b, non sollicité pendant cet audit (option --llm absente)",
+  "tools": [
+    "beautifulsoup4",
+    "python"
+  ],
+  "axes": {
+    "security": {
+      "status": "analyzed",
+      "analyzed_files": [
+        "admin.html",
+        "contact.html",
+        "galerie.html",
+        "index.html",
+        "inscription.html",
+        "js/admin.js",
+        "js/ancien-carrousel.js",
+        "js/config.js",
+        "js/inscription.js",
+        "js/main.js",
+        "nginx.conf",
+        "package.json"
+      ],
+      "limitations": [
+        "Analyse statique par motifs (expressions régulières) : le flux de données n'est pas suivi d'un fichier à l'autre ; une variable non visible sur la ligne est signalée comme suspectée.",
+        "Dépendances vulnérables (OSV), routes sans autorisation, CSRF et XSS ne sont pas couverts par cette version minimale de l'outil."
+      ],
+      "errors": [],
+      "not_applicable": null,
+      "findings": {
+        "confirmed": 3,
+        "suspected": 0
+      }
+    },
+    "accessibility": {
+      "status": "analyzed",
+      "analyzed_files": [
+        "admin.html",
+        "contact.html",
+        "galerie.html",
+        "index.html",
+        "inscription.html",
+        "css/style.css"
+      ],
+      "limitations": [
+        "Contraste (WCAG 1.4.3) mesuré seulement quand color et background-color sont écrits en dur dans la même règle CSS ; héritage et superposition réels non vérifiés. 11 règle(s) CSS avec une couleur de texte non mesurable statiquement (fond absent, variable, transparence) : à vérifier manuellement.",
+        "Analyse statique du code source : le rendu réel dans le navigateur n'est pas vérifié.",
+        "Focus visible, ordre de tabulation et gestionnaires JavaScript (addEventListener) ne sont pas vérifiés."
+      ],
+      "errors": [],
+      "not_applicable": null,
+      "findings": {
+        "confirmed": 22,
+        "suspected": 7
+      }
+    },
+    "green-it": {
+      "status": "analyzed",
+      "analyzed_files": [
+        ".gitattributes",
+        "README.md",
+        "admin.html",
+        "contact.html",
+        "css/style.css",
+        "galerie.html",
+        "img/galerie-1.png",
+        "img/galerie-2.png",
+        "img/galerie-3.png",
+        "img/galerie-4.png",
+        "img/logo.png",
+        "img/vague.svg",
+        "index.html",
+        "inscription.html",
+        "js/admin.js",
+        "js/ancien-carrousel.js",
+        "js/config.js",
+        "js/inscription.js",
+        "js/main.js",
+        "nginx.conf",
+        "package.json"
+      ],
+      "limitations": [
+        "Mesures statiques sur les fichiers du dépôt : le poids réellement transféré (compression, cache, chargement différé) n'est pas mesuré, aucune estimation CO2 n'est produite.",
+        "Les ressources externes ajoutées dynamiquement en JavaScript ne sont pas détectées."
+      ],
+      "errors": [],
+      "not_applicable": null,
+      "findings": {
+        "confirmed": 19,
+        "suspected": 0
+      }
+    }
+  },
+  "excluded": [
+    {
+      "file": ".gitattributes",
+      "reason": "type « .gitattributes » couvert par aucun outil de contenu"
+    },
+    {
+      "file": "README.md",
+      "reason": "documentation, non analysée"
+    },
+    {
+      "file": "img/galerie-1.png",
+      "reason": "image : poids mesuré par Green IT, contenu non analysé"
+    },
+    {
+      "file": "img/galerie-2.png",
+      "reason": "image : poids mesuré par Green IT, contenu non analysé"
+    },
+    {
+      "file": "img/galerie-3.png",
+      "reason": "image : poids mesuré par Green IT, contenu non analysé"
+    },
+    {
+      "file": "img/galerie-4.png",
+      "reason": "image : poids mesuré par Green IT, contenu non analysé"
+    },
+    {
+      "file": "img/logo.png",
+      "reason": "image : poids mesuré par Green IT, contenu non analysé"
+    },
+    {
+      "file": "img/vague.svg",
+      "reason": "image : poids mesuré par Green IT, contenu non analysé"
+    }
+  ],
+  "rejected": [],
+  "limitations": [
+    "Contrôle des preuves minimal : existence du fichier et des lignes citées ; l'extrait n'est pas recomparé au fichier par un validator complet.",
+    "Les constats viennent d'outils déterministes Python ; seuls les constats d'accessibilité peuvent être soumis au modèle local (option --llm)."
+  ],
+  "errors": [],
+  "repo": "audit-01-vitrine",
+  "commit": "a56095fa67224949543b76de28c0deceb7744206",
+  "generated_at": "2026-12-04T14:17:27+00:00",
+  "counts": {
+    "critical": {
+      "security": {
+        "confirmed": 3,
+        "suspected": 0
+      },
+      "accessibility": {
+        "confirmed": 0,
+        "suspected": 0
+      },
+      "green-it": {
+        "confirmed": 0,
+        "suspected": 0
+      }
+    },
+    "major": {
+      "security": {
+        "confirmed": 0,
+        "suspected": 0
+      },
+      "accessibility": {
+        "confirmed": 12,
+        "suspected": 0
+      },
+      "green-it": {
+        "confirmed": 4,
+        "suspected": 0
+      }
+    },
+    "minor": {
+      "security": {
+        "confirmed": 0,
+        "suspected": 0
+      },
+      "accessibility": {
+        "confirmed": 10,
+        "suspected": 7
+      },
+      "green-it": {
+        "confirmed": 15,
+        "suspected": 0
+      }
+    }
+  },
+  "rejected_by_reason": {}
+}

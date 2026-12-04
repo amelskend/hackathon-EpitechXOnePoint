@@ -266,5 +266,19 @@
     ],
     "remediation": "Do not evaluate dynamic code; parse data with safe parsers.",
     "source": "https://cwe.mitre.org/data/definitions/95.html"
+  },
+  {
+    "id": "CWE-1004",
+    "name": "Sensitive Cookie Without 'HttpOnly' Flag",
+    "indicators": [
+      "httpOnly: false",
+      "Session or token cookies set without httpOnly"
+    ],
+    "validation": [
+      "Confirm the cookie carries a session or authentication token",
+      "Check the cookie options actually applied"
+    ],
+    "remediation": "Set HttpOnly on cookies that carry session or authentication tokens.",
+    "source": "https://cwe.mitre.org/data/definitions/1004.html"
   }
 ]

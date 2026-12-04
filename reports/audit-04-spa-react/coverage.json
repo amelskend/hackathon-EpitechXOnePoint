@@ -1,0 +1,257 @@
+{
+  "model": "qwen3.5:4b, non sollicité pendant cet audit (option --llm absente)",
+  "tools": [
+    "beautifulsoup4",
+    "python"
+  ],
+  "axes": {
+    "security": {
+      "status": "analyzed",
+      "analyzed_files": [
+        ".github/workflows/deploy.yml",
+        "Dockerfile",
+        "index.html",
+        "package.json",
+        "src/App.jsx",
+        "src/api.js",
+        "src/components/Administration.jsx",
+        "src/components/Bandeau.jsx",
+        "src/components/BoutonIcone.jsx",
+        "src/components/Connexion.jsx",
+        "src/components/FiltreCategorie.jsx",
+        "src/components/Graphique.jsx",
+        "src/components/ListeEvenements.jsx",
+        "src/config.js",
+        "src/main.jsx",
+        "vite.config.js"
+      ],
+      "limitations": [
+        "Analyse statique par motifs (expressions régulières) : le flux de données n'est pas suivi d'un fichier à l'autre ; une variable non visible sur la ligne est signalée comme suspectée.",
+        "Dépendances vulnérables (OSV), routes sans autorisation, CSRF et XSS ne sont pas couverts par cette version minimale de l'outil.",
+        "2 fichier(s) générés ou minifiés non analysé(s)."
+      ],
+      "errors": [],
+      "not_applicable": null,
+      "findings": {
+        "confirmed": 1,
+        "suspected": 0
+      }
+    },
+    "accessibility": {
+      "status": "analyzed",
+      "analyzed_files": [
+        "dist/index.html",
+        "index.html",
+        "dist/assets/index-DgmLivYl.css",
+        "src/styles/app.css"
+      ],
+      "limitations": [
+        "Contraste (WCAG 1.4.3) mesuré seulement quand color et background-color sont écrits en dur dans la même règle CSS ; héritage et superposition réels non vérifiés. 181 règle(s) CSS avec une couleur de texte non mesurable statiquement (fond absent, variable, transparence) : à vérifier manuellement.",
+        "9 fichier(s) JSX/TSX/Vue non analysé(s) par l'outil Python (HTML/EJS uniquement).",
+        "Analyse statique du code source : le rendu réel dans le navigateur n'est pas vérifié.",
+        "Focus visible, ordre de tabulation et gestionnaires JavaScript (addEventListener) ne sont pas vérifiés."
+      ],
+      "errors": [],
+      "not_applicable": null,
+      "findings": {
+        "confirmed": 4,
+        "suspected": 0
+      }
+    },
+    "green-it": {
+      "status": "analyzed",
+      "analyzed_files": [
+        ".gitattributes",
+        ".github/workflows/deploy.yml",
+        ".gitignore",
+        "Dockerfile",
+        "README.md",
+        "dist/assets/fa-brands-400-C99Yv4gD.woff2",
+        "dist/assets/fa-brands-400-DtZKBM2a.ttf",
+        "dist/assets/fa-regular-400-BMFokQJ2.ttf",
+        "dist/assets/fa-regular-400-OOsPf1xj.woff2",
+        "dist/assets/fa-solid-900-DAI24fNt.woff2",
+        "dist/assets/fa-solid-900-DM0teJdg.ttf",
+        "dist/assets/fa-v4compatibility-F0dlVTLQ.ttf",
+        "dist/assets/fa-v4compatibility-aR9vOKaP.woff2",
+        "dist/assets/index-B_TXm7Th.js",
+        "dist/assets/index-B_TXm7Th.js.map",
+        "dist/assets/index-DgmLivYl.css",
+        "dist/img/bandeau-1.png",
+        "dist/img/bandeau-2.png",
+        "dist/img/bandeau-3.png",
+        "dist/img/logo.svg",
+        "dist/index.html",
+        "index.html",
+        "package.json",
+        "public/img/bandeau-1.png",
+        "public/img/bandeau-2.png",
+        "public/img/bandeau-3.png",
+        "public/img/logo.svg",
+        "src/App.jsx",
+        "src/api.js",
+        "src/components/Administration.jsx",
+        "src/components/Bandeau.jsx",
+        "src/components/BoutonIcone.jsx",
+        "src/components/Connexion.jsx",
+        "src/components/FiltreCategorie.jsx",
+        "src/components/Graphique.jsx",
+        "src/components/ListeEvenements.jsx",
+        "src/config.js",
+        "src/main.jsx",
+        "src/styles/app.css",
+        "vite.config.js"
+      ],
+      "limitations": [
+        "Mesures statiques sur les fichiers du dépôt : le poids réellement transféré (compression, cache, chargement différé) n'est pas mesuré, aucune estimation CO2 n'est produite.",
+        "Les ressources externes ajoutées dynamiquement en JavaScript ne sont pas détectées."
+      ],
+      "errors": [],
+      "not_applicable": null,
+      "findings": {
+        "confirmed": 18,
+        "suspected": 0
+      }
+    }
+  },
+  "excluded": [
+    {
+      "file": ".gitattributes",
+      "reason": "type « .gitattributes » couvert par aucun outil de contenu"
+    },
+    {
+      "file": ".gitignore",
+      "reason": "type « .gitignore » couvert par aucun outil de contenu"
+    },
+    {
+      "file": "README.md",
+      "reason": "documentation, non analysée"
+    },
+    {
+      "file": "dist/assets/fa-brands-400-C99Yv4gD.woff2",
+      "reason": "fichier généré ou minifié, non analysé"
+    },
+    {
+      "file": "dist/assets/fa-brands-400-DtZKBM2a.ttf",
+      "reason": "fichier généré ou minifié, non analysé"
+    },
+    {
+      "file": "dist/assets/fa-regular-400-BMFokQJ2.ttf",
+      "reason": "fichier généré ou minifié, non analysé"
+    },
+    {
+      "file": "dist/assets/fa-regular-400-OOsPf1xj.woff2",
+      "reason": "fichier généré ou minifié, non analysé"
+    },
+    {
+      "file": "dist/assets/fa-solid-900-DAI24fNt.woff2",
+      "reason": "fichier généré ou minifié, non analysé"
+    },
+    {
+      "file": "dist/assets/fa-solid-900-DM0teJdg.ttf",
+      "reason": "fichier généré ou minifié, non analysé"
+    },
+    {
+      "file": "dist/assets/fa-v4compatibility-F0dlVTLQ.ttf",
+      "reason": "fichier généré ou minifié, non analysé"
+    },
+    {
+      "file": "dist/assets/fa-v4compatibility-aR9vOKaP.woff2",
+      "reason": "fichier généré ou minifié, non analysé"
+    },
+    {
+      "file": "dist/assets/index-B_TXm7Th.js",
+      "reason": "fichier généré ou minifié, non analysé"
+    },
+    {
+      "file": "dist/assets/index-B_TXm7Th.js.map",
+      "reason": "fichier généré ou minifié, non analysé"
+    },
+    {
+      "file": "dist/img/bandeau-1.png",
+      "reason": "fichier généré ou minifié, non analysé"
+    },
+    {
+      "file": "dist/img/bandeau-2.png",
+      "reason": "fichier généré ou minifié, non analysé"
+    },
+    {
+      "file": "dist/img/bandeau-3.png",
+      "reason": "fichier généré ou minifié, non analysé"
+    },
+    {
+      "file": "dist/img/logo.svg",
+      "reason": "fichier généré ou minifié, non analysé"
+    },
+    {
+      "file": "public/img/bandeau-1.png",
+      "reason": "image : poids mesuré par Green IT, contenu non analysé"
+    },
+    {
+      "file": "public/img/bandeau-2.png",
+      "reason": "image : poids mesuré par Green IT, contenu non analysé"
+    },
+    {
+      "file": "public/img/bandeau-3.png",
+      "reason": "image : poids mesuré par Green IT, contenu non analysé"
+    },
+    {
+      "file": "public/img/logo.svg",
+      "reason": "image : poids mesuré par Green IT, contenu non analysé"
+    }
+  ],
+  "rejected": [],
+  "limitations": [
+    "Contrôle des preuves minimal : existence du fichier et des lignes citées ; l'extrait n'est pas recomparé au fichier par un validator complet.",
+    "Les constats viennent d'outils déterministes Python ; seuls les constats d'accessibilité peuvent être soumis au modèle local (option --llm)."
+  ],
+  "errors": [],
+  "repo": "audit-04-spa-react",
+  "commit": "0ffb5e54cfc6f98e36068d644d8202997bd12cc0",
+  "generated_at": "2026-12-04T14:17:28+00:00",
+  "counts": {
+    "critical": {
+      "security": {
+        "confirmed": 1,
+        "suspected": 0
+      },
+      "accessibility": {
+        "confirmed": 0,
+        "suspected": 0
+      },
+      "green-it": {
+        "confirmed": 0,
+        "suspected": 0
+      }
+    },
+    "major": {
+      "security": {
+        "confirmed": 0,
+        "suspected": 0
+      },
+      "accessibility": {
+        "confirmed": 2,
+        "suspected": 0
+      },
+      "green-it": {
+        "confirmed": 6,
+        "suspected": 0
+      }
+    },
+    "minor": {
+      "security": {
+        "confirmed": 0,
+        "suspected": 0
+      },
+      "accessibility": {
+        "confirmed": 2,
+        "suspected": 0
+      },
+      "green-it": {
+        "confirmed": 12,
+        "suspected": 0
+      }
+    }
+  },
+  "rejected_by_reason": {}
+}
