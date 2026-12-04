@@ -1,0 +1,11 @@
+{
+  "axis": "security",
+  "description": "Catalogue local des règles de sécurité. Squelette : règles à remplir en T04 (Membre 1).",
+  "rule_fields": ["id", "title", "condition", "exceptions", "verification", "correction", "url"],
+  "sources": [
+    "https://cwe.mitre.org/",
+    "https://cheatsheetseries.owasp.org/",
+    "https://osv.dev/"
+  ],
+  "rules": []
+}
