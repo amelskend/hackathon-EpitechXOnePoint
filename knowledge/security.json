@@ -237,5 +237,34 @@
     ],
     "remediation": "Update to a verified patched version.",
     "source": "https://cwe.mitre.org/data/definitions/1395.html"
+  },
+  {
+    "id": "CWE-16",
+    "name": "Configuration",
+    "indicators": [
+      "Debug mode enabled",
+      "Versioned environment files"
+    ],
+    "validation": [
+      "Check whether the setting applies to production",
+      "Check whether it is driven by an environment variable"
+    ],
+    "remediation": "Use secure defaults and keep environment-specific settings out of the repository.",
+    "source": "https://cwe.mitre.org/data/definitions/16.html"
+  },
+  {
+    "id": "CWE-95",
+    "name": "Eval Injection",
+    "indicators": [
+      "eval",
+      "exec",
+      "new Function"
+    ],
+    "validation": [
+      "Trace the origin of the evaluated string",
+      "Check whether the input is attacker-controlled"
+    ],
+    "remediation": "Do not evaluate dynamic code; parse data with safe parsers.",
+    "source": "https://cwe.mitre.org/data/definitions/95.html"
   }
 ]

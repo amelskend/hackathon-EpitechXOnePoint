@@ -1,9 +1,65 @@
 {
   "axis": "green-it",
-  "description": "Catalogue local des règles Green IT. Squelette : règles à remplir en T11 (Membre 3).",
+  "description": "Catalogue local des règles Green IT. Seules des mesures réelles (taille de fichier, présence d'une ressource) sont rapportées : aucune estimation CO2.",
   "rule_fields": ["id", "title", "condition", "exceptions", "verification", "correction", "url"],
   "sources": [
     "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
   ],
-  "rules": []
+  "rules": [
+    {
+      "id": "GREEN-IMG-WEIGHT",
+      "title": "Image trop lourde",
+      "condition": "Image versionnée de plus de 500 Ko (taille mesurée sur disque).",
+      "exceptions": "Image source non servie aux utilisateurs (maquette, archive).",
+      "verification": "Taille du fichier mesurée avec pathlib ; dimensions lues avec Pillow si disponible.",
+      "correction": "Redimensionner l'image à sa taille d'affichage, la compresser et la servir en WebP ou AVIF, avec loading=\"lazy\" hors écran.",
+      "severity": "minor",
+      "reference_id": "RGESN (référentiel général d'écoconception de services numériques)",
+      "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+    },
+    {
+      "id": "GREEN-EXT-FONT",
+      "title": "Police externe chargée par la page",
+      "condition": "Feuille de police ou fichier de police chargé depuis un domaine externe (balise link, @import ou @font-face).",
+      "exceptions": "Police système ou police auto-hébergée et sous-ensemble.",
+      "verification": "Recherche des URL externes de polices dans les fichiers HTML, EJS et CSS.",
+      "correction": "Privilégier les polices système, sinon auto-héberger une seule police en WOFF2, réduite aux caractères et graisses utilisés.",
+      "severity": "minor",
+      "reference_id": "RGESN (référentiel général d'écoconception de services numériques)",
+      "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+    },
+    {
+      "id": "GREEN-EXT-SCRIPT",
+      "title": "Script externe chargé par la page",
+      "condition": "Balise script dont l'attribut src pointe vers un domaine externe.",
+      "exceptions": "Script indispensable sans alternative locale.",
+      "verification": "Recherche des balises script à src externe dans les fichiers HTML et EJS.",
+      "correction": "Supprimer les scripts tiers non indispensables ; sinon les héberger localement, minifiés, chargés avec defer.",
+      "severity": "minor",
+      "reference_id": "RGESN (référentiel général d'écoconception de services numériques)",
+      "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+    },
+    {
+      "id": "GREEN-HEAVY-DEP",
+      "title": "Dépendance lourde connue",
+      "condition": "moment, moment-timezone, lodash (paquet complet) ou jquery déclaré dans dependencies de package.json.",
+      "exceptions": "Dépendance déclarée en devDependencies (non livrée).",
+      "verification": "Lecture de package.json (JSON) ; la ligne est celle de la déclaration.",
+      "correction": "Remplacer moment par Intl, date-fns ou Day.js ; lodash par des fonctions natives ou des imports unitaires (lodash-es) ; jquery par les API DOM natives.",
+      "severity": "minor",
+      "reference_id": "RGESN (référentiel général d'écoconception de services numériques)",
+      "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+    },
+    {
+      "id": "GREEN-BIG-FILE",
+      "title": "Fichier volumineux versionné",
+      "condition": "Fichier versionné de plus de 1 Mo (hors images, traitées par GREEN-IMG-WEIGHT, et hors lockfiles), ou dossier node_modules versionné.",
+      "exceptions": "Fichier de données indispensable et non servi aux utilisateurs.",
+      "verification": "Taille mesurée avec pathlib sur les fichiers listés par git ls-files.",
+      "correction": "Retirer le fichier du dépôt (stockage dédié, Git LFS ou génération au build), compresser les médias et ajouter les dossiers générés à .gitignore.",
+      "severity": "minor",
+      "reference_id": "RGESN (référentiel général d'écoconception de services numériques)",
+      "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+    }
+  ]
 }
