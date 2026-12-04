@@ -2,7 +2,7 @@
 
 Audit automatisé d'un dépôt sur trois axes : sécurité, accessibilité, Green IT.
 
-**État : socle uniquement.** L'exploration, les agents et la validation restent à implémenter.
+**État : socle et exploration.** Les agents et la validation restent à implémenter.
 
 ## Installation (PowerShell)
 ```powershell
