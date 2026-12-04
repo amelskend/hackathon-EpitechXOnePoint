@@ -4,7 +4,7 @@
 ## 1. Objectif et stratégie
 Construire un workflow autonome, générique et reproductible qui explore un dépôt, détecte les problèmes sur les trois axes, vérifie les preuves et génère un rapport sourcé avec sévérité et correction. Deux rapports évalués sont obligatoires : `audit-05-piscine` et `audit-finale` (lu en premier par le jury). Les quatre autres dépôts servent à l'entraînement et aux tests ; leur audit intégral n'est pas obligatoire.
 
-**Choix technique proposé :** Python pour l'orchestration et les vérifications déterministes ; OpenCode comme harness ; GPT/Claude si accès et transfert externe autorisés, Qwen via Ollama en secours. Trois agents spécialisés lancés séquentiellement par Python. Ne pas dépendre de la délégation automatique du petit modèle. Un seul modèle peut servir aux trois agents.
+**Choix technique :** Python pour l'orchestration et les vérifications déterministes, OpenCode et Ollama pour l'exécution des agents, avec un modèle configurable par axe.
 
 ```mermaid
 flowchart TD

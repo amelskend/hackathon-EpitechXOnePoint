@@ -1,27 +1,375 @@
 {
-  "analyzed": {
-    "green-it": [
-      "script.js",
-      "index.html",
-      "style.css"
-    ]
+  "model": "qwen3.5:4b, non sollicité pendant cet audit (option --llm absente)",
+  "tools": [
+    "beautifulsoup4",
+    "python"
+  ],
+  "axes": {
+    "security": {
+      "status": "analyzed",
+      "analyzed_files": [
+        "horaires.json",
+        "index.html",
+        "script.js"
+      ],
+      "limitations": [
+        "Analyse statique par motifs (expressions régulières) : le flux de données n'est pas suivi d'un fichier à l'autre ; une variable non visible sur la ligne est signalée comme suspectée.",
+        "Dépendances vulnérables (OSV), routes sans autorisation, accès aux ressources d'autrui (IDOR) et CSRF ne sont pas couverts par cette version de l'outil.",
+        "XSS : seules les insertions HTML en JavaScript sont vérifiées (innerHTML, outerHTML, insertAdjacentHTML, document.write, dangerouslySetInnerHTML) ; les sorties de templates non échappées ne le sont pas."
+      ],
+      "errors": [],
+      "not_applicable": null,
+      "findings": {
+        "confirmed": 1,
+        "suspected": 0
+      }
+    },
+    "accessibility": {
+      "status": "analyzed",
+      "analyzed_files": [
+        "index.html",
+        "style.css"
+      ],
+      "limitations": [
+        "Contraste (WCAG 1.4.3) mesuré seulement quand color et background-color sont écrits en dur dans la même règle CSS ; héritage et superposition réels non vérifiés. 2 règle(s) CSS avec une couleur de texte non mesurable statiquement (fond absent, variable, transparence) : à vérifier manuellement.",
+        "Analyse statique du code source : le rendu réel dans le navigateur n'est pas vérifié.",
+        "Focus visible, ordre de tabulation et gestionnaires JavaScript (addEventListener) ne sont pas vérifiés."
+      ],
+      "errors": [],
+      "not_applicable": null,
+      "findings": {
+        "confirmed": 5,
+        "suspected": 0
+      }
+    },
+    "green-it": {
+      "status": "analyzed",
+      "analyzed_files": [
+        ".gitattributes",
+        "README.md",
+        "horaires.json",
+        "img/devanture.png",
+        "img/logo.png",
+        "img/separateur.svg",
+        "index.html",
+        "script.js",
+        "style.css"
+      ],
+      "limitations": [
+        "Mesures statiques sur les fichiers du dépôt : le poids réellement transféré (compression, cache, chargement différé) n'est pas mesuré, aucune estimation CO2 n'est produite.",
+        "Les ressources externes ajoutées dynamiquement en JavaScript ne sont pas détectées."
+      ],
+      "errors": [],
+      "not_applicable": null,
+      "findings": {
+        "confirmed": 4,
+        "suspected": 0
+      }
+    }
   },
-  "skipped": [
+  "excluded": [
     {
-      "path": "img/devanture.png",
-      "ext": ".png",
-      "size": 4014138,
-      "reason": "binaire"
+      "file": ".gitattributes",
+      "reason": "type « .gitattributes » couvert par aucun outil de contenu"
     },
     {
-      "path": "img/logo.png",
-      "ext": ".png",
-      "size": 793827,
-      "reason": "binaire"
+      "file": "README.md",
+      "reason": "documentation, non analysée"
+    },
+    {
+      "file": "img/devanture.png",
+      "reason": "image : poids mesuré par Green IT, contenu non analysé"
+    },
+    {
+      "file": "img/logo.png",
+      "reason": "image : poids mesuré par Green IT, contenu non analysé"
+    },
+    {
+      "file": "img/separateur.svg",
+      "reason": "image : poids mesuré par Green IT, contenu non analysé"
     }
   ],
+  "rejected": [],
   "limitations": [
-    "Validation des preuves non disponible"
+    "Contrôle des preuves minimal : existence du fichier et des lignes citées ; l'extrait n'est pas recomparé au fichier par un validator complet.",
+    "Les constats viennent d'outils déterministes Python ; seuls les constats d'accessibilité peuvent être soumis au modèle local (option --llm)."
   ],
-  "errors": []
+  "errors": [],
+  "repo": "audit-00-echauffement",
+  "commit": "21e195e820821ffeaf26a27a31693b718ba310be",
+  "generated_at": "2026-12-04T15:08:50+00:00",
+  "risk": {
+    "level": "critical",
+    "label": "Élevé",
+    "rule": "au moins un problème critique confirmé"
+  },
+  "improvement_plan": [
+    {
+      "horizon": "now",
+      "severity": "critical",
+      "axis": "security",
+      "title": "Secret écrit en clair dans le dépôt",
+      "count": 1,
+      "confirmed": 1,
+      "suspected": 0,
+      "label": "1 × Secret écrit en clair dans le dépôt",
+      "files": "script.js",
+      "effort": "faible",
+      "pourquoi": "Toute personne qui voit le code peut utiliser ce mot de passe ou cette clé à la place de l'application.",
+      "etapes": [
+        "Révoquer la clé ou changer le mot de passe tout de suite (il reste dans l'historique git).",
+        "Lire la valeur depuis une variable d'environnement.",
+        "Ajouter un scanner de secrets (Gitleaks) avant chaque commit."
+      ],
+      "reference": {
+        "id": "CWE-798",
+        "url": "https://cwe.mitre.org/data/definitions/798.html"
+      },
+      "ids": [
+        "SEC-01"
+      ]
+    },
+    {
+      "horizon": "now",
+      "severity": "major",
+      "axis": "green-it",
+      "title": "Image trop lourde",
+      "count": 2,
+      "confirmed": 2,
+      "suspected": 0,
+      "label": "2 × Image trop lourde",
+      "files": "img/devanture.png, img/logo.png",
+      "effort": "faible",
+      "pourquoi": "Une image trop lourde ralentit la page et consomme des données et de l'énergie à chaque visite.",
+      "etapes": [
+        "Redimensionner l'image à sa taille d'affichage réelle.",
+        "La convertir en WebP ou AVIF et la compresser.",
+        "Ajouter loading=\"lazy\" si elle est hors du premier écran."
+      ],
+      "reference": {
+        "id": "RGESN (référentiel général d'écoconception de services numériques)",
+        "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+      },
+      "ids": [
+        "GREEN-01",
+        "GREEN-02"
+      ]
+    },
+    {
+      "horizon": "now",
+      "severity": "major",
+      "axis": "accessibility",
+      "title": "Image sans alternative textuelle",
+      "count": 1,
+      "confirmed": 1,
+      "suspected": 0,
+      "label": "1 × Image sans alternative textuelle",
+      "files": "index.html",
+      "effort": "faible",
+      "pourquoi": "Une personne aveugle n'entend rien à la place de l'image : l'information qu'elle porte est perdue.",
+      "etapes": [
+        "Repérer chaque image signalée.",
+        "Ajouter un attribut alt qui dit ce que l'image apporte (pas « image de… »).",
+        "Mettre alt=\"\" si l'image est purement décorative."
+      ],
+      "reference": {
+        "id": "WCAG 2.2 - 1.1.1 Contenu non textuel (RGAA 1.1, 1.2)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html"
+      },
+      "ids": [
+        "A11Y-01"
+      ]
+    },
+    {
+      "horizon": "now",
+      "severity": "major",
+      "axis": "accessibility",
+      "title": "Fonctionnalité non utilisable au clavier",
+      "count": 1,
+      "confirmed": 1,
+      "suspected": 0,
+      "label": "1 × Fonctionnalité non utilisable au clavier",
+      "files": "index.html",
+      "effort": "faible",
+      "pourquoi": "Une fonction utilisable seulement à la souris est inaccessible à qui navigue au clavier.",
+      "etapes": [
+        "Remplacer l'élément cliquable par un <button> ou un <a href> natif.",
+        "À défaut, ajouter tabindex=\"0\", un rôle et la gestion des touches Entrée et Espace.",
+        "Tester la page avec la seule touche Tab."
+      ],
+      "reference": {
+        "id": "WCAG 2.2 - 2.1.1 Clavier (RGAA 7.3)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html"
+      },
+      "ids": [
+        "A11Y-02"
+      ]
+    },
+    {
+      "horizon": "later",
+      "severity": "minor",
+      "axis": "accessibility",
+      "title": "Langue de la page absente",
+      "count": 1,
+      "confirmed": 1,
+      "suspected": 0,
+      "label": "1 × Langue de la page absente",
+      "files": "index.html",
+      "effort": "faible",
+      "pourquoi": "Sans langue déclarée, la synthèse vocale lit le français avec une prononciation étrangère.",
+      "etapes": [
+        "Ajouter l'attribut lang sur la balise <html>.",
+        "Vérifier que chaque page l'a (gabarit commun)."
+      ],
+      "reference": {
+        "id": "WCAG 2.2 - 3.1.1 Langue de la page (RGAA 8.3, 8.4)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html"
+      },
+      "ids": [
+        "A11Y-03"
+      ]
+    },
+    {
+      "horizon": "later",
+      "severity": "minor",
+      "axis": "accessibility",
+      "title": "Structure non restituée : saut de niveau de titre ou étiquette non associée",
+      "count": 1,
+      "confirmed": 1,
+      "suspected": 0,
+      "label": "1 × Structure non restituée : saut de niveau de titre ou étiquette non associée",
+      "files": "index.html",
+      "effort": "faible",
+      "pourquoi": "Les lecteurs d'écran s'appuient sur les titres et les étiquettes pour parcourir la page : une structure incohérente désoriente.",
+      "etapes": [
+        "Respecter l'ordre des niveaux de titre (h1, puis h2, puis h3).",
+        "Relier chaque label à son champ avec for et id identiques."
+      ],
+      "reference": {
+        "id": "WCAG 2.2 - 1.3.1 Information et relations (RGAA 9.1, 11.1)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html"
+      },
+      "ids": [
+        "A11Y-04"
+      ]
+    },
+    {
+      "horizon": "later",
+      "severity": "minor",
+      "axis": "accessibility",
+      "title": "Champ de formulaire sans étiquette ni instruction",
+      "count": 1,
+      "confirmed": 1,
+      "suspected": 0,
+      "label": "1 × Champ de formulaire sans étiquette ni instruction",
+      "files": "index.html",
+      "effort": "faible",
+      "pourquoi": "Sans étiquette, on ne sait pas quoi saisir dans le champ, ni s'il est obligatoire.",
+      "etapes": [
+        "Ajouter un <label> visible relié au champ (for = id).",
+        "Indiquer les champs obligatoires avec required ou aria-required=\"true\".",
+        "Garder le placeholder seulement comme exemple de saisie."
+      ],
+      "reference": {
+        "id": "WCAG 2.2 - 3.3.2 Étiquettes ou instructions (RGAA 11.1, 11.2)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html"
+      },
+      "ids": [
+        "A11Y-05"
+      ]
+    },
+    {
+      "horizon": "later",
+      "severity": "minor",
+      "axis": "green-it",
+      "title": "Police externe chargée par la page",
+      "count": 1,
+      "confirmed": 1,
+      "suspected": 0,
+      "label": "1 × Police externe chargée par la page",
+      "files": "index.html",
+      "effort": "faible",
+      "pourquoi": "Une police chargée depuis un autre site ajoute des requêtes et retarde l'affichage du texte.",
+      "etapes": [
+        "Préférer une police système (system-ui).",
+        "Sinon, héberger une seule police en WOFF2, limitée aux graisses utilisées."
+      ],
+      "reference": {
+        "id": "RGESN (référentiel général d'écoconception de services numériques)",
+        "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+      },
+      "ids": [
+        "GREEN-03"
+      ]
+    },
+    {
+      "horizon": "later",
+      "severity": "minor",
+      "axis": "green-it",
+      "title": "Script externe chargé par la page",
+      "count": 1,
+      "confirmed": 1,
+      "suspected": 0,
+      "label": "1 × Script externe chargé par la page",
+      "files": "index.html",
+      "effort": "moyen",
+      "pourquoi": "Un script tiers est téléchargé et exécuté à chaque visite, même s'il sert peu.",
+      "etapes": [
+        "Vérifier si le script est vraiment nécessaire ; sinon le supprimer.",
+        "Sinon, l'héberger localement en version minifiée, chargé avec defer."
+      ],
+      "reference": {
+        "id": "RGESN (référentiel général d'écoconception de services numériques)",
+        "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+      },
+      "ids": [
+        "GREEN-04"
+      ]
+    }
+  ],
+  "counts": {
+    "critical": {
+      "security": {
+        "confirmed": 1,
+        "suspected": 0
+      },
+      "accessibility": {
+        "confirmed": 0,
+        "suspected": 0
+      },
+      "green-it": {
+        "confirmed": 0,
+        "suspected": 0
+      }
+    },
+    "major": {
+      "security": {
+        "confirmed": 0,
+        "suspected": 0
+      },
+      "accessibility": {
+        "confirmed": 2,
+        "suspected": 0
+      },
+      "green-it": {
+        "confirmed": 1,
+        "suspected": 0
+      }
+    },
+    "minor": {
+      "security": {
+        "confirmed": 0,
+        "suspected": 0
+      },
+      "accessibility": {
+        "confirmed": 3,
+        "suspected": 0
+      },
+      "green-it": {
+        "confirmed": 3,
+        "suspected": 0
+      }
+    }
+  },
+  "rejected_by_reason": {}
 }

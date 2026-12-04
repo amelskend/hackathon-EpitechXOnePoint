@@ -1,34 +1,160 @@
-[
-  {
-    "id": "RGESN-2024-poids-ressources",
-    "condition": "Images, polices ou scripts plus lourds que nécessaire (format non optimisé, image sans dimensions, plusieurs graisses de police)",
-    "exceptions": "Ressource indispensable déjà compressée et au bon format",
-    "verification": "Repérer les balises img, link et script et leur format",
-    "correction": "Compresser, utiliser WebP/AVIF, préciser width/height, limiter les polices",
-    "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
-  },
-  {
-    "id": "RGESN-2024-ressources-tierces",
-    "condition": "Script, police ou bibliothèque chargés depuis un service tiers (CDN, Google Fonts, analytics)",
-    "exceptions": "Ressource réellement utilisée et sans alternative locale",
-    "verification": "Chercher les URL externes dans les balises script et link",
-    "correction": "Supprimer la ressource inutile ou l'héberger localement en version allégée",
-    "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
-  },
-  {
-    "id": "RGESN-2024-requetes",
-    "condition": "Requêtes réseau répétées ou inutiles (appel dans une boucle, setInterval, absence de cache)",
-    "exceptions": "Données qui changent réellement en temps réel",
-    "verification": "Chercher fetch, XMLHttpRequest, $.ajax, setInterval dans le code",
-    "correction": "Mettre en cache, regrouper les appels, rafraîchir moins souvent",
-    "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
-  },
-  {
-    "id": "RGESN-2024-pagination",
-    "condition": "Requête en base de données sans limite ni pagination",
-    "exceptions": "Table de petite taille et bornée",
-    "verification": "Chercher SELECT sans LIMIT, ou une route qui renvoie toute une liste",
-    "correction": "Ajouter LIMIT/OFFSET ou une pagination",
-    "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
-  }
-]
+{
+  "axis": "green-it",
+  "description": "Catalogue local des règles Green IT. Seules des mesures réelles (taille de fichier, présence d'une ressource) sont rapportées : aucune estimation CO2.",
+  "rule_fields": [
+    "id",
+    "title",
+    "condition",
+    "exceptions",
+    "verification",
+    "correction",
+    "url",
+    "pourquoi",
+    "qui_est_touche",
+    "etapes_correction",
+    "exemple_avant",
+    "exemple_apres",
+    "effort"
+  ],
+  "sources": [
+    "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/",
+    "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+  ],
+  "rules": [
+    {
+      "id": "GREEN-IMG-WEIGHT",
+      "title": "Image trop lourde",
+      "condition": "Image versionnée de plus de 500 Ko (taille mesurée sur disque).",
+      "exceptions": "Image source non servie aux utilisateurs (maquette, archive).",
+      "verification": "Taille du fichier mesurée avec pathlib ; dimensions lues avec Pillow si disponible.",
+      "correction": "Redimensionner l'image à sa taille d'affichage, la compresser et la servir en WebP ou AVIF, avec loading=\"lazy\" hors écran.",
+      "severity": "minor",
+      "reference_id": "RGESN (référentiel général d'écoconception de services numériques)",
+      "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/",
+      "pourquoi": "Une image trop lourde ralentit la page et consomme des données et de l'énergie à chaque visite.",
+      "qui_est_touche": "Tous les visiteurs, surtout sur mobile ou avec une connexion lente ; et l'empreinte environnementale du service.",
+      "etapes_correction": [
+        "Redimensionner l'image à sa taille d'affichage réelle.",
+        "La convertir en WebP ou AVIF et la compresser.",
+        "Ajouter loading=\"lazy\" si elle est hors du premier écran."
+      ],
+      "exemple_avant": "<img src=\"img/devanture.png\">  <!-- 3,8 Mo, 1600 px -->",
+      "exemple_apres": "<img src=\"img/devanture-800.webp\" width=\"800\" height=\"550\" loading=\"lazy\" alt=\"…\">",
+      "effort": "faible"
+    },
+    {
+      "id": "GREEN-EXT-FONT",
+      "title": "Police externe chargée par la page",
+      "condition": "Feuille de police ou fichier de police chargé depuis un domaine externe (balise link, @import ou @font-face).",
+      "exceptions": "Police système ou police auto-hébergée et sous-ensemble.",
+      "verification": "Recherche des URL externes de polices dans les fichiers HTML, EJS et CSS.",
+      "correction": "Privilégier les polices système, sinon auto-héberger une seule police en WOFF2, réduite aux caractères et graisses utilisés.",
+      "severity": "minor",
+      "reference_id": "RGESN (référentiel général d'écoconception de services numériques)",
+      "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/",
+      "pourquoi": "Une police chargée depuis un autre site ajoute des requêtes et retarde l'affichage du texte.",
+      "qui_est_touche": "Tous les visiteurs, et leur vie privée (le fournisseur voit chaque visite).",
+      "etapes_correction": [
+        "Préférer une police système (system-ui).",
+        "Sinon, héberger une seule police en WOFF2, limitée aux graisses utilisées."
+      ],
+      "exemple_avant": "<link href=\"https://fonts.googleapis.com/css2?family=Roboto\" rel=\"stylesheet\">",
+      "exemple_apres": "body { font-family: system-ui, -apple-system, \"Segoe UI\", sans-serif; }",
+      "effort": "faible"
+    },
+    {
+      "id": "GREEN-EXT-SCRIPT",
+      "title": "Script externe chargé par la page",
+      "condition": "Balise script dont l'attribut src pointe vers un domaine externe.",
+      "exceptions": "Script indispensable sans alternative locale.",
+      "verification": "Recherche des balises script à src externe dans les fichiers HTML et EJS.",
+      "correction": "Supprimer les scripts tiers non indispensables ; sinon les héberger localement, minifiés, chargés avec defer.",
+      "severity": "minor",
+      "reference_id": "RGESN (référentiel général d'écoconception de services numériques)",
+      "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/",
+      "pourquoi": "Un script tiers est téléchargé et exécuté à chaque visite, même s'il sert peu.",
+      "qui_est_touche": "Tous les visiteurs (poids, temps de calcul), et la sécurité si le fournisseur est compromis.",
+      "etapes_correction": [
+        "Vérifier si le script est vraiment nécessaire ; sinon le supprimer.",
+        "Sinon, l'héberger localement en version minifiée, chargé avec defer."
+      ],
+      "exemple_avant": "<script src=\"https://code.jquery.com/jquery-3.7.1.js\"></script>",
+      "exemple_apres": "<script src=\"/js/app.min.js\" defer></script>",
+      "effort": "moyen"
+    },
+    {
+      "id": "GREEN-HEAVY-DEP",
+      "title": "Dépendance lourde connue",
+      "condition": "moment, moment-timezone, lodash (paquet complet) ou jquery déclaré dans dependencies de package.json.",
+      "exceptions": "Dépendance déclarée en devDependencies (non livrée).",
+      "verification": "Lecture de package.json (JSON) ; la ligne est celle de la déclaration.",
+      "correction": "Remplacer moment par Intl, date-fns ou Day.js ; lodash par des fonctions natives ou des imports unitaires (lodash-es) ; jquery par les API DOM natives.",
+      "severity": "minor",
+      "reference_id": "RGESN (référentiel général d'écoconception de services numériques)",
+      "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/",
+      "pourquoi": "Une bibliothèque volumineuse alourdit le code envoyé à chaque utilisateur alors qu'une alternative légère existe.",
+      "qui_est_touche": "Tous les utilisateurs (temps de chargement) et l'équipe (maintenance).",
+      "etapes_correction": [
+        "Identifier les fonctions réellement utilisées.",
+        "Les remplacer par des API natives (Intl, fetch, querySelector) ou une bibliothèque légère.",
+        "Retirer la dépendance de package.json."
+      ],
+      "exemple_avant": "const moment = require(\"moment\");\nmoment(d).format(\"DD/MM/YYYY\");",
+      "exemple_apres": "new Intl.DateTimeFormat(\"fr-FR\").format(d);",
+      "effort": "moyen"
+    },
+    {
+      "id": "GREEN-BIG-FILE",
+      "title": "Fichier volumineux versionné",
+      "condition": "Fichier versionné de plus de 1 Mo (hors images, traitées par GREEN-IMG-WEIGHT, et hors lockfiles), ou dossier node_modules versionné.",
+      "exceptions": "Fichier de données indispensable et non servi aux utilisateurs.",
+      "verification": "Taille mesurée avec pathlib sur les fichiers listés par git ls-files.",
+      "correction": "Retirer le fichier du dépôt (stockage dédié, Git LFS ou génération au build), compresser les médias et ajouter les dossiers générés à .gitignore.",
+      "severity": "minor",
+      "reference_id": "RGESN (référentiel général d'écoconception de services numériques)",
+      "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/",
+      "pourquoi": "Un gros fichier versionné alourdit chaque copie du dépôt, et chaque page s'il est servi.",
+      "qui_est_touche": "L'équipe de développement (clones, intégration continue) et les visiteurs si le fichier est servi.",
+      "etapes_correction": [
+        "Retirer le fichier du dépôt : git rm --cached <fichier>.",
+        "Le stocker ailleurs (stockage dédié, Git LFS) ou le générer au build.",
+        "Ajouter son dossier à .gitignore."
+      ],
+      "exemple_avant": "git add videos/presentation.mp4",
+      "exemple_apres": "echo \"videos/\" >> .gitignore\ngit rm --cached videos/presentation.mp4",
+      "effort": "moyen"
+    },
+    {
+      "id": "RGESN-2024-poids-ressources",
+      "condition": "Images, polices ou scripts plus lourds que nécessaire (format non optimisé, image sans dimensions, plusieurs graisses de police)",
+      "exceptions": "Ressource indispensable déjà compressée et au bon format",
+      "verification": "Repérer les balises img, link et script et leur format",
+      "correction": "Compresser, utiliser WebP/AVIF, préciser width/height, limiter les polices",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    {
+      "id": "RGESN-2024-ressources-tierces",
+      "condition": "Script, police ou bibliothèque chargés depuis un service tiers (CDN, Google Fonts, analytics)",
+      "exceptions": "Ressource réellement utilisée et sans alternative locale",
+      "verification": "Chercher les URL externes dans les balises script et link",
+      "correction": "Supprimer la ressource inutile ou l'héberger localement en version allégée",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    {
+      "id": "RGESN-2024-requetes",
+      "condition": "Requêtes réseau répétées ou inutiles (appel dans une boucle, setInterval, absence de cache)",
+      "exceptions": "Données qui changent réellement en temps réel",
+      "verification": "Chercher fetch, XMLHttpRequest, $.ajax, setInterval dans le code",
+      "correction": "Mettre en cache, regrouper les appels, rafraîchir moins souvent",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    {
+      "id": "RGESN-2024-pagination",
+      "condition": "Requête en base de données sans limite ni pagination",
+      "exceptions": "Table de petite taille et bornée",
+      "verification": "Chercher SELECT sans LIMIT, ou une route qui renvoie toute une liste",
+      "correction": "Ajouter LIMIT/OFFSET ou une pagination",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    }
+  ]
+}

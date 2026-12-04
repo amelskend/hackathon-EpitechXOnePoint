@@ -1,306 +1,503 @@
-[
-  {
-    "axis": "green-it",
-    "title": "Boucle d'appel réseau répétitive",
-    "evidence": "setInterval(function () { fetch(\"/api/places/\" + zonePlaces.dataset.trajet).then(function (r) { return r.json(); }).then(function (d) { var points = zonePlaces.querySelectorAll(\".place\"); points.forEach(function (p, i) { p.className = i < d.places ? \"place libre\" : \"place prise\"; }); }); });",
-    "description": "Le script appelle l'API toutes les 2 secondes pour mettre à jour l'état des places, générant un trafic réseau inutile et une surcharge serveur.",
-    "impact": "Augmentation de la consommation énergétique due aux requêtes réseau inutiles et latence accrue pour l'utilisateur.",
-    "recommendation": "Remplacer l'intervalle par un événement au clic ou une mise à jour déclenchée uniquement lors d'une modification détectée côté serveur.",
-    "severity": "major",
-    "status": "suspected",
-    "confidence": "high",
-    "file": "public/js/carte.js",
-    "line_start": 7,
-    "line_end": 14,
-    "reference": null,
-    "suggested_fix": null,
-    "detected_by": [
-      "llm"
-    ]
-  },
-  {
-    "axis": "green-it",
-    "title": "Redondance de traitement client",
-    "evidence": "var points = zonePlaces.querySelectorAll(\".place\"); points.forEach(function (p, i) { p.className = i < d.places ? \"place libre\" : \"place prise\"; });",
-    "description": "Le code récupère et trie les éléments manuellement en fonction de l'index pour appliquer des classes CSS, ce qui est inefficace par rapport à une mise à jour directe via un framework.",
-    "impact": "Traitement CPU inutile côté client lors de chaque rafraîchissement.",
-    "recommendation": "Utiliser le DOM API natif ou un framework pour mapper directement les données aux éléments sans tri manuel.",
-    "severity": "minor",
-    "status": "suspected",
-    "confidence": "high",
-    "file": "public/js/carte.js",
-    "line_start": 11,
-    "line_end": 13,
-    "reference": null,
-    "suggested_fix": null,
-    "detected_by": [
-      "llm"
-    ]
-  },
-  {
-    "axis": "green-it",
-    "title": "Rechargement complet après réservation",
-    "evidence": "fetch(\"/api/reserver/\" + id, { method: \"POST\" }).then(function () { location.reload(); });",
-    "description": "Le rechargement de la page après une réservation est coûteux en ressources et perturbe l'expérience utilisateur.",
-    "impact": "Consommation énergétique élevée lors d'une action ponctuelle et risque de perte de contexte pour l'utilisateur.",
-    "recommendation": "Mettre à jour uniquement les éléments concernés (DOM) ou afficher un message de confirmation sans recharger la page.",
-    "severity": "minor",
-    "status": "suspected",
-    "confidence": "high",
-    "file": "public/js/carte.js",
-    "line_start": 18,
-    "line_end": 19,
-    "reference": null,
-    "suggested_fix": null,
-    "detected_by": [
-      "llm"
-    ]
-  },
-  {
-    "axis": "green-it",
-    "title": "Utilisation d'un algorithme de hachage cryptographique obsolète",
-    "evidence": "return crypto.createHash(\"sha1\").update(mdp).digest(\"hex\");",
-    "description": "Le code utilise SHA-1 pour hacher les mots de passe, un algorithme considéré comme cryptographiquement obsolète et vulnérable aux attaques par collision.",
-    "impact": "Exposition des mots de passe utilisateurs à des risques de compromission et violation de la confidentialité.",
-    "recommendation": "Remplacer immédiatement SHA-1 par bcrypt, scrypt ou Argon2 pour le hachage des mots de passe.",
-    "severity": "critical",
-    "status": "suspected",
-    "confidence": "high",
-    "file": "routes/compte.js",
-    "line_start": 8,
-    "line_end": 9,
-    "reference": null,
-    "suggested_fix": null,
-    "detected_by": [
-      "llm"
-    ]
-  },
-  {
-    "axis": "green-it",
-    "title": "Évaluation dynamique de code dangereuse",
-    "evidence": "liste = lignes.filter(function (trajet) { return eval(req.query.filtre); });",
-    "description": "L'utilisation de l'évaluation dynamique (`eval`) sur les entrées utilisateur permet l'exécution arbitraire de code.",
-    "impact": "Vulnérabilité critique aux attaques par injection de code, potentiellement exploitable pour accéder ou modifier des données sensibles.",
-    "recommendation": "Remplacer `eval` par une validation stricte des expressions SQL ou une logique de filtrage sécurisée sans exécution dynamique.",
-    "severity": "critical",
-    "status": "suspected",
-    "confidence": "high",
-    "file": "routes/trajets.js",
-    "line_start": 23,
-    "line_end": 24,
-    "reference": null,
-    "suggested_fix": null,
-    "detected_by": [
-      "llm"
-    ]
-  },
-  {
-    "axis": "green-it",
-    "title": "Boucle d'appels réseau non optimisée",
-    "evidence": "for (const trajet of liste) { trajet.position = await coordonnees(trajet.depart); ... }",
-    "description": "La fonction `coordonnees` est appelée séquentiellement dans une boucle pour chaque trajet, créant des appels réseau imbriqués.",
-    "impact": "Latence accrue et consommation excessive de ressources serveur lors du traitement d'une liste de trajets.",
-    "recommendation": "Utiliser un appel asynchrone parallèle (ex: `Promise.all`) pour récupérer les coordonnées simultanément.",
-    "severity": "major",
-    "status": "suspected",
-    "confidence": "high",
-    "file": "routes/trajets.js",
-    "line_start": 25,
-    "line_end": 28,
-    "reference": null,
-    "suggested_fix": null,
-    "detected_by": [
-      "llm"
-    ]
-  },
-  {
-    "axis": "green-it",
-    "title": "Image statique non optimisée",
-    "evidence": "<img src=\"/public/img/campus.png\" alt=\"Parking du campus de Beaulieu au petit matin\">",
-    "description": "L'image 'campus.png' est chargée en format PNG sans indication d'optimisation (WebP/AVIF) ni de compression explicite.",
-    "impact": "Augmentation du poids des ressources et temps de chargement.",
-    "recommendation": "Convertir l'image en format WebP ou AVIF et utiliser les attributs width/height.",
-    "severity": "minor",
-    "status": "suspected",
-    "confidence": "high",
-    "file": "views/index.ejs",
-    "line_start": 4,
-    "line_end": 4,
-    "reference": null,
-    "suggested_fix": null,
-    "detected_by": [
-      "llm"
-    ]
-  },
-  {
-    "axis": "green-it",
-    "title": "Image dynamique non optimisée",
-    "evidence": "<img src=\"/public/img/avatars/<%= t.avatar %>\" class=\"avatar\">",
-    "description": "Les images d'avatar sont chargées sans format optimisé ni dimensions prédéfinies.",
-    "impact": "Poids inutile des ressources et risque de rechargement si les dimensions ne correspondent pas à l'affichage.",
-    "recommendation": "Utiliser le format WebP et définir les attributs width/height pour chaque avatar.",
-    "severity": "minor",
-    "status": "suspected",
-    "confidence": "high",
-    "file": "views/index.ejs",
-    "line_start": 25,
-    "line_end": 25,
-    "reference": null,
-    "suggested_fix": null,
-    "detected_by": [
-      "llm"
-    ]
-  },
-  {
-    "axis": "green-it",
-    "title": "Inclusion partielle non optimisée",
-    "evidence": "<%- include(\"partials/entete\") %>",
-    "description": "L'inclusion du fichier 'partials/entete' peut contenir des scripts ou polices tiers non analysés ici.",
-    "impact": "Risque de chargement de ressources superflues via le fichier inclus.",
-    "recommendation": "Auditer le contenu de 'partials/entete' pour identifier et éliminer les scripts/polices inutiles.",
-    "severity": "minor",
-    "status": "suspected",
-    "confidence": "medium",
-    "file": "views/index.ejs",
-    "line_start": 1,
-    "line_end": 43,
-    "reference": null,
-    "suggested_fix": null,
-    "detected_by": [
-      "llm"
-    ]
-  },
-  {
-    "axis": "green-it",
-    "title": "Importation de polices tierces non essentielles",
-    "evidence": "<link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.css\">",
-    "description": "L'utilisation de la bibliothèque Font Awesome via CDN ajoute un poids inutile au chargement initial si les icônes ne sont pas critiques pour le rendu visuel immédiat.",
-    "impact": "Augmentation du temps de chargement et consommation des ressources réseau.",
-    "recommendation": "Évaluer si ces icônes peuvent être remplacées par des caractères Unicode ou une solution plus légère, ou charger uniquement les icônes nécessaires.",
-    "severity": "minor",
-    "status": "suspected",
-    "confidence": "high",
-    "file": "views/partials/entete.ejs",
-    "line_start": 8,
-    "line_end": 9,
-    "reference": null,
-    "suggested_fix": null,
-    "detected_by": [
-      "llm"
-    ]
-  },
-  {
-    "axis": "green-it",
-    "title": "Importation de scripts tiers non essentiels",
-    "evidence": "<script src=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.js\"></script>",
-    "description": "Le script Leaflet est chargé dans le `<head>`, ce qui bloque le rendu du document avant que la carte ne soit prête.",
-    "impact": "Retard de l'affichage des éléments critiques et augmentation du poids initial.",
-    "recommendation": "Déplacer l'importation du script vers le corps (`<body>`) ou utiliser une version asynchrone pour éviter le blocage.",
-    "severity": "minor",
-    "status": "suspected",
-    "confidence": "high",
-    "file": "views/partials/entete.ejs",
-    "line_start": 10,
-    "line_end": 10,
-    "reference": null,
-    "suggested_fix": null,
-    "detected_by": [
-      "llm"
-    ]
-  },
-  {
-    "axis": "green-it",
-    "title": "Importation de CSS tiers non essentiels",
-    "evidence": "<link rel=\"stylesheet\" href=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.css\">",
-    "description": "Le CSS de Leaflet est chargé dans le `<head>`, ce qui peut ralentir le premier rendu du page.",
-    "impact": "Augmentation du temps de chargement initial et consommation des ressources réseau.",
-    "recommendation": "Décaler le chargement du CSS vers le corps ou utiliser une technique de préchargement si la carte est indispensable au début.",
-    "severity": "minor",
-    "status": "suspected",
-    "confidence": "high",
-    "file": "views/partials/entete.ejs",
-    "line_start": 7,
-    "line_end": 7,
-    "reference": null,
-    "suggested_fix": null,
-    "detected_by": [
-      "llm"
-    ]
-  },
-  {
-    "axis": "green-it",
-    "title": "Script tiers non optimisé dans le pied de page",
-    "evidence": "<script src=\"/public/js/carte.js\"></script>",
-    "description": "Un script externe est chargé dans le footer, ce qui peut ralentir le chargement initial de la page.",
-    "impact": "Augmentation du temps de chargement et consommation inutile de bande passante pour un élément non critique.",
-    "recommendation": "Évaluer si le script est nécessaire dans le footer et envisager son chargement différé ou asynchrone.",
-    "severity": "minor",
-    "status": "suspected",
-    "confidence": "high",
-    "file": "views/partials/pied.ejs",
-    "line_start": 4,
-    "line_end": 4,
-    "reference": null,
-    "suggested_fix": null,
-    "detected_by": [
-      "llm"
-    ]
-  },
-  {
-    "axis": "green-it",
-    "title": "Image sans attribut alt vide",
-    "evidence": "<img src=\"/public/img/avatars/<%= trajet.avatar %>\" alt=\"\" class=\"avatar-grand\">",
-    "description": "L'attribut alt est vide, ce qui peut nuire à l'accessibilité et au référencement.",
-    "impact": "Faible impact sur la performance mais risque d'exclusion des outils d'accessibilité.",
-    "recommendation": "Ajouter un texte alternatif descriptif ou supprimer l'image si elle n'est pas essentielle.",
-    "severity": "minor",
-    "status": "suspected",
-    "confidence": "high",
-    "file": "views/trajet.ejs",
-    "line_start": 4,
-    "line_end": 4,
-    "reference": null,
-    "suggested_fix": null,
-    "detected_by": [
-      "llm"
-    ]
-  },
-  {
-    "axis": "green-it",
-    "title": "Script externe non identifié",
-    "evidence": "<a href=\"#\" class=\"bouton\" onclick=\"reserver(<%= trajet.id %>); return false;\">Réserver</a>",
-    "description": "L'événement onclick appelle une fonction 'reserver' non définie dans le fichier, suggérant un script externe ou manquant.",
-    "impact": "Le script peut être superflu si la logique est gérée côté serveur ou via AJAX sans cet événement inline.",
-    "recommendation": "Vérifier l'existence du script 'reserver' et déplacer la logique hors de l'événement onclick pour éviter le rechargement de page.",
-    "severity": "major",
-    "status": "suspected",
-    "confidence": "low",
-    "file": "views/trajet.ejs",
-    "line_start": 14,
-    "line_end": 14,
-    "reference": null,
-    "suggested_fix": null,
-    "detected_by": [
-      "llm"
-    ]
-  },
-  {
-    "axis": "green-it",
-    "title": "Iframe externe potentiellement superflu",
-    "evidence": "<iframe src=\"https://www.openstreetmap.org/export/embed.html?bbox=-1.66,48.10,-1.62,48.13\" width=\"100%\" height=\"300\"></iframe>",
-    "description": "L'iframe charge une page externe (OpenStreetMap) qui peut entraîner des requêtes réseau supplémentaires et un temps de chargement.",
-    "impact": "Augmentation légère du poids des ressources et latence due au chargement d'une page externe.",
-    "recommendation": "Utiliser une API de cartes plus légère ou afficher les coordonnées directement si possible.",
-    "severity": "minor",
-    "status": "suspected",
-    "confidence": "medium",
-    "file": "views/trajet.ejs",
-    "line_start": 16,
-    "line_end": 16,
-    "reference": null,
-    "suggested_fix": null,
-    "detected_by": [
-      "llm"
-    ]
-  }
-]
+{
+  "repo": "audit-finale",
+  "commit": "b2d17d7e7a46486c75c47cd8ca1350858c561af0",
+  "generated_at": "2026-12-04T14:45:04+00:00",
+  "model": "qwen3.5:4b",
+  "tools": [
+    "beautifulsoup4",
+    "llm",
+    "ollama qwen3.5:4b",
+    "python"
+  ],
+  "total": 21,
+  "findings": [
+    {
+      "axis": "security",
+      "title": "Fichier .env versionné contenant des secrets",
+      "severity": "critical",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": ".env",
+      "line_start": 2,
+      "line_end": 2,
+      "evidence": "SESSION_SECRET=covo****",
+      "description": "Fichier .env listé par git ls-files, avec 1 valeur(s) sensible(s) : SESSION_SECRET.",
+      "impact": "Les secrets de configuration sont publiés avec le code et restent dans l'historique git.",
+      "reference": {
+        "id": "CWE-798",
+        "url": "https://cwe.mitre.org/data/definitions/798.html"
+      },
+      "recommendation": "Retirer le fichier du suivi (git rm --cached), l'ajouter à .gitignore, fournir un .env.example sans valeurs et révoquer les secrets exposés.",
+      "suggested_fix": null,
+      "detected_by": [
+        "python"
+      ],
+      "id": "SEC-01"
+    },
+    {
+      "axis": "security",
+      "title": "Mot de passe haché avec un algorithme rapide ou un coût trop faible",
+      "severity": "critical",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": "routes/compte.js",
+      "line_start": 8,
+      "line_end": 8,
+      "evidence": "return crypto.createHash(\"sha1\").update(mdp).digest(\"hex\");",
+      "description": "Mot de passe haché avec SHA1, algorithme rapide sans coût de calcul (sur la ligne même).",
+      "impact": "En cas de fuite de la base, les mots de passe sont retrouvés en quelques minutes par force brute ou tables précalculées.",
+      "reference": {
+        "id": "CWE-916",
+        "url": "https://cwe.mitre.org/data/definitions/916.html"
+      },
+      "recommendation": "Hacher les mots de passe avec Argon2id, scrypt ou bcrypt (coût d'au moins 10, sel automatique) ; ne jamais utiliser MD5, SHA-1 ou SHA-2 seuls pour un mot de passe.",
+      "suggested_fix": "const empreinte = await bcrypt.hash(motDePasse, 12);",
+      "detected_by": [
+        "python"
+      ],
+      "id": "SEC-02"
+    },
+    {
+      "axis": "security",
+      "title": "Exécution dynamique de code (eval, exec, new Function)",
+      "severity": "critical",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": "routes/trajets.js",
+      "line_start": 23,
+      "line_end": 23,
+      "evidence": "liste = lignes.filter(function (trajet) { return eval(req.query.filtre); });",
+      "description": "Appel à eval sur une valeur non littérale issue de l'entrée utilisateur.",
+      "impact": "Si la chaîne évaluée contient une donnée externe, un attaquant peut exécuter du code arbitraire sur le serveur ou dans le navigateur.",
+      "reference": {
+        "id": "CWE-95",
+        "url": "https://cwe.mitre.org/data/definitions/95.html"
+      },
+      "recommendation": "Supprimer eval, exec et new Function ; utiliser JSON.parse, ast.literal_eval ou une table de correspondance explicite des opérations autorisées.",
+      "suggested_fix": null,
+      "detected_by": [
+        "python"
+      ],
+      "id": "SEC-03"
+    },
+    {
+      "axis": "security",
+      "title": "Cookie sensible sans attribut Secure",
+      "severity": "major",
+      "status": "confirmed",
+      "confidence": "medium",
+      "file": "server.js",
+      "line_start": 17,
+      "line_end": 17,
+      "evidence": "cookie: { secure: false, httpOnly: false },",
+      "description": "Option secure explicitement désactivée sur un cookie.",
+      "impact": "Le cookie de session peut être envoyé en HTTP non chiffré et intercepté sur le réseau.",
+      "reference": {
+        "id": "CWE-614",
+        "url": "https://cwe.mitre.org/data/definitions/614.html"
+      },
+      "recommendation": "Poser secure: true sur les cookies de session en production (express-session : cookie: { secure: true }, avec app.set('trust proxy', 1) derrière un proxy).",
+      "suggested_fix": "cookie: { httpOnly: true, secure: true, sameSite: \"lax\" }",
+      "detected_by": [
+        "python"
+      ],
+      "id": "SEC-04"
+    },
+    {
+      "axis": "accessibility",
+      "title": "Contraste du texte insuffisant",
+      "severity": "major",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": "public/css/style.css",
+      "line_start": 65,
+      "line_end": 70,
+      "evidence": ".bouton {\n  display: inline-block;\n  padding: 0.6rem 1.2rem;\n  background: #8bc34a;\n  color: #fff;\n  text-decoration: none;",
+      "description": "Règle « .bouton » : texte #fff sur fond #8bc34a, contraste calculé 2.10:1, inférieur au seuil de 4.5:1.",
+      "impact": "Le texte est difficile à lire pour les personnes malvoyantes ou en plein soleil.",
+      "reference": {
+        "id": "WCAG 2.2 - 1.4.3 Contraste minimum (RGAA 3.2)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+      },
+      "recommendation": "Choisir des couleurs de texte et de fond qui atteignent au moins 4.5:1 (3:1 pour un grand texte).",
+      "suggested_fix": ".bouton {\n  display: inline-block;\n  padding: 0.6rem 1.2rem;\n  background: #8bc34a;\n  color: #000;\n  text-decoration: none;\n}",
+      "detected_by": [
+        "python",
+        "llm"
+      ],
+      "id": "A11Y-01"
+    },
+    {
+      "axis": "accessibility",
+      "title": "Champ de formulaire sans étiquette ni instruction",
+      "severity": "major",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": "views/index.ejs",
+      "line_start": 10,
+      "line_end": 10,
+      "evidence": "<select name=\"filtre\">",
+      "description": "Le champ <select> n'a ni <label>, ni aria-label, ni aria-labelledby, ni title.",
+      "impact": "Une personne utilisant un lecteur d'écran ne sait pas quoi saisir dans ce champ.",
+      "reference": {
+        "id": "WCAG 2.2 - 3.3.2 Étiquettes ou instructions (RGAA 11.1, 11.2)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html"
+      },
+      "recommendation": "Ajouter un <label> visible associé au champ ; garder le placeholder seulement comme exemple de saisie.",
+      "suggested_fix": "<select name=\"filtre\" id=\"filtre\">\n      <option value=\"\">Tous les trajets</option>\n      <option value=\"trajet.prix <= 3\">3 € ou moins</option>\n      <option value=\"trajet.places >= 2\">Au moins 2 places</option>\n    </select>\n    <label for=\"filtre\">Filtre de recherche</label>",
+      "detected_by": [
+        "python",
+        "llm"
+      ],
+      "id": "A11Y-02"
+    },
+    {
+      "axis": "accessibility",
+      "title": "Image sans alternative textuelle",
+      "severity": "major",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": "views/index.ejs",
+      "line_start": 25,
+      "line_end": 25,
+      "evidence": "<img src=\"/public/img/avatars/<%= t.avatar %>\" class=\"avatar\">",
+      "description": "La balise <img> n'a pas d'attribut alt : un lecteur d'écran ne peut pas restituer son contenu.",
+      "impact": "Les personnes aveugles ou malvoyantes perdent l'information portée par l'image.",
+      "reference": {
+        "id": "WCAG 2.2 - 1.1.1 Contenu non textuel (RGAA 1.1, 1.2)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html"
+      },
+      "recommendation": "Ajouter un alt qui décrit l'information portée par l'image, ou alt=\"\" si elle est purement décorative.",
+      "suggested_fix": "<img src=\"/public/img/avatars/<%= t.avatar %>\" class=\"avatar\" alt=\"Photo de <%= t.prenom %>\">",
+      "detected_by": [
+        "python",
+        "llm"
+      ],
+      "id": "A11Y-03"
+    },
+    {
+      "axis": "accessibility",
+      "title": "Composant sans nom accessible ou sans rôle",
+      "severity": "major",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": "views/trajet.ejs",
+      "line_start": 16,
+      "line_end": 16,
+      "evidence": "<iframe src=\"https://www.openstreetmap.org/export/embed.html?bbox=-1.66,48.10,-1.62,48.13\" width=\"100%\" height=\"300\"></iframe>",
+      "description": "L'iframe n'a pas d'attribut title.",
+      "impact": "Une personne utilisant un lecteur d'écran ne sait pas ce que contient le cadre.",
+      "reference": {
+        "id": "WCAG 2.2 - 4.1.2 Nom, rôle et valeur (RGAA 7.1, 11.9)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html"
+      },
+      "recommendation": "Donner un texte visible ou un aria-label au bouton, un title à l'iframe, et un role et des états ARIA aux composants personnalisés (ou utiliser l'élément HTML natif).",
+      "suggested_fix": null,
+      "detected_by": [
+        "python"
+      ],
+      "id": "A11Y-04"
+    },
+    {
+      "axis": "green-it",
+      "title": "Image trop lourde",
+      "severity": "major",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": "public/img/campus.png",
+      "line_start": null,
+      "line_end": null,
+      "evidence": "Taille mesurée : 3.3 Mo (3408485 octets), 1700 x 900 px",
+      "description": "Image de 3.3 Mo (3408485 octets), au-delà du seuil de 500 Ko.",
+      "impact": "Chaque affichage transfère ce poids : temps de chargement, données mobiles et énergie consommée augmentent, surtout sur les réseaux lents.",
+      "reference": {
+        "id": "RGESN (référentiel général d'écoconception de services numériques)",
+        "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+      },
+      "recommendation": "Redimensionner l'image à sa taille d'affichage, la compresser et la servir en WebP ou AVIF, avec loading=\"lazy\" hors écran.",
+      "suggested_fix": null,
+      "detected_by": [
+        "python"
+      ],
+      "id": "GREEN-01"
+    },
+    {
+      "axis": "accessibility",
+      "title": "Champ de formulaire sans étiquette ni instruction",
+      "severity": "minor",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": "views/index.ejs",
+      "line_start": 9,
+      "line_end": 9,
+      "evidence": "<input type=\"text\" name=\"ville\" value=\"<%= ville %>\" placeholder=\"Ville de départ\">",
+      "description": "Le champ <input> n'est décrit que par son placeholder.",
+      "impact": "Le placeholder disparaît pendant la saisie et n'est pas toujours restitué comme une étiquette.",
+      "reference": {
+        "id": "WCAG 2.2 - 3.3.2 Étiquettes ou instructions (RGAA 11.1, 11.2)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html"
+      },
+      "recommendation": "Ajouter un <label> visible associé au champ ; garder le placeholder seulement comme exemple de saisie.",
+      "suggested_fix": "<label for=\"ville\">Ville de départ</label><input type=\"text\" name=\"ville\" id=\"ville\" value=\"<%= ville %>\" placeholder=\"Ville de départ\">",
+      "detected_by": [
+        "python",
+        "llm"
+      ],
+      "id": "A11Y-05"
+    },
+    {
+      "axis": "accessibility",
+      "title": "Langue de la page absente",
+      "severity": "minor",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": "views/partials/entete.ejs",
+      "line_start": 2,
+      "line_end": 2,
+      "evidence": "<html>",
+      "description": "La balise <html> n'indique pas la langue de la page (attribut lang absent ou vide).",
+      "impact": "Les synthèses vocales risquent de lire le contenu avec une mauvaise prononciation.",
+      "reference": {
+        "id": "WCAG 2.2 - 3.1.1 Langue de la page (RGAA 8.3, 8.4)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html"
+      },
+      "recommendation": "Ajouter la langue principale du contenu sur la balise html, par exemple <html lang=\"fr\">.",
+      "suggested_fix": null,
+      "detected_by": [
+        "python"
+      ],
+      "id": "A11Y-06"
+    },
+    {
+      "axis": "accessibility",
+      "title": "Lien sans texte explicite",
+      "severity": "minor",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": "views/partials/entete.ejs",
+      "line_start": 16,
+      "line_end": 16,
+      "evidence": "<a href=\"/\"><i class=\"fa-solid fa-car\"></i></a>",
+      "description": "Le lien n'a aucun intitulé (ni texte, ni aria-label, ni image avec alt).",
+      "impact": "Un lecteur d'écran annonce seulement « lien », sans indiquer sa destination.",
+      "reference": {
+        "id": "WCAG 2.2 - 2.4.4 Fonction du lien (selon le contexte) (RGAA 6.1, 6.2)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html"
+      },
+      "recommendation": "Donner à chaque lien un intitulé qui décrit sa destination, ou compléter un texte court avec aria-label.",
+      "suggested_fix": null,
+      "detected_by": [
+        "python"
+      ],
+      "id": "A11Y-07"
+    },
+    {
+      "axis": "accessibility",
+      "title": "Lien sans texte explicite",
+      "severity": "minor",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": "views/partials/entete.ejs",
+      "line_start": 17,
+      "line_end": 17,
+      "evidence": "<a href=\"/compte\"><i class=\"fa-solid fa-user\"></i></a>",
+      "description": "Le lien n'a aucun intitulé (ni texte, ni aria-label, ni image avec alt).",
+      "impact": "Un lecteur d'écran annonce seulement « lien », sans indiquer sa destination.",
+      "reference": {
+        "id": "WCAG 2.2 - 2.4.4 Fonction du lien (selon le contexte) (RGAA 6.1, 6.2)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html"
+      },
+      "recommendation": "Donner à chaque lien un intitulé qui décrit sa destination, ou compléter un texte court avec aria-label.",
+      "suggested_fix": null,
+      "detected_by": [
+        "python"
+      ],
+      "id": "A11Y-08"
+    },
+    {
+      "axis": "green-it",
+      "title": "Dépendance lourde connue",
+      "severity": "minor",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": "package.json",
+      "line_start": 15,
+      "line_end": 15,
+      "evidence": "\"moment\": \"2.29.3\",",
+      "description": "Dépendance moment (bibliothèque de dates volumineuse, non modulaire), déclarée en version 2.29.3.",
+      "impact": "Le code de la dépendance alourdit le bundle livré à chaque utilisateur alors que des alternatives natives ou plus légères existent.",
+      "reference": {
+        "id": "RGESN (référentiel général d'écoconception de services numériques)",
+        "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+      },
+      "recommendation": "Remplacer moment par Intl, date-fns ou Day.js ; lodash par des fonctions natives ou des imports unitaires (lodash-es) ; jquery par les API DOM natives.",
+      "suggested_fix": null,
+      "detected_by": [
+        "python"
+      ],
+      "id": "GREEN-02"
+    },
+    {
+      "axis": "green-it",
+      "title": "Image trop lourde",
+      "severity": "minor",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": "public/img/avatars/membre-1.png",
+      "line_start": null,
+      "line_end": null,
+      "evidence": "Taille mesurée : 1.1 Mo (1104901 octets), 700 x 700 px",
+      "description": "Image de 1.1 Mo (1104901 octets), au-delà du seuil de 500 Ko.",
+      "impact": "Chaque affichage transfère ce poids : temps de chargement, données mobiles et énergie consommée augmentent, surtout sur les réseaux lents.",
+      "reference": {
+        "id": "RGESN (référentiel général d'écoconception de services numériques)",
+        "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+      },
+      "recommendation": "Redimensionner l'image à sa taille d'affichage, la compresser et la servir en WebP ou AVIF, avec loading=\"lazy\" hors écran.",
+      "suggested_fix": null,
+      "detected_by": [
+        "python"
+      ],
+      "id": "GREEN-03"
+    },
+    {
+      "axis": "green-it",
+      "title": "Image trop lourde",
+      "severity": "minor",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": "public/img/avatars/membre-2.png",
+      "line_start": null,
+      "line_end": null,
+      "evidence": "Taille mesurée : 1.2 Mo (1278621 octets), 700 x 700 px",
+      "description": "Image de 1.2 Mo (1278621 octets), au-delà du seuil de 500 Ko.",
+      "impact": "Chaque affichage transfère ce poids : temps de chargement, données mobiles et énergie consommée augmentent, surtout sur les réseaux lents.",
+      "reference": {
+        "id": "RGESN (référentiel général d'écoconception de services numériques)",
+        "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+      },
+      "recommendation": "Redimensionner l'image à sa taille d'affichage, la compresser et la servir en WebP ou AVIF, avec loading=\"lazy\" hors écran.",
+      "suggested_fix": null,
+      "detected_by": [
+        "python"
+      ],
+      "id": "GREEN-04"
+    },
+    {
+      "axis": "green-it",
+      "title": "Image trop lourde",
+      "severity": "minor",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": "public/img/avatars/membre-3.png",
+      "line_start": null,
+      "line_end": null,
+      "evidence": "Taille mesurée : 840 Ko (860522 octets), 700 x 700 px",
+      "description": "Image de 840 Ko (860522 octets), au-delà du seuil de 500 Ko.",
+      "impact": "Chaque affichage transfère ce poids : temps de chargement, données mobiles et énergie consommée augmentent, surtout sur les réseaux lents.",
+      "reference": {
+        "id": "RGESN (référentiel général d'écoconception de services numériques)",
+        "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+      },
+      "recommendation": "Redimensionner l'image à sa taille d'affichage, la compresser et la servir en WebP ou AVIF, avec loading=\"lazy\" hors écran.",
+      "suggested_fix": null,
+      "detected_by": [
+        "python"
+      ],
+      "id": "GREEN-05"
+    },
+    {
+      "axis": "green-it",
+      "title": "Police externe chargée par la page",
+      "severity": "minor",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": "views/partials/entete.ejs",
+      "line_start": 8,
+      "line_end": 8,
+      "evidence": "<link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.css\">",
+      "description": "Police chargée depuis un domaine externe : https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.css",
+      "impact": "Requêtes supplémentaires vers un tiers à chaque visite, poids des fichiers de police et affichage retardé du texte.",
+      "reference": {
+        "id": "RGESN (référentiel général d'écoconception de services numériques)",
+        "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+      },
+      "recommendation": "Privilégier les polices système, sinon auto-héberger une seule police en WOFF2, réduite aux caractères et graisses utilisés.",
+      "suggested_fix": null,
+      "detected_by": [
+        "python"
+      ],
+      "id": "GREEN-06"
+    },
+    {
+      "axis": "green-it",
+      "title": "Script externe chargé par la page",
+      "severity": "minor",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": "views/partials/entete.ejs",
+      "line_start": 10,
+      "line_end": 10,
+      "evidence": "<script src=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.js\"></script>",
+      "description": "Script chargé depuis un domaine externe : https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
+      "impact": "Requête et exécution d'un script tiers à chaque visite : poids transféré, temps CPU et dépendance à un domaine externe.",
+      "reference": {
+        "id": "RGESN (référentiel général d'écoconception de services numériques)",
+        "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+      },
+      "recommendation": "Supprimer les scripts tiers non indispensables ; sinon les héberger localement, minifiés, chargés avec defer.",
+      "suggested_fix": null,
+      "detected_by": [
+        "python"
+      ],
+      "id": "GREEN-07"
+    },
+    {
+      "axis": "security",
+      "title": "Requête SQL construite avec une variable",
+      "severity": "major",
+      "status": "suspected",
+      "confidence": "medium",
+      "file": "routes/trajets.js",
+      "line_start": 17,
+      "line_end": 17,
+      "evidence": "const sql = \"SELECT t.*, m.prenom, m.telephone, m.email, m.avatar FROM trajets t JOIN membres m ON m.id = t.conducteur_id \" +",
+      "description": "Requête SQL assemblée par concaténation, template ou formatage avec une variable.",
+      "impact": "Une valeur contrôlée par l'utilisateur peut modifier la requête : lecture, modification ou suppression de données (injection SQL).",
+      "reference": {
+        "id": "CWE-89",
+        "url": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "recommendation": "Utiliser des requêtes paramétrées (placeholders ? ou $1, requêtes préparées de l'ORM) au lieu de la concaténation, des templates ou du formatage de chaîne.",
+      "suggested_fix": "db.query(\"SELECT ... WHERE id = ?\", [valeur]);",
+      "detected_by": [
+        "python"
+      ],
+      "id": "SEC-05"
+    },
+    {
+      "axis": "accessibility",
+      "title": "Structure non restituée : saut de niveau de titre ou étiquette non associée",
+      "severity": "minor",
+      "status": "suspected",
+      "confidence": "medium",
+      "file": "views/index.ejs",
+      "line_start": 27,
+      "line_end": 27,
+      "evidence": "<h3><%= t.depart %> → <%= t.arrivee %></h3>",
+      "description": "Saut de niveau de titre : <h1> (ligne 5) suivi de <h3>.",
+      "impact": "La navigation par titres d'un lecteur d'écran donne une structure incohérente.",
+      "reference": {
+        "id": "WCAG 2.2 - 1.3.1 Information et relations (RGAA 9.1, 11.1)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html"
+      },
+      "recommendation": "Respecter une hiérarchie de titres sans saut ; associer chaque étiquette à son champ avec for/id ou en englobant le champ dans <label>.",
+      "suggested_fix": "<h2><%= t.depart %> → <%= t.arrivee %></h2>",
+      "detected_by": [
+        "python",
+        "llm"
+      ],
+      "id": "A11Y-09"
+    }
+  ]
+}

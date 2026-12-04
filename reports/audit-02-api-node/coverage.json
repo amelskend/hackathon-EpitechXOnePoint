@@ -1,0 +1,418 @@
+{
+  "model": "qwen3.5:4b, non sollicité pendant cet audit (option --llm absente)",
+  "tools": [
+    "beautifulsoup4",
+    "python"
+  ],
+  "axes": {
+    "security": {
+      "status": "analyzed",
+      "analyzed_files": [
+        ".env",
+        ".env.example",
+        "Dockerfile",
+        "package.json",
+        "src/db.js",
+        "src/jobs/rappels.js",
+        "src/middleware/authentification.js",
+        "src/routes/auth.js",
+        "src/routes/export.js",
+        "src/routes/reservations.js",
+        "src/routes/salles.js",
+        "src/server.js",
+        "src/templates/confirmation.html",
+        "src/utils/mail.js",
+        "src/utils/preferences.js"
+      ],
+      "limitations": [
+        "Analyse statique par motifs (expressions régulières) : le flux de données n'est pas suivi d'un fichier à l'autre ; une variable non visible sur la ligne est signalée comme suspectée.",
+        "Dépendances vulnérables (OSV), routes sans autorisation, accès aux ressources d'autrui (IDOR) et CSRF ne sont pas couverts par cette version de l'outil.",
+        "XSS : seules les insertions HTML en JavaScript sont vérifiées (innerHTML, outerHTML, insertAdjacentHTML, document.write, dangerouslySetInnerHTML) ; les sorties de templates non échappées ne le sont pas."
+      ],
+      "errors": [],
+      "not_applicable": null,
+      "findings": {
+        "confirmed": 3,
+        "suspected": 4
+      }
+    },
+    "accessibility": {
+      "status": "analyzed",
+      "analyzed_files": [
+        "src/templates/confirmation.html"
+      ],
+      "limitations": [
+        "Contraste (WCAG 1.4.3) mesuré seulement quand color et background-color sont écrits en dur dans la même règle CSS ; héritage et superposition réels non vérifiés.",
+        "Analyse statique du code source : le rendu réel dans le navigateur n'est pas vérifié.",
+        "Focus visible, ordre de tabulation et gestionnaires JavaScript (addEventListener) ne sont pas vérifiés."
+      ],
+      "errors": [],
+      "not_applicable": null,
+      "findings": {
+        "confirmed": 3,
+        "suspected": 1
+      }
+    },
+    "green-it": {
+      "status": "analyzed",
+      "analyzed_files": [
+        ".env",
+        ".env.example",
+        ".gitattributes",
+        ".gitignore",
+        "Dockerfile",
+        "README.md",
+        "exports/.gitkeep",
+        "package.json",
+        "src/db.js",
+        "src/jobs/rappels.js",
+        "src/middleware/authentification.js",
+        "src/routes/auth.js",
+        "src/routes/export.js",
+        "src/routes/reservations.js",
+        "src/routes/salles.js",
+        "src/server.js",
+        "src/templates/confirmation.html",
+        "src/utils/mail.js",
+        "src/utils/preferences.js"
+      ],
+      "limitations": [
+        "Mesures statiques sur les fichiers du dépôt : le poids réellement transféré (compression, cache, chargement différé) n'est pas mesuré, aucune estimation CO2 n'est produite.",
+        "Les ressources externes ajoutées dynamiquement en JavaScript ne sont pas détectées."
+      ],
+      "errors": [],
+      "not_applicable": null,
+      "findings": {
+        "confirmed": 2,
+        "suspected": 0
+      }
+    }
+  },
+  "excluded": [
+    {
+      "file": ".gitattributes",
+      "reason": "type « .gitattributes » couvert par aucun outil de contenu"
+    },
+    {
+      "file": ".gitignore",
+      "reason": "type « .gitignore » couvert par aucun outil de contenu"
+    },
+    {
+      "file": "README.md",
+      "reason": "documentation, non analysée"
+    },
+    {
+      "file": "exports/.gitkeep",
+      "reason": "type « .gitkeep » couvert par aucun outil de contenu"
+    }
+  ],
+  "rejected": [],
+  "limitations": [
+    "Contrôle des preuves minimal : existence du fichier et des lignes citées ; l'extrait n'est pas recomparé au fichier par un validator complet.",
+    "Les constats viennent d'outils déterministes Python ; seuls les constats d'accessibilité peuvent être soumis au modèle local (option --llm)."
+  ],
+  "errors": [],
+  "repo": "audit-02-api-node",
+  "commit": "1f7f7244a1eb473c3f21dfef337f3414880aa7ec",
+  "generated_at": "2026-12-04T14:58:38+00:00",
+  "risk": {
+    "level": "critical",
+    "label": "Élevé",
+    "rule": "au moins un problème critique confirmé"
+  },
+  "improvement_plan": [
+    {
+      "horizon": "now",
+      "severity": "critical",
+      "axis": "security",
+      "title": "Fichier .env versionné contenant des secrets",
+      "count": 1,
+      "confirmed": 1,
+      "suspected": 0,
+      "label": "1 × Fichier .env versionné contenant des secrets",
+      "files": ".env",
+      "effort": "faible",
+      "pourquoi": "Le fichier .env contient les mots de passe de l'application : le publier revient à donner les clés.",
+      "etapes": [
+        "Révoquer et régénérer chaque secret du fichier.",
+        "Retirer le fichier du suivi (git rm --cached .env) et l'ajouter à .gitignore.",
+        "Fournir un .env.example avec des valeurs fictives."
+      ],
+      "reference": {
+        "id": "CWE-798",
+        "url": "https://cwe.mitre.org/data/definitions/798.html"
+      },
+      "ids": [
+        "SEC-01"
+      ]
+    },
+    {
+      "horizon": "now",
+      "severity": "critical",
+      "axis": "security",
+      "title": "Mot de passe haché avec un algorithme rapide ou un coût trop faible",
+      "count": 1,
+      "confirmed": 1,
+      "suspected": 0,
+      "label": "1 × Mot de passe haché avec un algorithme rapide ou un coût trop faible",
+      "files": "src/routes/auth.js",
+      "effort": "moyen",
+      "pourquoi": "Si la base fuite, des mots de passe hachés trop rapidement sont retrouvés en quelques minutes.",
+      "etapes": [
+        "Hacher avec bcrypt (coût 12) ou Argon2id.",
+        "Re-hacher chaque mot de passe à la prochaine connexion réussie.",
+        "Ne plus utiliser MD5 ou SHA seuls pour un mot de passe."
+      ],
+      "reference": {
+        "id": "CWE-916",
+        "url": "https://cwe.mitre.org/data/definitions/916.html"
+      },
+      "ids": [
+        "SEC-02"
+      ]
+    },
+    {
+      "horizon": "now",
+      "severity": "major",
+      "axis": "security",
+      "title": "CORS ouvert à toutes les origines",
+      "count": 1,
+      "confirmed": 1,
+      "suspected": 0,
+      "label": "1 × CORS ouvert à toutes les origines",
+      "files": "src/server.js",
+      "effort": "faible",
+      "pourquoi": "N'importe quel site peut interroger l'API au nom de l'utilisateur connecté et lire ses réponses.",
+      "etapes": [
+        "Lister explicitement les domaines autorisés.",
+        "Ne jamais combiner origin « * » avec credentials: ****"
+      ],
+      "reference": {
+        "id": "CWE-942",
+        "url": "https://cwe.mitre.org/data/definitions/942.html"
+      },
+      "ids": [
+        "SEC-03"
+      ]
+    },
+    {
+      "horizon": "now",
+      "severity": "major",
+      "axis": "accessibility",
+      "title": "Image sans alternative textuelle",
+      "count": 1,
+      "confirmed": 1,
+      "suspected": 0,
+      "label": "1 × Image sans alternative textuelle",
+      "files": "src/templates/confirmation.html",
+      "effort": "faible",
+      "pourquoi": "Une personne aveugle n'entend rien à la place de l'image : l'information qu'elle porte est perdue.",
+      "etapes": [
+        "Repérer chaque image signalée.",
+        "Ajouter un attribut alt qui dit ce que l'image apporte (pas « image de… »).",
+        "Mettre alt=\"\" si l'image est purement décorative."
+      ],
+      "reference": {
+        "id": "WCAG 2.2 - 1.1.1 Contenu non textuel (RGAA 1.1, 1.2)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html"
+      },
+      "ids": [
+        "A11Y-01"
+      ]
+    },
+    {
+      "horizon": "now",
+      "severity": "major",
+      "axis": "security",
+      "title": "Requête SQL construite avec une variable",
+      "count": 3,
+      "confirmed": 0,
+      "suspected": 3,
+      "label": "3 × Requête SQL construite avec une variable",
+      "files": "src/routes/salles.js (2), src/routes/auth.js",
+      "effort": "faible",
+      "pourquoi": "Un attaquant peut modifier la requête en tapant du SQL dans un champ : lire, modifier ou effacer la base.",
+      "etapes": [
+        "Remplacer la concaténation par une requête paramétrée (? ou $1).",
+        "Passer les valeurs dans un tableau séparé.",
+        "Tester avec une valeur contenant une apostrophe."
+      ],
+      "reference": {
+        "id": "CWE-89",
+        "url": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "ids": [
+        "SEC-04",
+        "SEC-06",
+        "SEC-07"
+      ]
+    },
+    {
+      "horizon": "week",
+      "severity": "major",
+      "axis": "security",
+      "title": "Commande système construite avec une variable",
+      "count": 1,
+      "confirmed": 0,
+      "suspected": 1,
+      "label": "1 × Commande système construite avec une variable",
+      "files": "src/routes/export.js",
+      "effort": "moyen",
+      "pourquoi": "Une valeur externe passée au shell permet d'exécuter n'importe quelle commande sur le serveur.",
+      "etapes": [
+        "Remplacer exec par execFile avec une liste d'arguments.",
+        "Valider la valeur par liste blanche (lettres, chiffres, tirets)."
+      ],
+      "reference": {
+        "id": "CWE-78",
+        "url": "https://cwe.mitre.org/data/definitions/78.html"
+      },
+      "ids": [
+        "SEC-05"
+      ]
+    },
+    {
+      "horizon": "later",
+      "severity": "minor",
+      "axis": "green-it",
+      "title": "Dépendance lourde connue",
+      "count": 2,
+      "confirmed": 2,
+      "suspected": 0,
+      "label": "2 × Dépendance lourde connue",
+      "files": "package.json (2)",
+      "effort": "moyen",
+      "pourquoi": "Une bibliothèque volumineuse alourdit le code envoyé à chaque utilisateur alors qu'une alternative légère existe.",
+      "etapes": [
+        "Identifier les fonctions réellement utilisées.",
+        "Les remplacer par des API natives (Intl, fetch, querySelector) ou une bibliothèque légère.",
+        "Retirer la dépendance de package.json."
+      ],
+      "reference": {
+        "id": "RGESN (référentiel général d'écoconception de services numériques)",
+        "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+      },
+      "ids": [
+        "GREEN-01",
+        "GREEN-02"
+      ]
+    },
+    {
+      "horizon": "later",
+      "severity": "minor",
+      "axis": "accessibility",
+      "title": "Langue de la page absente",
+      "count": 1,
+      "confirmed": 1,
+      "suspected": 0,
+      "label": "1 × Langue de la page absente",
+      "files": "src/templates/confirmation.html",
+      "effort": "faible",
+      "pourquoi": "Sans langue déclarée, la synthèse vocale lit le français avec une prononciation étrangère.",
+      "etapes": [
+        "Ajouter l'attribut lang sur la balise <html>.",
+        "Vérifier que chaque page l'a (gabarit commun)."
+      ],
+      "reference": {
+        "id": "WCAG 2.2 - 3.1.1 Langue de la page (RGAA 8.3, 8.4)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html"
+      },
+      "ids": [
+        "A11Y-02"
+      ]
+    },
+    {
+      "horizon": "later",
+      "severity": "minor",
+      "axis": "accessibility",
+      "title": "Page sans titre",
+      "count": 1,
+      "confirmed": 1,
+      "suspected": 0,
+      "label": "1 × Page sans titre",
+      "files": "src/templates/confirmation.html",
+      "effort": "faible",
+      "pourquoi": "Sans titre, la page ne peut pas être identifiée dans les onglets, l'historique ou par le lecteur d'écran.",
+      "etapes": [
+        "Ajouter une balise <title> dans <head>.",
+        "Y écrire le sujet de la page puis le nom du site."
+      ],
+      "reference": {
+        "id": "WCAG 2.2 - 2.4.2 Titre de page (RGAA 8.5, 8.6)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/page-titled.html"
+      },
+      "ids": [
+        "A11Y-03"
+      ]
+    },
+    {
+      "horizon": "later",
+      "severity": "minor",
+      "axis": "accessibility",
+      "title": "Lien sans texte explicite",
+      "count": 1,
+      "confirmed": 0,
+      "suspected": 1,
+      "label": "1 × Lien sans texte explicite",
+      "files": "src/templates/confirmation.html",
+      "effort": "faible",
+      "pourquoi": "« Cliquez ici » ou un lien vide ne dit pas où il mène quand on le lit hors de son contexte.",
+      "etapes": [
+        "Réécrire le texte du lien pour qu'il décrive sa destination.",
+        "Pour un lien en icône, ajouter un aria-label explicite."
+      ],
+      "reference": {
+        "id": "WCAG 2.2 - 2.4.4 Fonction du lien (selon le contexte) (RGAA 6.1, 6.2)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html"
+      },
+      "ids": [
+        "A11Y-04"
+      ]
+    }
+  ],
+  "counts": {
+    "critical": {
+      "security": {
+        "confirmed": 2,
+        "suspected": 0
+      },
+      "accessibility": {
+        "confirmed": 0,
+        "suspected": 0
+      },
+      "green-it": {
+        "confirmed": 0,
+        "suspected": 0
+      }
+    },
+    "major": {
+      "security": {
+        "confirmed": 1,
+        "suspected": 4
+      },
+      "accessibility": {
+        "confirmed": 1,
+        "suspected": 0
+      },
+      "green-it": {
+        "confirmed": 0,
+        "suspected": 0
+      }
+    },
+    "minor": {
+      "security": {
+        "confirmed": 0,
+        "suspected": 0
+      },
+      "accessibility": {
+        "confirmed": 2,
+        "suspected": 1
+      },
+      "green-it": {
+        "confirmed": 2,
+        "suspected": 0
+      }
+    }
+  },
+  "rejected_by_reason": {}
+}

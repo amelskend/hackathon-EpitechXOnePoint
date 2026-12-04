@@ -1,145 +1,39 @@
 {
   "repo": "audit-05-piscine",
   "commit": "27b258a3daf1f6840b40080934cf1983cc44e8e6",
-  "generated_at": "2026-12-04T14:20:15+00:00",
+  "generated_at": "2026-12-04T14:45:34+00:00",
   "model": "qwen3.5:4b",
   "tools": [
+    "beautifulsoup4",
     "llm",
+    "ollama qwen3.5:4b",
     "python"
   ],
-  "total": 6,
+  "total": 1,
   "findings": [
     {
-      "axis": "green-it",
-      "title": "Boucle de rafraîchissement inutiles",
-      "evidence": "setInterval(chargerAffluence, 60 * 1000);",
-      "description": "Le script effectue un appel réseau toutes les minutes pour une donnée statique.",
-      "impact": "Génère des requêtes HTTP inutiles et consomme du bandeau passif inutilement.",
-      "recommendation": "Supprimer l'appel intervalle ou le remplacer par un chargement à la demande.",
+      "axis": "accessibility",
+      "title": "Image sans alternative textuelle",
       "severity": "major",
-      "status": "suspected",
+      "status": "confirmed",
       "confidence": "high",
-      "file": "public/js/app.js",
-      "line_start": 58,
-      "line_end": 58,
+      "file": "public/index.html",
+      "line_start": 68,
+      "line_end": 68,
+      "evidence": "<img src=\"img/plan.svg\" width=\"480\" height=\"300\">",
+      "description": "La balise <img> n'a pas d'attribut alt : un lecteur d'écran ne peut pas restituer son contenu.",
+      "impact": "Les personnes aveugles ou malvoyantes perdent l'information portée par l'image.",
       "reference": {
-        "id": "RGESN-2024-requetes",
-        "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+        "id": "WCAG 2.2 - 1.1.1 Contenu non textuel (RGAA 1.1, 1.2)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html"
       },
-      "suggested_fix": null,
+      "recommendation": "Ajouter un alt qui décrit l'information portée par l'image, ou alt=\"\" si elle est purement décorative.",
+      "suggested_fix": "<img src=\"img/plan.svg\" width=\"480\" height=\"300\" alt=\"Plan du site montrant l'arrêt bus Piscine et la rue des Tilleuls\">",
       "detected_by": [
+        "python",
         "llm"
-      ]
-    },
-    {
-      "axis": "green-it",
-      "title": "Requête réseau répétée dans le routeur principal",
-      "evidence": "router.get(\"/\", function (req, res) { const colonne = TRI[req.query.tri] || \"debut\"; const page = Math.max(0, parseInt(req.query.page, 10) || 0); const creneaux = db.prepare(...).all(PAR_PAGE, page * PAR_PAGE);",
-      "description": "Chaque appel à l'API / déclenche une nouvelle requête SQL vers la base de données.",
-      "impact": "Augmentation significative du nombre d'appels réseau et de latence perçue par l'utilisateur.",
-      "recommendation": "Implémenter un cache côté serveur ou client pour les données statiques.",
-      "severity": "major",
-      "status": "suspected",
-      "confidence": "high",
-      "file": "src/routes/creneaux.js",
-      "line_start": 9,
-      "line_end": 18,
-      "reference": {
-        "id": "RGESN-2024-requetes",
-        "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
-      },
-      "suggested_fix": null,
-      "detected_by": [
-        "llm"
-      ]
-    },
-    {
-      "axis": "green-it",
-      "title": "Requête répétée au changement d'événement",
-      "evidence": "document.getElementById(\"tri\").addEventListener(\"change\", chargerCreneaux); chargerAffluence(); chargerCreneaux();",
-      "description": "La fonction est appelée à l'initialisation et lors de chaque changement d'événement.",
-      "impact": "Double chargement potentiel des données si le changement survient après l'initialisation.",
-      "recommendation": "Utiliser un seul appel initial ou implémenter une logique de détection unique.",
-      "severity": "minor",
-      "status": "suspected",
-      "confidence": "high",
-      "file": "public/js/app.js",
-      "line_start": 55,
-      "line_end": 57,
-      "reference": {
-        "id": "RGESN-2024-requetes",
-        "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
-      },
-      "suggested_fix": null,
-      "detected_by": [
-        "llm"
-      ]
-    },
-    {
-      "axis": "green-it",
-      "title": "Requête de base de données non optimisée",
-      "evidence": "const parEmail = db.prepare(\"SELECT id, email, mot_de_passe FROM nageurs WHERE email = ?\");",
-      "description": "La requête sélectionne des colonnes non utilisées (id) qui pourraient être évitées pour réduire le volume de données transférées.",
-      "impact": "Augmentation légère du coût de traitement et du réseau inutilement consommé.",
-      "recommendation": "Supprimer la colonne 'id' si elle n'est pas strictement nécessaire dans cette logique spécifique.",
-      "severity": "minor",
-      "status": "suspected",
-      "confidence": "high",
-      "file": "src/routes/auth.js",
-      "line_start": 9,
-      "line_end": 10,
-      "reference": {
-        "id": "RGESN-2024-poids-ressources",
-        "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
-      },
-      "suggested_fix": null,
-      "detected_by": [
-        "llm"
-      ]
-    },
-    {
-      "axis": "green-it",
-      "title": "Absence de pagination sur la requête /affluence",
-      "evidence": "const { presents, capacite } = db.prepare(\"SELECT presents, capacite FROM affluence WHERE id = 1\").get();",
-      "description": "La requête sélectionne des données globales sans limitation de nombre de lignes ni de condition de filtrage complexe.",
-      "impact": "Risque de surcharge si la table contient un volume massif de données non indexé.",
-      "recommendation": "Ajouter une clause LIMIT ou optimiser l'indexation de la colonne id.",
-      "severity": "minor",
-      "status": "suspected",
-      "confidence": "high",
-      "file": "src/routes/creneaux.js",
-      "line_start": 20,
-      "line_end": 24,
-      "reference": {
-        "id": "RGESN-2024-pagination",
-        "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
-      },
-      "suggested_fix": null,
-      "detected_by": [
-        "llm"
-      ]
-    },
-    {
-      "axis": "green-it",
-      "title": "Traitement coûteux dans la transaction de réservation",
-      "evidence": "const reserver = db.transaction(function (creneauId, nageurId) { const maj = db.prepare(\"UPDATE creneaux SET places_restantes = places_restantes - 1 WHERE id = ? AND places_restantes > 0\").run(creneauId);",
-      "description": "La transaction effectue un écriture dans la base de données à chaque réservation, ce qui est coûteux en ressources.",
-      "impact": "Latence accrue lors des opérations critiques et consommation inutile de transactions si le nombre d'opérations est élevé.",
-      "recommendation": "Vérifier si une mise en cache des créneaux ne permettrait pas de réduire les écritures fréquentes.",
-      "severity": "minor",
-      "status": "suspected",
-      "confidence": "medium",
-      "file": "src/routes/creneaux.js",
-      "line_start": 26,
-      "line_end": 32,
-      "reference": {
-        "id": "RGESN-2024-poids-ressources",
-        "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
-      },
-      "suggested_fix": null,
-      "detected_by": [
-        "llm"
-      ]
+      ],
+      "id": "A11Y-01"
     }
   ]
 }

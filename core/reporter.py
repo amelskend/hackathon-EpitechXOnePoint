@@ -38,6 +38,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
+from core.dashboard import build_dashboard
 from core.masking import mask_data
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -169,6 +170,140 @@ def rejected_by_reason(rejected: list) -> dict:
     return dict(motifs.most_common())
 
 
+# --- Fiches et plan d'amélioration (présentation uniquement, aucun appel au modèle) ----------
+
+KNOWLEDGE_ROOT = PROJECT_ROOT / "knowledge"
+FICHE_FIELDS = ("pourquoi", "qui_est_touche", "etapes_correction", "exemple_avant", "exemple_apres", "effort")
+EFFORTS = ("faible", "moyen", "élevé")
+STATUS_FR = {"confirmed": "confirmé", "suspected": "suspecté"}
+# Code de secours : utilisé quand aucun catalogue ne décrit la règle d'un constat.
+DEFAULT_WHO = {
+    "security": "Les utilisateurs du service et l'organisation qui l'exploite.",
+    "accessibility": "Les personnes en situation de handicap (lecteur d'écran, navigation au clavier, basse vision).",
+    "green-it": "Tous les visiteurs (temps de chargement, données mobiles) et l'empreinte environnementale du service.",
+}
+HORIZONS = (
+    ("now", "Tout de suite", "problèmes critiques, et majeurs à effort faible"),
+    ("week", "Cette semaine", "autres problèmes majeurs"),
+    ("later", "Plus tard", "problèmes mineurs"),
+)
+
+
+def load_guidance(root: Path = KNOWLEDGE_ROOT) -> dict:
+    """Charge les fiches des catalogues : par titre de règle, et par identifiant de référence (CWE)."""
+    def champs(entree: dict) -> dict:
+        return {k: entree[k] for k in FICHE_FIELDS if entree.get(k)}
+
+    par_titre, par_ref = {}, {}
+    for nom in ("accessibility.json", "green-it.json", "security-fiches.json"):
+        try:
+            donnees = json.loads((root / nom).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for regle in (donnees.get("rules") or []) if isinstance(donnees, dict) else []:
+            if isinstance(regle, dict) and regle.get("title") and champs(regle):
+                par_titre[regle["title"]] = champs(regle)
+    try:
+        securite = json.loads((root / "security.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        securite = []
+    for entree in securite if isinstance(securite, list) else []:
+        if isinstance(entree, dict) and entree.get("id") and champs(entree):
+            par_ref[entree["id"]] = champs(entree)
+    return {"title": par_titre, "ref": par_ref}
+
+
+def build_fiche(finding: dict, guidance: dict) -> dict:
+    """Fiche d'un constat : explication et correction tirées du catalogue, sinon du constat lui-même."""
+    reference = finding.get("reference") if isinstance(finding.get("reference"), dict) else {}
+    g = guidance["title"].get(finding.get("title")) or guidance["ref"].get(reference.get("id")) or {}
+    etapes = [str(e) for e in g.get("etapes_correction") or [] if e]
+    return {
+        "pourquoi": str(g.get("pourquoi") or finding.get("impact") or "Non précisé."),
+        "impact": str(finding.get("impact") or ""),
+        "qui": str(g.get("qui_est_touche") or DEFAULT_WHO.get(finding.get("axis"), "Non précisé.")),
+        "etapes": etapes or [str(finding.get("recommendation") or "Voir la référence.")],
+        "recommandation": str(finding.get("recommendation") or ""),
+        "avant": g.get("exemple_avant"),
+        "apres": g.get("exemple_apres"),
+        "effort": g.get("effort") if g.get("effort") in EFFORTS else "non estimé",
+        "source": "catalogue" if g else "code de secours",
+    }
+
+
+def horizon(severity: str, effort: str) -> str:
+    """Tout de suite : critiques, et majeures à effort faible ; Cette semaine : autres majeures ; Plus tard : mineures."""
+    if severity == "critical" or (severity == "major" and effort == "faible"):
+        return "now"
+    return "week" if severity == "major" else "later"
+
+
+def risk_level(findings: list) -> dict:
+    """Niveau de risque déduit des seuls constats CONFIRMÉS, par une règle explicite (aucun score inventé)."""
+    confirmes = [f for f in findings if f.get("status") == "confirmed"]
+    if any(f.get("severity") == "critical" for f in confirmes):
+        return {"level": "critical", "label": "Élevé", "rule": "au moins un problème critique confirmé"}
+    if any(f.get("severity") == "major" for f in confirmes):
+        return {"level": "major", "label": "Modéré", "rule": "au moins un problème majeur confirmé, aucun critique"}
+    if confirmes:
+        return {"level": "minor", "label": "Faible", "rule": "uniquement des problèmes mineurs confirmés"}
+    return {"level": "none", "label": "Non établi", "rule": "aucun problème confirmé sur les axes analysés"}
+
+
+def improvement_plan(findings: list, guidance: dict | None = None) -> list[dict]:
+    """Plan d'amélioration : constats regroupés par règle (axe + titre), placés dans un des trois horizons.
+
+    La sévérité d'un groupe est celle de son constat le plus grave ; l'effort vient du catalogue.
+    Tout le contenu vient des findings validés et des catalogues : rien n'est inventé.
+    """
+    guidance = guidance or {"title": {}, "ref": {}}
+    groupes: dict[tuple, list] = {}
+    for f in findings:
+        groupes.setdefault((f.get("axis"), f.get("title")), []).append(f)
+    plan = []
+    for (axe, titre), membres in groupes.items():
+        membres = sorted(membres, key=sort_key)
+        tete = membres[0]
+        severite = tete.get("severity") if tete.get("severity") in SEVERITIES else "minor"
+        fiche = build_fiche(tete, guidance)
+        par_fichier = Counter(str(m.get("file")) for m in membres)
+        fichiers = ", ".join(f"{nom} ({n})" if n > 1 else nom for nom, n in par_fichier.most_common(4))
+        if len(par_fichier) > 4:
+            fichiers += f" et {len(par_fichier) - 4} autre(s) fichier(s)"
+        plan.append({
+            "horizon": horizon(severite, fiche["effort"]), "severity": severite, "axis": axe, "title": titre,
+            "count": len(membres), "confirmed": sum(m.get("status") == "confirmed" for m in membres),
+            "suspected": sum(m.get("status") != "confirmed" for m in membres),
+            "label": f"{len(membres)} × {titre}", "files": fichiers, "effort": fiche["effort"],
+            "pourquoi": fiche["pourquoi"], "etapes": fiche["etapes"], "reference": tete.get("reference"),
+            "ids": [m.get("id") for m in membres if m.get("id")],
+        })
+    ordre = [h[0] for h in HORIZONS]
+    plan.sort(key=lambda g: (ordre.index(g["horizon"]), SEVERITIES.index(g["severity"]), -g["confirmed"],
+                             -g["count"], AXES.index(g["axis"]) if g["axis"] in AXES else len(AXES)))
+    return plan
+
+
+def executive_summary(findings: list, axes: dict, plan: list) -> list[str]:
+    """Résumé exécutif en 5 lignes au plus : état global, 3 risques principaux, première action (texte brut)."""
+    risque = risk_level(findings)
+    comptes = Counter(f.get("severity") for f in findings)
+    confirmes = sum(f.get("status") == "confirmed" for f in findings)
+    analyses = sum(axes[a]["status"] == "analyzed" for a in AXES)
+    lignes = [f"État global : risque {risque['label'].lower()} ({risque['rule']}). {len(findings)} problème(s) "
+              f"détecté(s), dont {confirmes} confirmé(s) : {comptes['critical']} critique(s), {comptes['major']} "
+              f"majeur(s), {comptes['minor']} mineur(s) ; {analyses} axe(s) sur 3 analysé(s) sans erreur."]
+    for n, g in enumerate(plan[:3], start=1):
+        lignes.append(f"Risque n°{n} : {g['label']} ({AXIS_LABELS.get(g['axis'], g['axis'])}, "
+                      f"{SEVERITY_LABELS[g['severity']].lower()}). {g['pourquoi']}")
+    if plan:
+        lignes.append(f"Première action : {plan[0]['etapes'][0]} (concerne : {plan[0]['files']}).")
+    else:
+        lignes.append("Première action : aucune correction requise sur les axes analysés ; voir les limites "
+                      "de couverture en fin de rapport.")
+    return lignes
+
+
 def excluded_by_reason(excluded: list) -> dict:
     """Regroupe les fichiers non analysés par raison : {raison: [fichiers]}."""
     groupes: dict[str, list[str]] = {}
@@ -228,49 +363,103 @@ def md_location(finding: dict) -> str:
     return f"{fichier}, ligne {debut}"
 
 
-def md_finding(numero: int, finding: dict) -> str:
-    """Bloc Markdown d'un problème : emplacement, preuve masquée, impact, référence, correction."""
+def md_fiche(numero: int, finding: dict, fiche: dict) -> str:
+    """Fiche Markdown d'un constat : Problème, Pourquoi, Qui est touché, Où, Comment corriger,
+    Référence, Effort, Statut."""
     identifiant = finding.get("id") or str(numero)
     axe = AXIS_LABELS.get(finding.get("axis"), md_text(finding.get("axis")))
     severite = SEVERITY_LABELS.get(finding.get("severity"), md_text(finding.get("severity")))
     confiance = CONFIDENCE_LABELS.get(finding.get("confidence"), md_text(finding.get("confidence")))
+    pourquoi = md_text(fiche["pourquoi"])
+    if fiche["impact"] and fiche["impact"] != fiche["pourquoi"]:
+        pourquoi += f" Conséquence : {md_text(fiche['impact'])}"
     lignes = [
-        f"### {md_text(identifiant)}. {md_text(finding.get('title'))}",
+        f"### {md_text(identifiant)} · {severite} · {axe} : {md_text(finding.get('title'))}",
         "",
-        f"- **Axe** : {axe} · **Sévérité** : {severite} · **Confiance** : {confiance}",
-        f"- **Emplacement** : {md_location(finding)}",
-        f"- **Détecté par** : {md_text(', '.join(map(str, finding.get('detected_by') or [])) or 'non précisé')}",
-        f"- **Description** : {md_text(finding.get('description'))}",
-        f"- **Impact** : {md_text(finding.get('impact'))}",
-        f"- **Référence** : {md_reference(finding.get('reference'))}",
-        f"- **Correction recommandée** : {md_text(finding.get('recommendation'))}",
+        f"- **Problème** : {md_text(finding.get('description'))}",
+        f"- **Pourquoi c'est important** : {pourquoi}",
+        f"- **Qui est touché** : {md_text(fiche['qui'])}",
+        f"- **Où** : {md_location(finding)}",
         "",
-        "Preuve (secrets masqués) :",
+        "Extrait (secrets masqués) :",
         "",
         md_code(finding.get("evidence") or "", finding.get("file")),
+        "",
+        "**Comment corriger** :",
+        "",
     ]
+    lignes += [f"{n}. {md_text(etape)}" for n, etape in enumerate(fiche["etapes"], start=1)]
+    if fiche["avant"] and fiche["apres"]:
+        lignes += ["", "Avant :", "", md_code(fiche["avant"], finding.get("file")),
+                   "", "Après :", "", md_code(fiche["apres"], finding.get("file"))]
     if finding.get("suggested_fix"):
-        lignes += ["", "Correction proposée :", "", md_code(finding["suggested_fix"], finding.get("file"))]
+        lignes += ["", "Correction proposée pour ce constat (suggested_fix) :", "",
+                   md_code(finding["suggested_fix"], finding.get("file"))]
+    lignes += [
+        "",
+        f"- **Référence** : {md_reference(finding.get('reference'))}",
+        f"- **Effort** : {md_text(fiche['effort'])}",
+        f"- **Statut** : {STATUS_FR.get(finding.get('status'), md_text(finding.get('status')))} "
+        f"(sévérité {severite.lower()}, confiance {confiance}, détecté par "
+        f"{md_text(', '.join(map(str, finding.get('detected_by') or [])) or 'non précisé')})",
+    ]
     return "\n".join(lignes)
 
 
-def md_findings_section(titre: str, findings: list, vide: str) -> list[str]:
-    """Section « Problèmes confirmés » ou « Problèmes suspectés », avec une phrase si elle est vide."""
+def md_findings_section(titre: str, findings: list, fiches: dict, vide: str) -> list[str]:
+    """Section « Problèmes confirmés » ou « Problèmes suspectés » : une fiche par constat."""
     lignes = [f"## {titre} ({len(findings)})", ""]
     if not findings:
         return lignes + [vide, ""]
     for numero, finding in findings:
-        lignes += [md_finding(numero, finding), ""]
+        lignes += [md_fiche(numero, finding, fiches[numero]), ""]
     return lignes
 
 
-def build_markdown(meta: dict, axes: dict, findings: list, coverage: dict) -> str:
-    """Assemble audit.md : en-tête, synthèse, couverture, problèmes, non-applicabilité, limites, erreurs."""
+def md_plan(plan: list) -> list[str]:
+    """Plan d'amélioration : tableau en 3 colonnes, puis le détail de chaque groupe par horizon."""
+    md = ["## Plan d'amélioration", "",
+          "Constats regroupés par règle. **Tout de suite** : critiques, et majeurs à effort faible ; "
+          "**Cette semaine** : autres majeurs ; **Plus tard** : mineurs. Corriger une règle traite toutes "
+          "ses occurrences.", ""]
+    if not plan:
+        return md + ["Aucune correction à planifier sur les axes analysés.", ""]
+    colonnes = [[g for g in plan if g["horizon"] == h[0]] for h in HORIZONS]
+    md += ["| " + " | ".join(f"{h[1]} ({len(c)})" for h, c in zip(HORIZONS, colonnes)) + " |",
+           "|---|---|---|"]
+    for i in range(max(len(c) for c in colonnes)):
+        cases = [f"{md_text(c[i]['label'])} (effort {c[i]['effort']})" if i < len(c) else "" for c in colonnes]
+        md.append("| " + " | ".join(cases) + " |")
+    md.append("")
+    for (code, libelle, explication), groupe in zip(HORIZONS, colonnes):
+        if not groupe:
+            continue
+        md += [f"### {libelle} ({explication})", ""]
+        for g in groupe:
+            md += [f"#### {md_text(g['label'])} ({AXIS_LABELS.get(g['axis'], md_text(g['axis']))}, "
+                   f"{SEVERITY_LABELS[g['severity']].lower()})", "",
+                   f"- **Où** : {md_text(g['files'])}",
+                   f"- **Pourquoi** : {md_text(g['pourquoi'])}",
+                   f"- **Effort** : {md_text(g['effort'])} · **Référence** : {md_reference(g['reference'])}",
+                   f"- **Constats** : {md_text(', '.join(g['ids'])) or 'non numérotés'} "
+                   f"({g['confirmed']} confirmé(s), {g['suspected']} suspecté(s) à vérifier d'abord)",
+                   "- **Étapes** :"]
+            md += [f"  {n}. {md_text(e)}" for n, e in enumerate(g["etapes"], start=1)] + [""]
+    return md
+
+
+def build_markdown(meta: dict, axes: dict, findings: list, coverage: dict,
+                   guidance: dict | None = None) -> str:
+    """Assemble audit.md : résumé exécutif, synthèse, plan d'amélioration, fiches des constats,
+    puis couverture, non-applicabilité, limites, erreurs, contrôle des preuves et fichiers non analysés."""
+    guidance = guidance if guidance is not None else load_guidance()
     numerotes = list(enumerate(findings, start=1))
+    fiches = {n: build_fiche(f, guidance) for n, f in numerotes}
     confirmes = [(n, f) for n, f in numerotes if f.get("status") == "confirmed"]
     suspectes = [(n, f) for n, f in numerotes if f.get("status") != "confirmed"]
     axes_en_erreur = [a for a in AXES if axes[a]["status"] in ("error", "partial", "not_run")]
     erreurs_globales = [str(e) for e in coverage.get("errors") or []]
+    plan = improvement_plan(findings, guidance)
 
     md = [
         f"# Rapport d'audit AuditAI : {md_text(meta['repo'])}",
@@ -280,16 +469,27 @@ def build_markdown(meta: dict, axes: dict, findings: list, coverage: dict) -> st
         f"- **Date du rapport** : {meta['generated_at']}",
         f"- **Modèle** : {md_text(meta['model'])} (local, via Ollama)",
         f"- **Outils** : {md_text(', '.join(meta['tools']) or 'non renseignés')}",
+        f"- **Tableau de bord** : `dashboard.html` (même dossier)",
         "",
-        "Ce rapport est généré par le reporter Python à partir des seuls résultats validés : "
-        "le modèle ne rédige aucune partie du rapport.",
+        "Ce rapport est généré par le reporter Python à partir des seuls résultats validés et des catalogues "
+        "`knowledge/` : le modèle ne rédige aucune partie du rapport.",
+        "",
+        "## Résumé exécutif",
         "",
     ]
+    md += [f"{n}. {md_text(l)}" for n, l in enumerate(executive_summary(findings, axes, plan), start=1)] + [""]
+    if axes_en_erreur or erreurs_globales:
+        noms = ", ".join(AXIS_LABELS[a] for a in axes_en_erreur) or "orchestration"
+        md += [f"> **Attention** : erreur(s) pendant l'audit ({noms}). Des problèmes peuvent ne pas "
+               "avoir été détectés : voir la section « Erreurs ».", ""]
 
     # Synthèse par sévérité (confirmés + suspectés).
     comptes = severity_counts(findings)
+    risque = risk_level(findings)
     md += ["## Synthèse", "",
            f"**{len(confirmes)} problème(s) confirmé(s)** et **{len(suspectes)} suspecté(s)**. "
+           f"**Niveau de risque : {risque['label']}** (règle : Élevé si au moins un critique confirmé, Modéré si "
+           "au moins un majeur confirmé, Faible si uniquement des mineurs confirmés). "
            "Chaque case donne : confirmés + suspectés.", "",
            "| Sévérité | " + " | ".join(AXIS_LABELS[a] for a in AXES) + " | Total |",
            "|---|" + "---:|" * (len(AXES) + 1)]
@@ -299,12 +499,14 @@ def build_markdown(meta: dict, axes: dict, findings: list, coverage: dict) -> st
         total_s = sum(comptes[s][a]["suspected"] for a in AXES)
         md.append(f"| {SEVERITY_LABELS[s]} | " + " | ".join(cases) + f" | {total_c} + {total_s} |")
     md.append("")
-    if axes_en_erreur or erreurs_globales:
-        noms = ", ".join(AXIS_LABELS[a] for a in axes_en_erreur) or "orchestration"
-        md += [f"> **Attention** : erreur(s) pendant l'audit ({noms}). Des problèmes peuvent ne pas "
-               "avoir été détectés : voir la section « Erreurs ».", ""]
 
-    # Couverture par axe.
+    md += md_plan(plan)
+    md += md_findings_section("Problèmes confirmés", confirmes, fiches,
+                              "Aucun problème confirmé sur les axes analysés.")
+    md += md_findings_section("Problèmes suspectés", suspectes, fiches,
+                              "Aucun problème suspecté.")
+
+    # Fin de rapport : couverture et limites.
     md += ["## Couverture par axe", "",
            "| Axe | Statut | Fichiers analysés | Confirmés | Suspectés | Erreurs |",
            "|---|---|---:|---:|---:|---:|"]
@@ -314,12 +516,6 @@ def build_markdown(meta: dict, axes: dict, findings: list, coverage: dict) -> st
                   f"{r['findings']['confirmed']} | {r['findings']['suspected']} | {len(r['errors'])} |")
     md.append("")
 
-    md += md_findings_section("Problèmes confirmés", confirmes,
-                              "Aucun problème confirmé sur les axes analysés.")
-    md += md_findings_section("Problèmes suspectés", suspectes,
-                              "Aucun problème suspecté.")
-
-    # Non-applicabilité.
     md += ["## Non-applicabilité", ""]
     non_applicables = [a for a in AXES if axes[a]["not_applicable"]]
     if non_applicables:
@@ -328,7 +524,6 @@ def build_markdown(meta: dict, axes: dict, findings: list, coverage: dict) -> st
         md.append("Les trois axes sont applicables à ce dépôt.")
     md.append("")
 
-    # Limites.
     md += ["## Limites", ""]
     limites_globales = [str(l) for l in coverage.get("limitations") or []]
     if not limites_globales and not any(axes[a]["limitations"] for a in AXES):
@@ -339,7 +534,6 @@ def build_markdown(meta: dict, axes: dict, findings: list, coverage: dict) -> st
     if limites_globales:
         md += ["### Général", ""] + [f"- {md_text(l)}" for l in limites_globales] + [""]
 
-    # Erreurs (constitution, article 2).
     md += ["## Erreurs", ""]
     if not axes_en_erreur and not erreurs_globales:
         md += ["Aucune erreur pendant l'audit.", ""]
@@ -352,7 +546,6 @@ def build_markdown(meta: dict, axes: dict, findings: list, coverage: dict) -> st
         if erreurs_globales:
             md += ["### Orchestration", ""] + [f"- {md_text(e)}" for e in erreurs_globales] + [""]
 
-    # Contrôle des preuves : rejets du validator.
     md += ["## Contrôle des preuves", ""]
     rejetes = coverage.get("rejected")
     if rejetes is None:
@@ -364,7 +557,6 @@ def build_markdown(meta: dict, axes: dict, findings: list, coverage: dict) -> st
                "| Motif | Nombre |", "|---|---:|"]
         md += [f"| {md_text(motif)} | {n} |" for motif, n in rejected_by_reason(rejetes).items()] + [""]
 
-    # Fichiers non analysés.
     exclus = coverage.get("excluded") or []
     md += ["## Fichiers non analysés", ""]
     if not exclus:
@@ -417,13 +609,22 @@ def write_report(repo: Path, findings: list, coverage: dict, output: Path,
         "tools": sorted(outils),
     }
     axes = {a: axis_summary(a, coverage, findings) for a in AXES}
+    comptes = severity_counts(findings)
+    risque = risk_level(findings)
+    # Fiches (catalogues knowledge/, sinon code de secours) : masquées elles aussi avant toute écriture.
+    guidance = mask_data(load_guidance())
+    plan = mask_data(improvement_plan(findings, guidance))
+    fiches = [mask_data(build_fiche(f, guidance)) for f in findings]
+    resume = mask_data(executive_summary(findings, axes, plan))
 
     donnees_findings = {**meta, "total": len(findings), "findings": findings}
     donnees_coverage = {
         **coverage,
         **meta,
         "axes": axes,
-        "counts": severity_counts(findings),
+        "risk": risque,
+        "improvement_plan": plan,
+        "counts": comptes,
         "rejected": coverage.get("rejected"),
         "rejected_by_reason": rejected_by_reason(coverage.get("rejected") or []),
         "excluded": coverage.get("excluded") or [],
@@ -434,4 +635,6 @@ def write_report(repo: Path, findings: list, coverage: dict, output: Path,
     sortie.mkdir(parents=True, exist_ok=True)
     write_atomic(sortie / "findings.json", json.dumps(donnees_findings, ensure_ascii=False, indent=2) + "\n")
     write_atomic(sortie / "coverage.json", json.dumps(donnees_coverage, ensure_ascii=False, indent=2) + "\n")
-    write_atomic(sortie / "audit.md", build_markdown(meta, axes, findings, coverage))
+    write_atomic(sortie / "audit.md", build_markdown(meta, axes, findings, coverage, guidance))
+    write_atomic(sortie / "dashboard.html",
+                 build_dashboard(meta, findings, fiches, comptes, risque, plan, resume))

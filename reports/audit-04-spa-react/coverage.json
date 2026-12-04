@@ -1,0 +1,501 @@
+{
+  "model": "qwen3.5:4b, non sollicité pendant cet audit (option --llm absente)",
+  "tools": [
+    "beautifulsoup4",
+    "python"
+  ],
+  "axes": {
+    "security": {
+      "status": "analyzed",
+      "analyzed_files": [
+        ".github/workflows/deploy.yml",
+        "Dockerfile",
+        "index.html",
+        "package.json",
+        "src/App.jsx",
+        "src/api.js",
+        "src/components/Administration.jsx",
+        "src/components/Bandeau.jsx",
+        "src/components/BoutonIcone.jsx",
+        "src/components/Connexion.jsx",
+        "src/components/FiltreCategorie.jsx",
+        "src/components/Graphique.jsx",
+        "src/components/ListeEvenements.jsx",
+        "src/config.js",
+        "src/main.jsx",
+        "vite.config.js"
+      ],
+      "limitations": [
+        "Analyse statique par motifs (expressions régulières) : le flux de données n'est pas suivi d'un fichier à l'autre ; une variable non visible sur la ligne est signalée comme suspectée.",
+        "Dépendances vulnérables (OSV), routes sans autorisation, accès aux ressources d'autrui (IDOR) et CSRF ne sont pas couverts par cette version de l'outil.",
+        "XSS : seules les insertions HTML en JavaScript sont vérifiées (innerHTML, outerHTML, insertAdjacentHTML, document.write, dangerouslySetInnerHTML) ; les sorties de templates non échappées ne le sont pas.",
+        "2 fichier(s) générés ou minifiés non analysé(s)."
+      ],
+      "errors": [],
+      "not_applicable": null,
+      "findings": {
+        "confirmed": 1,
+        "suspected": 1
+      }
+    },
+    "accessibility": {
+      "status": "analyzed",
+      "analyzed_files": [
+        "dist/index.html",
+        "index.html",
+        "dist/assets/index-DgmLivYl.css",
+        "src/styles/app.css"
+      ],
+      "limitations": [
+        "Contraste (WCAG 1.4.3) mesuré seulement quand color et background-color sont écrits en dur dans la même règle CSS ; héritage et superposition réels non vérifiés. 181 règle(s) CSS avec une couleur de texte non mesurable statiquement (fond absent, variable, transparence) : à vérifier manuellement.",
+        "9 fichier(s) JSX/TSX/Vue non analysé(s) par l'outil Python (HTML/EJS uniquement).",
+        "Analyse statique du code source : le rendu réel dans le navigateur n'est pas vérifié.",
+        "Focus visible, ordre de tabulation et gestionnaires JavaScript (addEventListener) ne sont pas vérifiés."
+      ],
+      "errors": [],
+      "not_applicable": null,
+      "findings": {
+        "confirmed": 4,
+        "suspected": 0
+      }
+    },
+    "green-it": {
+      "status": "analyzed",
+      "analyzed_files": [
+        ".gitattributes",
+        ".github/workflows/deploy.yml",
+        ".gitignore",
+        "Dockerfile",
+        "README.md",
+        "dist/assets/fa-brands-400-C99Yv4gD.woff2",
+        "dist/assets/fa-brands-400-DtZKBM2a.ttf",
+        "dist/assets/fa-regular-400-BMFokQJ2.ttf",
+        "dist/assets/fa-regular-400-OOsPf1xj.woff2",
+        "dist/assets/fa-solid-900-DAI24fNt.woff2",
+        "dist/assets/fa-solid-900-DM0teJdg.ttf",
+        "dist/assets/fa-v4compatibility-F0dlVTLQ.ttf",
+        "dist/assets/fa-v4compatibility-aR9vOKaP.woff2",
+        "dist/assets/index-B_TXm7Th.js",
+        "dist/assets/index-B_TXm7Th.js.map",
+        "dist/assets/index-DgmLivYl.css",
+        "dist/img/bandeau-1.png",
+        "dist/img/bandeau-2.png",
+        "dist/img/bandeau-3.png",
+        "dist/img/logo.svg",
+        "dist/index.html",
+        "index.html",
+        "package.json",
+        "public/img/bandeau-1.png",
+        "public/img/bandeau-2.png",
+        "public/img/bandeau-3.png",
+        "public/img/logo.svg",
+        "src/App.jsx",
+        "src/api.js",
+        "src/components/Administration.jsx",
+        "src/components/Bandeau.jsx",
+        "src/components/BoutonIcone.jsx",
+        "src/components/Connexion.jsx",
+        "src/components/FiltreCategorie.jsx",
+        "src/components/Graphique.jsx",
+        "src/components/ListeEvenements.jsx",
+        "src/config.js",
+        "src/main.jsx",
+        "src/styles/app.css",
+        "vite.config.js"
+      ],
+      "limitations": [
+        "Mesures statiques sur les fichiers du dépôt : le poids réellement transféré (compression, cache, chargement différé) n'est pas mesuré, aucune estimation CO2 n'est produite.",
+        "Les ressources externes ajoutées dynamiquement en JavaScript ne sont pas détectées."
+      ],
+      "errors": [],
+      "not_applicable": null,
+      "findings": {
+        "confirmed": 18,
+        "suspected": 0
+      }
+    }
+  },
+  "excluded": [
+    {
+      "file": ".gitattributes",
+      "reason": "type « .gitattributes » couvert par aucun outil de contenu"
+    },
+    {
+      "file": ".gitignore",
+      "reason": "type « .gitignore » couvert par aucun outil de contenu"
+    },
+    {
+      "file": "README.md",
+      "reason": "documentation, non analysée"
+    },
+    {
+      "file": "dist/assets/fa-brands-400-C99Yv4gD.woff2",
+      "reason": "fichier généré ou minifié, non analysé"
+    },
+    {
+      "file": "dist/assets/fa-brands-400-DtZKBM2a.ttf",
+      "reason": "fichier généré ou minifié, non analysé"
+    },
+    {
+      "file": "dist/assets/fa-regular-400-BMFokQJ2.ttf",
+      "reason": "fichier généré ou minifié, non analysé"
+    },
+    {
+      "file": "dist/assets/fa-regular-400-OOsPf1xj.woff2",
+      "reason": "fichier généré ou minifié, non analysé"
+    },
+    {
+      "file": "dist/assets/fa-solid-900-DAI24fNt.woff2",
+      "reason": "fichier généré ou minifié, non analysé"
+    },
+    {
+      "file": "dist/assets/fa-solid-900-DM0teJdg.ttf",
+      "reason": "fichier généré ou minifié, non analysé"
+    },
+    {
+      "file": "dist/assets/fa-v4compatibility-F0dlVTLQ.ttf",
+      "reason": "fichier généré ou minifié, non analysé"
+    },
+    {
+      "file": "dist/assets/fa-v4compatibility-aR9vOKaP.woff2",
+      "reason": "fichier généré ou minifié, non analysé"
+    },
+    {
+      "file": "dist/assets/index-B_TXm7Th.js",
+      "reason": "fichier généré ou minifié, non analysé"
+    },
+    {
+      "file": "dist/assets/index-B_TXm7Th.js.map",
+      "reason": "fichier généré ou minifié, non analysé"
+    },
+    {
+      "file": "dist/img/bandeau-1.png",
+      "reason": "fichier généré ou minifié, non analysé"
+    },
+    {
+      "file": "dist/img/bandeau-2.png",
+      "reason": "fichier généré ou minifié, non analysé"
+    },
+    {
+      "file": "dist/img/bandeau-3.png",
+      "reason": "fichier généré ou minifié, non analysé"
+    },
+    {
+      "file": "dist/img/logo.svg",
+      "reason": "fichier généré ou minifié, non analysé"
+    },
+    {
+      "file": "public/img/bandeau-1.png",
+      "reason": "image : poids mesuré par Green IT, contenu non analysé"
+    },
+    {
+      "file": "public/img/bandeau-2.png",
+      "reason": "image : poids mesuré par Green IT, contenu non analysé"
+    },
+    {
+      "file": "public/img/bandeau-3.png",
+      "reason": "image : poids mesuré par Green IT, contenu non analysé"
+    },
+    {
+      "file": "public/img/logo.svg",
+      "reason": "image : poids mesuré par Green IT, contenu non analysé"
+    }
+  ],
+  "rejected": [],
+  "limitations": [
+    "Contrôle des preuves minimal : existence du fichier et des lignes citées ; l'extrait n'est pas recomparé au fichier par un validator complet.",
+    "Les constats viennent d'outils déterministes Python ; seuls les constats d'accessibilité peuvent être soumis au modèle local (option --llm)."
+  ],
+  "errors": [],
+  "repo": "audit-04-spa-react",
+  "commit": "0ffb5e54cfc6f98e36068d644d8202997bd12cc0",
+  "generated_at": "2026-12-04T14:58:39+00:00",
+  "risk": {
+    "level": "critical",
+    "label": "Élevé",
+    "rule": "au moins un problème critique confirmé"
+  },
+  "improvement_plan": [
+    {
+      "horizon": "now",
+      "severity": "critical",
+      "axis": "security",
+      "title": "Secret écrit en clair dans le dépôt",
+      "count": 1,
+      "confirmed": 1,
+      "suspected": 0,
+      "label": "1 × Secret écrit en clair dans le dépôt",
+      "files": "src/config.js",
+      "effort": "faible",
+      "pourquoi": "Toute personne qui voit le code peut utiliser ce mot de passe ou cette clé à la place de l'application.",
+      "etapes": [
+        "Révoquer la clé ou changer le mot de passe tout de suite (il reste dans l'historique git).",
+        "Lire la valeur depuis une variable d'environnement.",
+        "Ajouter un scanner de secrets (Gitleaks) avant chaque commit."
+      ],
+      "reference": {
+        "id": "CWE-798",
+        "url": "https://cwe.mitre.org/data/definitions/798.html"
+      },
+      "ids": [
+        "SEC-01"
+      ]
+    },
+    {
+      "horizon": "now",
+      "severity": "major",
+      "axis": "green-it",
+      "title": "Image trop lourde",
+      "count": 6,
+      "confirmed": 6,
+      "suspected": 0,
+      "label": "6 × Image trop lourde",
+      "files": "dist/img/bandeau-1.png, dist/img/bandeau-2.png, dist/img/bandeau-3.png, public/img/bandeau-1.png et 2 autre(s) fichier(s)",
+      "effort": "faible",
+      "pourquoi": "Une image trop lourde ralentit la page et consomme des données et de l'énergie à chaque visite.",
+      "etapes": [
+        "Redimensionner l'image à sa taille d'affichage réelle.",
+        "La convertir en WebP ou AVIF et la compresser.",
+        "Ajouter loading=\"lazy\" si elle est hors du premier écran."
+      ],
+      "reference": {
+        "id": "RGESN (référentiel général d'écoconception de services numériques)",
+        "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+      },
+      "ids": [
+        "GREEN-01",
+        "GREEN-02",
+        "GREEN-03",
+        "GREEN-04",
+        "GREEN-05",
+        "GREEN-06"
+      ]
+    },
+    {
+      "horizon": "now",
+      "severity": "major",
+      "axis": "accessibility",
+      "title": "Contraste du texte insuffisant",
+      "count": 2,
+      "confirmed": 2,
+      "suspected": 0,
+      "label": "2 × Contraste du texte insuffisant",
+      "files": "dist/assets/index-DgmLivYl.css, src/styles/app.css",
+      "effort": "faible",
+      "pourquoi": "Un texte trop pâle sur son fond est difficile, voire impossible, à lire.",
+      "etapes": [
+        "Mesurer le contraste texte/fond : 4,5:1 minimum (3:1 pour le grand texte).",
+        "Foncer la couleur du texte ou éclaircir le fond.",
+        "Vérifier à nouveau avec un outil de contraste."
+      ],
+      "reference": {
+        "id": "WCAG 2.2 - 1.4.3 Contraste minimum (RGAA 3.2)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+      },
+      "ids": [
+        "A11Y-01",
+        "A11Y-02"
+      ]
+    },
+    {
+      "horizon": "week",
+      "severity": "major",
+      "axis": "security",
+      "title": "HTML injecté avec des valeurs non échappées (XSS)",
+      "count": 1,
+      "confirmed": 0,
+      "suspected": 1,
+      "label": "1 × HTML injecté avec des valeurs non échappées (XSS)",
+      "files": "src/components/ListeEvenements.jsx",
+      "effort": "moyen",
+      "pourquoi": "Un texte malveillant inséré comme HTML devient un script qui s'exécute chez les autres visiteurs (vol de session).",
+      "etapes": [
+        "Insérer le texte avec textContent au lieu d'innerHTML.",
+        "Si du HTML est nécessaire, échapper chaque valeur ou la nettoyer avec DOMPurify."
+      ],
+      "reference": {
+        "id": "CWE-79",
+        "url": "https://cwe.mitre.org/data/definitions/79.html"
+      },
+      "ids": [
+        "SEC-02"
+      ]
+    },
+    {
+      "horizon": "later",
+      "severity": "minor",
+      "axis": "green-it",
+      "title": "Script externe chargé par la page",
+      "count": 6,
+      "confirmed": 6,
+      "suspected": 0,
+      "label": "6 × Script externe chargé par la page",
+      "files": "dist/index.html (3), index.html (3)",
+      "effort": "moyen",
+      "pourquoi": "Un script tiers est téléchargé et exécuté à chaque visite, même s'il sert peu.",
+      "etapes": [
+        "Vérifier si le script est vraiment nécessaire ; sinon le supprimer.",
+        "Sinon, l'héberger localement en version minifiée, chargé avec defer."
+      ],
+      "reference": {
+        "id": "RGESN (référentiel général d'écoconception de services numériques)",
+        "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+      },
+      "ids": [
+        "GREEN-09",
+        "GREEN-10",
+        "GREEN-11",
+        "GREEN-13",
+        "GREEN-14",
+        "GREEN-15"
+      ]
+    },
+    {
+      "horizon": "later",
+      "severity": "minor",
+      "axis": "green-it",
+      "title": "Dépendance lourde connue",
+      "count": 3,
+      "confirmed": 3,
+      "suspected": 0,
+      "label": "3 × Dépendance lourde connue",
+      "files": "package.json (3)",
+      "effort": "moyen",
+      "pourquoi": "Une bibliothèque volumineuse alourdit le code envoyé à chaque utilisateur alors qu'une alternative légère existe.",
+      "etapes": [
+        "Identifier les fonctions réellement utilisées.",
+        "Les remplacer par des API natives (Intl, fetch, querySelector) ou une bibliothèque légère.",
+        "Retirer la dépendance de package.json."
+      ],
+      "reference": {
+        "id": "RGESN (référentiel général d'écoconception de services numériques)",
+        "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+      },
+      "ids": [
+        "GREEN-16",
+        "GREEN-17",
+        "GREEN-18"
+      ]
+    },
+    {
+      "horizon": "later",
+      "severity": "minor",
+      "axis": "accessibility",
+      "title": "Langue de la page absente",
+      "count": 2,
+      "confirmed": 2,
+      "suspected": 0,
+      "label": "2 × Langue de la page absente",
+      "files": "dist/index.html, index.html",
+      "effort": "faible",
+      "pourquoi": "Sans langue déclarée, la synthèse vocale lit le français avec une prononciation étrangère.",
+      "etapes": [
+        "Ajouter l'attribut lang sur la balise <html>.",
+        "Vérifier que chaque page l'a (gabarit commun)."
+      ],
+      "reference": {
+        "id": "WCAG 2.2 - 3.1.1 Langue de la page (RGAA 8.3, 8.4)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html"
+      },
+      "ids": [
+        "A11Y-03",
+        "A11Y-04"
+      ]
+    },
+    {
+      "horizon": "later",
+      "severity": "minor",
+      "axis": "green-it",
+      "title": "Police externe chargée par la page",
+      "count": 2,
+      "confirmed": 2,
+      "suspected": 0,
+      "label": "2 × Police externe chargée par la page",
+      "files": "dist/index.html, index.html",
+      "effort": "faible",
+      "pourquoi": "Une police chargée depuis un autre site ajoute des requêtes et retarde l'affichage du texte.",
+      "etapes": [
+        "Préférer une police système (system-ui).",
+        "Sinon, héberger une seule police en WOFF2, limitée aux graisses utilisées."
+      ],
+      "reference": {
+        "id": "RGESN (référentiel général d'écoconception de services numériques)",
+        "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+      },
+      "ids": [
+        "GREEN-08",
+        "GREEN-12"
+      ]
+    },
+    {
+      "horizon": "later",
+      "severity": "minor",
+      "axis": "green-it",
+      "title": "Fichier volumineux versionné",
+      "count": 1,
+      "confirmed": 1,
+      "suspected": 0,
+      "label": "1 × Fichier volumineux versionné",
+      "files": "dist/assets/index-B_TXm7Th.js.map",
+      "effort": "moyen",
+      "pourquoi": "Un gros fichier versionné alourdit chaque copie du dépôt, et chaque page s'il est servi.",
+      "etapes": [
+        "Retirer le fichier du dépôt : git rm --cached <fichier>.",
+        "Le stocker ailleurs (stockage dédié, Git LFS) ou le générer au build.",
+        "Ajouter son dossier à .gitignore."
+      ],
+      "reference": {
+        "id": "RGESN (référentiel général d'écoconception de services numériques)",
+        "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+      },
+      "ids": [
+        "GREEN-07"
+      ]
+    }
+  ],
+  "counts": {
+    "critical": {
+      "security": {
+        "confirmed": 1,
+        "suspected": 0
+      },
+      "accessibility": {
+        "confirmed": 0,
+        "suspected": 0
+      },
+      "green-it": {
+        "confirmed": 0,
+        "suspected": 0
+      }
+    },
+    "major": {
+      "security": {
+        "confirmed": 0,
+        "suspected": 1
+      },
+      "accessibility": {
+        "confirmed": 2,
+        "suspected": 0
+      },
+      "green-it": {
+        "confirmed": 6,
+        "suspected": 0
+      }
+    },
+    "minor": {
+      "security": {
+        "confirmed": 0,
+        "suspected": 0
+      },
+      "accessibility": {
+        "confirmed": 2,
+        "suspected": 0
+      },
+      "green-it": {
+        "confirmed": 12,
+        "suspected": 0
+      }
+    }
+  },
+  "rejected_by_reason": {}
+}

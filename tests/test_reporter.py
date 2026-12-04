@@ -4,6 +4,7 @@ Tous les secrets ci-dessous sont faux, écrits pour le test.
 """
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -121,3 +122,81 @@ def test_markdown_neutralise_le_contenu_non_fiable():
     texte = md_text('<script>alert(1)</script> [lien](http://x) a|b\nligne')
     assert "<script>" not in texte and "](" not in texte.replace("\\](", "")
     assert "\n" not in texte and "\\|" in texte
+
+
+# --- Rapport détaillé, axes d'amélioration et tableau de bord -----------------
+
+def test_dashboard_ecrit_sans_secret_ni_ressource_externe(rapport):
+    sortie, *_ = rapport
+    page = (sortie / "dashboard.html").read_text(encoding="utf-8")
+    assert page.startswith("<!DOCTYPE html>") and '<html lang="fr">' in page
+    assert FAUX_SECRET not in page and "123456789" not in page
+    assert not re.search(r'<(?:script|link|img)[^>]+(?:src|href)="https?://', page)  # tout est embarqué
+
+
+def test_dashboard_echappe_le_contenu_du_depot(tmp_path: Path):
+    repo = tmp_path / "depot"
+    repo.mkdir()
+    piege = finding(title="<script>alert(1)</script>", evidence='<img src=x onerror="alert(2)">')
+    write_report(repo, [piege], {"axes": {}}, tmp_path / "reports" / "depot", reports_root=tmp_path / "reports")
+    page = (tmp_path / "reports" / "depot" / "dashboard.html").read_text(encoding="utf-8")
+    assert "<script>alert(1)</script>" not in page and "&lt;script&gt;alert(1)" in page
+    assert 'onerror="alert(2)"' not in page
+
+
+FICHE_SECTIONS = ("**Problème**", "**Pourquoi c'est important**", "**Qui est touché**", "**Où**",
+                  "**Comment corriger**", "**Référence**", "**Effort**", "**Statut**")
+
+
+def fiche_md(md: str, identifiant: str) -> str:
+    """Texte de la fiche d'un constat dans audit.md (de son titre au titre suivant)."""
+    debut = md.index(f"### {identifiant} ·")
+    fin = md.find("\n## ", debut + 1)
+    suivant = md.find("\n### ", debut + 1)
+    return md[debut:min(x for x in (fin, suivant, len(md)) if x != -1)]
+
+
+def test_fiche_complete_depuis_le_catalogue(rapport):
+    """Constat dont la règle est au catalogue (CWE-798) : toutes les rubriques, étapes et avant/après."""
+    _, _, _, md = rapport
+    fiche = fiche_md(md, "SEC-001")
+    for section in FICHE_SECTIONS:
+        assert section in fiche, section
+    assert "Avant :" in fiche and "Après :" in fiche and "1. " in fiche
+    assert "**Effort** : faible" in fiche
+
+
+def test_fiche_complete_avec_le_code_de_secours(rapport):
+    """Constat sans fiche au catalogue : toutes les rubriques quand même, effort « non estimé »."""
+    _, _, _, md = rapport
+    fiche = fiche_md(md, "A11Y-001")
+    for section in FICHE_SECTIONS:
+        assert section in fiche, section
+    assert "**Effort** : non estimé" in fiche and "lecteur d'écran" in fiche
+
+
+def test_resume_executif_plan_et_couverture_en_fin(rapport):
+    _, _, couverture, md = rapport
+    resume = md[md.index("## Résumé exécutif"):md.index("## Synthèse")]
+    assert 3 <= len(re.findall(r"^\d\. ", resume, re.MULTILINE)) <= 5
+    assert "État global" in resume and "Première action" in resume
+    assert "| Tout de suite (1) | Cette semaine (0) | Plus tard (1) |" in md
+    assert [g["horizon"] for g in couverture["improvement_plan"]] == ["now", "later"]
+    assert md.index("## Problèmes suspectés") < md.index("## Couverture par axe") < md.index("## Limites")
+
+
+def test_dashboard_structure(rapport):
+    sortie, *_ = rapport
+    page = (sortie / "dashboard.html").read_text(encoding="utf-8")
+    for morceau in ("Chiffres clés", "Total des constats", "Constats par axe et par sévérité", "Top 5 des priorités",
+                    "Tout de suite (1)", "Cette semaine (0)", "Plus tard (1)", 'id="filtre-axe"', 'id="filtre-sev"',
+                    "Pourquoi c'est important", "Qui est touché", "Comment corriger"):
+        assert morceau in page, morceau
+    assert page.count('<details class="f"') == 2
+    assert "<script src=" not in page and "@import" not in page and "url(http" not in page
+
+
+def test_niveau_de_risque_ignore_les_suspectes():
+    from core.reporter import risk_level
+    assert risk_level([finding(severity="critical", status="suspected")])["level"] == "none"
+    assert risk_level([finding(severity="major", status="confirmed")])["label"] == "Modéré"

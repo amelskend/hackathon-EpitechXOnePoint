@@ -263,15 +263,39 @@ def has_label(field, soup) -> bool:
 
 
 NO_LABEL_INPUT_TYPES = {"hidden", "submit", "button", "reset", "image"}
+# Marqueur « obligatoire » écrit dans la classe, l'id ou le name d'un champ.
+REQUIRED_MARKER = re.compile(r"obligatoire|required|requis", re.IGNORECASE)
+
+
+def required_marker(champ) -> str | None:
+    """Renvoie l'attribut (class, id ou name) qui marque le champ comme obligatoire, ou None."""
+    for attribut in ("class", "id", "name"):
+        valeur = champ.get(attribut)
+        texte = " ".join(valeur) if isinstance(valeur, list) else str(valeur or "")
+        if REQUIRED_MARKER.search(texte):
+            return f'{attribut}="{texte}"'
+    return None
 
 
 def check_fields(soup, ctx) -> list[dict]:
-    """WCAG 3.3.2 : champ de formulaire sans étiquette ni instruction (placeholder seul = mineur)."""
+    """WCAG 3.3.2 : champ sans étiquette ni instruction (placeholder seul = mineur), et champ
+    marqué obligatoire par sa classe, son id ou son name sans required ni aria-required="true".
+    """
     resultats = []
     orphelins = set(map(id, orphan_labels(soup)))
     for champ in soup.find_all(["input", "select", "textarea"]):
         if champ.name == "input" and (champ.get("type") or "text").lower() in NO_LABEL_INPUT_TYPES:
             continue
+        marqueur = required_marker(champ)
+        if marqueur and not champ.has_attr("required") \
+                and str(champ.get("aria-required", "")).strip().lower() != "true":
+            resultats.append(make_finding(
+                ctx, "WCAG-3.3.2", champ.sourceline,
+                f"Le champ <{champ.name}> est marqué obligatoire ({marqueur}) mais n'a ni attribut "
+                "required ni aria-required=\"true\".",
+                "Le caractère obligatoire n'est pas restitué par les technologies d'assistance : "
+                "l'erreur n'est découverte qu'à l'envoi du formulaire.",
+                severity="minor", status="suspected", confidence="medium"))
         if has_label(champ, soup):
             continue
         # Étiquette juste avant le champ mais mal associée : c'est la règle 1.3.1, pas de doublon.
@@ -292,12 +316,45 @@ def check_fields(soup, ctx) -> list[dict]:
     return resultats
 
 
+def symbol_only_text(tag) -> str | None:
+    """Texte restitué (texte, alt des images, <title> de svg) s'il n'est fait que de symboles, sinon None.
+
+    Un texte vide est traité par les autres règles. Un « _ » vient d'une valeur EJS
+    dynamique (strip_ejs) : le texte réel est inconnu, il n'est donc pas signalé.
+    """
+    morceaux = [tag.get_text(" ", strip=True)]
+    morceaux += [img.get("alt", "").strip() for img in tag.find_all(["img", "area"])]
+    morceaux += [t.get_text(strip=True) for t in tag.find_all("title")]
+    texte = " ".join(m for m in morceaux if m).strip()
+    if not texte or "_" in texte or any(c.isalnum() for c in texte):
+        return None
+    return texte
+
+
 def check_names(soup, ctx) -> list[dict]:
-    """WCAG 4.1.2 : bouton sans nom accessible, input type=button sans value, iframe sans title.
+    """WCAG 4.1.2 : bouton sans nom accessible, input type=button sans value, iframe sans title,
+    et élément interactif (button, a, onclick) dont le seul texte est fait de symboles (☰ × ›)
+    sans aria-label ni aria-labelledby.
 
     Les input type=submit et reset ne sont pas signalés : le navigateur leur donne un nom par défaut.
     """
     resultats = []
+    interactifs = soup.find_all(["button", "a"]) + soup.find_all(attrs={"onclick": True})
+    vus = set()
+    for tag in interactifs:
+        if id(tag) in vus or is_hidden(tag):
+            continue
+        vus.add(id(tag))
+        if any(str(tag.get(a, "")).strip() for a in ("aria-label", "aria-labelledby")):
+            continue
+        symboles = symbol_only_text(tag)
+        if symboles:
+            resultats.append(make_finding(
+                ctx, "WCAG-4.1.2", tag.sourceline,
+                f"Nom accessible non explicite : le seul texte de <{tag.name}> est « {symboles} », "
+                "sans aria-label.",
+                "Un lecteur d'écran annonce le nom du symbole (ou rien), sans dire à quoi sert l'élément.",
+                severity="major"))
     for bouton in soup.find_all("button"):
         if not is_hidden(bouton) and not accessible_name(bouton):
             resultats.append(make_finding(

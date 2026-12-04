@@ -1,0 +1,189 @@
+{
+  "axis": "security",
+  "description": "Fiches de présentation des règles de tools/security_tools.py (une par règle, rattachée au constat par son titre). Aucune règle de détection ici : seulement l'explication et la correction affichées dans le rapport. La référence reste celle de knowledge/security.json.",
+  "rule_fields": [
+    "id",
+    "title",
+    "cwe",
+    "pourquoi",
+    "qui_est_touche",
+    "etapes_correction",
+    "exemple_avant",
+    "exemple_apres",
+    "effort"
+  ],
+  "rules": [
+    {
+      "id": "secret",
+      "title": "Secret écrit en clair dans le dépôt",
+      "cwe": "CWE-798",
+      "pourquoi": "Toute personne qui voit le code peut utiliser ce mot de passe ou cette clé à la place de l'application.",
+      "qui_est_touche": "L'organisation (accès à ses services, coûts), et les utilisateurs dont les données sont protégées par ce secret.",
+      "etapes_correction": [
+        "Révoquer la clé ou changer le mot de passe tout de suite (il reste dans l'historique git).",
+        "Lire la valeur depuis une variable d'environnement.",
+        "Ajouter un scanner de secrets (Gitleaks) avant chaque commit."
+      ],
+      "exemple_avant": "const cleCarte = \"AIzaSy...\";",
+      "exemple_apres": "const cleCarte = process.env.CLE_CARTE;",
+      "effort": "faible"
+    },
+    {
+      "id": "env_file",
+      "title": "Fichier .env versionné contenant des secrets",
+      "cwe": "CWE-798",
+      "pourquoi": "Le fichier .env contient les mots de passe de l'application : le publier revient à donner les clés.",
+      "qui_est_touche": "L'organisation (accès à ses services, coûts), et les utilisateurs dont les données sont protégées par ce secret.",
+      "etapes_correction": [
+        "Révoquer et régénérer chaque secret du fichier.",
+        "Retirer le fichier du suivi (git rm --cached .env) et l'ajouter à .gitignore.",
+        "Fournir un .env.example avec des valeurs fictives."
+      ],
+      "exemple_avant": "# .env (versionné)\nJWT_SECRET=vB9!x...",
+      "exemple_apres": "# .env.example (versionné, sans valeur)\nJWT_SECRET=",
+      "effort": "faible"
+    },
+    {
+      "id": "env_file_plain",
+      "title": "Fichier .env versionné",
+      "cwe": "CWE-16",
+      "pourquoi": "Un fichier .env versionné finit tôt ou tard par contenir un vrai secret.",
+      "qui_est_touche": "L'organisation et l'équipe de développement.",
+      "etapes_correction": [
+        "Retirer le fichier du suivi (git rm --cached .env) et l'ajouter à .gitignore.",
+        "Fournir un .env.example sans valeurs."
+      ],
+      "exemple_avant": "git add .env",
+      "exemple_apres": "echo \".env\" >> .gitignore\ngit rm --cached .env",
+      "effort": "faible"
+    },
+    {
+      "id": "cors",
+      "title": "CORS ouvert à toutes les origines",
+      "cwe": "CWE-942",
+      "pourquoi": "N'importe quel site peut interroger l'API au nom de l'utilisateur connecté et lire ses réponses.",
+      "qui_est_touche": "Les utilisateurs connectés et leurs données.",
+      "etapes_correction": [
+        "Lister explicitement les domaines autorisés.",
+        "Ne jamais combiner origin « * » avec l'envoi des cookies (option credentials)."
+      ],
+      "exemple_avant": "app.use(cors({ origin: \"*\" }));",
+      "exemple_apres": "app.use(cors({ origin: [\"https://app.exemple.fr\"] }));",
+      "effort": "faible"
+    },
+    {
+      "id": "debug",
+      "title": "Mode debug activé",
+      "cwe": "CWE-16",
+      "pourquoi": "En production, le mode debug affiche des détails internes (traces, configuration) utiles à un attaquant.",
+      "qui_est_touche": "L'organisation (fuite d'informations techniques), et indirectement les utilisateurs.",
+      "etapes_correction": [
+        "Désactiver le debug par défaut.",
+        "Ne l'activer que par variable d'environnement, en développement."
+      ],
+      "exemple_avant": "DEBUG = True",
+      "exemple_apres": "DEBUG = os.environ.get(\"DEBUG\") == \"1\"",
+      "effort": "faible"
+    },
+    {
+      "id": "sql",
+      "title": "Requête SQL construite avec une variable",
+      "cwe": "CWE-89",
+      "pourquoi": "Un attaquant peut modifier la requête en tapant du SQL dans un champ : lire, modifier ou effacer la base.",
+      "qui_est_touche": "Tous les utilisateurs dont les données sont en base, et l'organisation.",
+      "etapes_correction": [
+        "Remplacer la concaténation par une requête paramétrée (? ou $1).",
+        "Passer les valeurs dans un tableau séparé.",
+        "Tester avec une valeur contenant une apostrophe."
+      ],
+      "exemple_avant": "db.all(\"SELECT * FROM salles WHERE nom LIKE '%\" + q + \"%'\")",
+      "exemple_apres": "db.all(\"SELECT * FROM salles WHERE nom LIKE ?\", [\"%\" + q + \"%\"])",
+      "effort": "faible"
+    },
+    {
+      "id": "xss",
+      "title": "HTML injecté avec des valeurs non échappées (XSS)",
+      "cwe": "CWE-79",
+      "pourquoi": "Un texte malveillant inséré comme HTML devient un script qui s'exécute chez les autres visiteurs (vol de session).",
+      "qui_est_touche": "Tous les visiteurs de la page, en particulier les utilisateurs connectés.",
+      "etapes_correction": [
+        "Insérer le texte avec textContent au lieu d'innerHTML.",
+        "Si du HTML est nécessaire, échapper chaque valeur ou la nettoyer avec DOMPurify."
+      ],
+      "exemple_avant": "zone.innerHTML = \"<b>\" + nom + \"</b>\";",
+      "exemple_apres": "const b = document.createElement(\"b\");\nb.textContent = nom;\nzone.replaceChildren(b);",
+      "effort": "moyen"
+    },
+    {
+      "id": "weak_hash",
+      "title": "Mot de passe haché avec un algorithme rapide ou un coût trop faible",
+      "cwe": "CWE-916",
+      "pourquoi": "Si la base fuite, des mots de passe hachés trop rapidement sont retrouvés en quelques minutes.",
+      "qui_est_touche": "Tous les utilisateurs inscrits, et leurs autres comptes s'ils réutilisent le même mot de passe.",
+      "etapes_correction": [
+        "Hacher avec bcrypt (coût 12) ou Argon2id.",
+        "Re-hacher chaque mot de passe à la prochaine connexion réussie.",
+        "Ne plus utiliser MD5 ou SHA seuls pour un mot de passe."
+      ],
+      "exemple_avant": "crypto.createHash(\"md5\").update(motDePasse).digest(\"hex\")",
+      "exemple_apres": "await bcrypt.hash(motDePasse, 12)",
+      "effort": "moyen"
+    },
+    {
+      "id": "cookie_httponly",
+      "title": "Cookie sensible sans attribut HttpOnly",
+      "cwe": "CWE-1004",
+      "pourquoi": "Un script (par exemple via une faille XSS) peut lire ce cookie et voler la session.",
+      "qui_est_touche": "Les utilisateurs connectés.",
+      "etapes_correction": [
+        "Ajouter httpOnly: true à la création du cookie.",
+        "Ajouter aussi secure: true et sameSite."
+      ],
+      "exemple_avant": "res.cookie(\"token\", jeton);",
+      "exemple_apres": "res.cookie(\"token\", jeton, { httpOnly: true, secure: true, sameSite: \"strict\" });",
+      "effort": "faible"
+    },
+    {
+      "id": "cookie_secure",
+      "title": "Cookie sensible sans attribut Secure",
+      "cwe": "CWE-614",
+      "pourquoi": "Sans Secure, le cookie de session peut circuler en clair et être intercepté (wifi public).",
+      "qui_est_touche": "Les utilisateurs connectés.",
+      "etapes_correction": [
+        "Ajouter secure: true au cookie de session en production.",
+        "Derrière un proxy, ajouter app.set(\"trust proxy\", 1)."
+      ],
+      "exemple_avant": "app.use(session({ resave: false, saveUninitialized: false }));",
+      "exemple_apres": "app.use(session({ resave: false, saveUninitialized: false,\n  cookie: { secure: true, httpOnly: true, sameSite: \"lax\" } }));",
+      "effort": "faible"
+    },
+    {
+      "id": "eval",
+      "title": "Exécution dynamique de code (eval, exec, new Function)",
+      "cwe": "CWE-95",
+      "pourquoi": "eval exécute du texte comme du code : si ce texte vient d'un utilisateur, il peut faire exécuter ce qu'il veut au serveur.",
+      "qui_est_touche": "L'organisation (prise de contrôle du serveur) et tous les utilisateurs.",
+      "etapes_correction": [
+        "Supprimer eval et new Function.",
+        "Utiliser JSON.parse pour lire des données, ou une table des opérations autorisées."
+      ],
+      "exemple_avant": "const filtre = eval(req.query.filtre);",
+      "exemple_apres": "const filtre = JSON.parse(req.query.filtre);",
+      "effort": "moyen"
+    },
+    {
+      "id": "command",
+      "title": "Commande système construite avec une variable",
+      "cwe": "CWE-78",
+      "pourquoi": "Une valeur externe passée au shell permet d'exécuter n'importe quelle commande sur le serveur.",
+      "qui_est_touche": "L'organisation (prise de contrôle du serveur) et tous les utilisateurs.",
+      "etapes_correction": [
+        "Remplacer exec par execFile avec une liste d'arguments.",
+        "Valider la valeur par liste blanche (lettres, chiffres, tirets)."
+      ],
+      "exemple_avant": "exec(\"zip \" + nom + \".zip \" + nom + \".csv\");",
+      "exemple_apres": "execFile(\"zip\", [nom + \".zip\", nom + \".csv\"]);",
+      "effort": "moyen"
+    }
+  ]
+}

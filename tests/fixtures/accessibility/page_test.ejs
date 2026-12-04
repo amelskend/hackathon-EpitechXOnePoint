@@ -29,6 +29,15 @@
   <a href="/promo">Cliquez ici</a>                        <!-- 2.4.4 suspect : texte vague -->
   <a href="/aide" aria-label="Aide en ligne">ici</a>      <!-- valide : aria-label -->
   <a href="/tarifs">Voir les tarifs</a>                   <!-- valide -->
+  <input type="text" class="champ obligatoire" aria-label="Prénom">   <!-- 3.3.2 suspect : obligatoire sans required -->
+  <input type="email" id="email-requis" required aria-label="Courriel"> <!-- valide : required -->
+  <select name="pays_required" aria-required="true" aria-label="Pays"></select> <!-- valide : aria-required -->
+  <button class="menu">☰</button>                         <!-- 4.1.2 : symbole seul -->
+  <a href="/suivant">›</a>                                <!-- 4.1.2 : symbole seul -->
+  <span onclick="fermer()" tabindex="0" onkeydown="fermer()">✕</span> <!-- 4.1.2 : symbole seul -->
+  <button aria-label="Fermer">×</button>                  <!-- valide : aria-label -->
+  <a href="/page/2">› Page 2</a>                          <!-- valide : texte explicite -->
+  <button><%= icone %></button>                           <!-- valide : contenu EJS dynamique -->
   <p class="faible">Texte peu contrasté</p>
   <style>
     .faible { color: #999999; background-color: #ffffff; }   /* 1.4.3 : 2.85:1 */

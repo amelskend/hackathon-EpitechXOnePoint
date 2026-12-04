@@ -1,0 +1,312 @@
+{
+  "repo": "audit-02-api-node",
+  "commit": "1f7f7244a1eb473c3f21dfef337f3414880aa7ec",
+  "generated_at": "2026-12-04T14:58:38+00:00",
+  "model": "qwen3.5:4b, non sollicité pendant cet audit (option --llm absente)",
+  "tools": [
+    "beautifulsoup4",
+    "python"
+  ],
+  "total": 13,
+  "findings": [
+    {
+      "axis": "security",
+      "title": "Fichier .env versionné contenant des secrets",
+      "severity": "critical",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": ".env",
+      "line_start": 3,
+      "line_end": 6,
+      "evidence": "JWT_SECRET=vB9!****\nSMTP_PASSWORD=Mair****",
+      "description": "Fichier .env listé par git ls-files, avec 2 valeur(s) sensible(s) : JWT_SECRET, SMTP_PASSWORD.",
+      "impact": "Les secrets de configuration sont publiés avec le code et restent dans l'historique git.",
+      "reference": {
+        "id": "CWE-798",
+        "url": "https://cwe.mitre.org/data/definitions/798.html"
+      },
+      "recommendation": "Retirer le fichier du suivi (git rm --cached), l'ajouter à .gitignore, fournir un .env.example sans valeurs et révoquer les secrets exposés.",
+      "suggested_fix": null,
+      "detected_by": [
+        "python"
+      ],
+      "id": "SEC-01"
+    },
+    {
+      "axis": "security",
+      "title": "Mot de passe haché avec un algorithme rapide ou un coût trop faible",
+      "severity": "critical",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": "src/routes/auth.js",
+      "line_start": 11,
+      "line_end": 11,
+      "evidence": "return crypto.createHash(\"md5\").update(motDePasse).digest(\"hex\");",
+      "description": "Mot de passe haché avec MD5, algorithme rapide sans coût de calcul (sur la ligne même).",
+      "impact": "En cas de fuite de la base, les mots de passe sont retrouvés en quelques minutes par force brute ou tables précalculées.",
+      "reference": {
+        "id": "CWE-916",
+        "url": "https://cwe.mitre.org/data/definitions/916.html"
+      },
+      "recommendation": "Hacher les mots de passe avec Argon2id, scrypt ou bcrypt (coût d'au moins 10, sel automatique) ; ne jamais utiliser MD5, SHA-1 ou SHA-2 seuls pour un mot de passe.",
+      "suggested_fix": "const empreinte = await bcrypt.hash(motDePasse, 12);",
+      "detected_by": [
+        "python"
+      ],
+      "id": "SEC-02"
+    },
+    {
+      "axis": "security",
+      "title": "CORS ouvert à toutes les origines",
+      "severity": "major",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": "src/server.js",
+      "line_start": 21,
+      "line_end": 21,
+      "evidence": "app.use(cors({ origin: \"*\", credentials: **** }));",
+      "description": "La configuration CORS autorise n'importe quelle origine.",
+      "impact": "N'importe quel site peut appeler l'API depuis le navigateur d'un utilisateur et lire ses réponses.",
+      "reference": {
+        "id": "CWE-942",
+        "url": "https://cwe.mitre.org/data/definitions/942.html"
+      },
+      "recommendation": "Limiter les origines autorisées à une liste explicite (ex. cors({ origin: ['https://app.exemple.fr'] })) et ne jamais combiner « * » avec credentials.",
+      "suggested_fix": null,
+      "detected_by": [
+        "python"
+      ],
+      "id": "SEC-03"
+    },
+    {
+      "axis": "accessibility",
+      "title": "Image sans alternative textuelle",
+      "severity": "major",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": "src/templates/confirmation.html",
+      "line_start": 10,
+      "line_end": 10,
+      "evidence": "<img src=\"https://reservsalles.villebrune.example/img/logo-mairie.png\" width=\"180\">",
+      "description": "La balise <img> n'a pas d'attribut alt : un lecteur d'écran ne peut pas restituer son contenu.",
+      "impact": "Les personnes aveugles ou malvoyantes perdent l'information portée par l'image.",
+      "reference": {
+        "id": "WCAG 2.2 - 1.1.1 Contenu non textuel (RGAA 1.1, 1.2)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html"
+      },
+      "recommendation": "Ajouter un alt qui décrit l'information portée par l'image, ou alt=\"\" si elle est purement décorative.",
+      "suggested_fix": null,
+      "detected_by": [
+        "python"
+      ],
+      "id": "A11Y-01"
+    },
+    {
+      "axis": "accessibility",
+      "title": "Langue de la page absente",
+      "severity": "minor",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": "src/templates/confirmation.html",
+      "line_start": 2,
+      "line_end": 2,
+      "evidence": "<html>",
+      "description": "La balise <html> n'indique pas la langue de la page (attribut lang absent ou vide).",
+      "impact": "Les synthèses vocales risquent de lire le contenu avec une mauvaise prononciation.",
+      "reference": {
+        "id": "WCAG 2.2 - 3.1.1 Langue de la page (RGAA 8.3, 8.4)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html"
+      },
+      "recommendation": "Ajouter la langue principale du contenu sur la balise html, par exemple <html lang=\"fr\">.",
+      "suggested_fix": null,
+      "detected_by": [
+        "python"
+      ],
+      "id": "A11Y-02"
+    },
+    {
+      "axis": "accessibility",
+      "title": "Page sans titre",
+      "severity": "minor",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": "src/templates/confirmation.html",
+      "line_start": 3,
+      "line_end": 3,
+      "evidence": "<head>",
+      "description": "Le document n'a pas de balise <title>.",
+      "impact": "La page n'est pas identifiable dans les onglets, l'historique et par les lecteurs d'écran.",
+      "reference": {
+        "id": "WCAG 2.2 - 2.4.2 Titre de page (RGAA 8.5, 8.6)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/page-titled.html"
+      },
+      "recommendation": "Ajouter dans <head> un <title> unique qui décrit le contenu de la page.",
+      "suggested_fix": null,
+      "detected_by": [
+        "python"
+      ],
+      "id": "A11Y-03"
+    },
+    {
+      "axis": "green-it",
+      "title": "Dépendance lourde connue",
+      "severity": "minor",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": "package.json",
+      "line_start": 17,
+      "line_end": 17,
+      "evidence": "\"lodash\": \"4.17.11\",",
+      "description": "Dépendance lodash complet (importé en bloc au lieu de fonctions unitaires), déclarée en version 4.17.11.",
+      "impact": "Le code de la dépendance alourdit le bundle livré à chaque utilisateur alors que des alternatives natives ou plus légères existent.",
+      "reference": {
+        "id": "RGESN (référentiel général d'écoconception de services numériques)",
+        "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+      },
+      "recommendation": "Remplacer moment par Intl, date-fns ou Day.js ; lodash par des fonctions natives ou des imports unitaires (lodash-es) ; jquery par les API DOM natives.",
+      "suggested_fix": null,
+      "detected_by": [
+        "python"
+      ],
+      "id": "GREEN-01"
+    },
+    {
+      "axis": "green-it",
+      "title": "Dépendance lourde connue",
+      "severity": "minor",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": "package.json",
+      "line_start": 18,
+      "line_end": 18,
+      "evidence": "\"moment\": \"2.24.0\",",
+      "description": "Dépendance moment (bibliothèque de dates volumineuse, non modulaire), déclarée en version 2.24.0.",
+      "impact": "Le code de la dépendance alourdit le bundle livré à chaque utilisateur alors que des alternatives natives ou plus légères existent.",
+      "reference": {
+        "id": "RGESN (référentiel général d'écoconception de services numériques)",
+        "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+      },
+      "recommendation": "Remplacer moment par Intl, date-fns ou Day.js ; lodash par des fonctions natives ou des imports unitaires (lodash-es) ; jquery par les API DOM natives.",
+      "suggested_fix": null,
+      "detected_by": [
+        "python"
+      ],
+      "id": "GREEN-02"
+    },
+    {
+      "axis": "security",
+      "title": "Requête SQL construite avec une variable",
+      "severity": "major",
+      "status": "suspected",
+      "confidence": "medium",
+      "file": "src/routes/auth.js",
+      "line_start": 29,
+      "line_end": 29,
+      "evidence": "const sql = \"SELECT * FROM utilisateurs WHERE email = '\" + email + \"' AND mot_de_passe = '\" + hacher(motDePasse) + \"'\";",
+      "description": "Requête SQL assemblée par concaténation, template ou formatage avec une variable.",
+      "impact": "Une valeur contrôlée par l'utilisateur peut modifier la requête : lecture, modification ou suppression de données (injection SQL).",
+      "reference": {
+        "id": "CWE-89",
+        "url": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "recommendation": "Utiliser des requêtes paramétrées (placeholders ? ou $1, requêtes préparées de l'ORM) au lieu de la concaténation, des templates ou du formatage de chaîne.",
+      "suggested_fix": "db.query(\"SELECT ... WHERE id = ?\", [valeur]);",
+      "detected_by": [
+        "python"
+      ],
+      "id": "SEC-04"
+    },
+    {
+      "axis": "security",
+      "title": "Commande système construite avec une variable",
+      "severity": "major",
+      "status": "suspected",
+      "confidence": "medium",
+      "file": "src/routes/export.js",
+      "line_start": 24,
+      "line_end": 24,
+      "evidence": "exec(\"cd \" + DOSSIER + \" && zip \" + nom + \".zip \" + nom + \".csv\", function (err2) {",
+      "description": "Commande système exécutée via un shell avec une valeur non littérale.",
+      "impact": "Une valeur externe interprétée par le shell permet d'exécuter des commandes arbitraires sur le serveur (injection de commande).",
+      "reference": {
+        "id": "CWE-78",
+        "url": "https://cwe.mitre.org/data/definitions/78.html"
+      },
+      "recommendation": "Remplacer exec par execFile ou spawn avec une liste d'arguments et sans shell (subprocess.run([...]) sans shell=True en Python), et valider l'entrée par liste blanche.",
+      "suggested_fix": "execFile(\"commande\", [argument], callback);",
+      "detected_by": [
+        "python"
+      ],
+      "id": "SEC-05"
+    },
+    {
+      "axis": "security",
+      "title": "Requête SQL construite avec une variable",
+      "severity": "major",
+      "status": "suspected",
+      "confidence": "medium",
+      "file": "src/routes/salles.js",
+      "line_start": 14,
+      "line_end": 14,
+      "evidence": "db.all(\"SELECT * FROM reservations WHERE salle_id = \" + salle.id, function (err2, resas) {",
+      "description": "Requête SQL assemblée par concaténation, template ou formatage avec une variable.",
+      "impact": "Une valeur contrôlée par l'utilisateur peut modifier la requête : lecture, modification ou suppression de données (injection SQL).",
+      "reference": {
+        "id": "CWE-89",
+        "url": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "recommendation": "Utiliser des requêtes paramétrées (placeholders ? ou $1, requêtes préparées de l'ORM) au lieu de la concaténation, des templates ou du formatage de chaîne.",
+      "suggested_fix": "db.query(\"SELECT ... WHERE id = ?\", [valeur]);",
+      "detected_by": [
+        "python"
+      ],
+      "id": "SEC-06"
+    },
+    {
+      "axis": "security",
+      "title": "Requête SQL construite avec une variable",
+      "severity": "major",
+      "status": "suspected",
+      "confidence": "medium",
+      "file": "src/routes/salles.js",
+      "line_start": 25,
+      "line_end": 25,
+      "evidence": "db.all(\"SELECT * FROM salles WHERE nom LIKE '%\" + q + \"%'\", function (err, salles) {",
+      "description": "Requête SQL assemblée par concaténation, template ou formatage avec une variable.",
+      "impact": "Une valeur contrôlée par l'utilisateur peut modifier la requête : lecture, modification ou suppression de données (injection SQL).",
+      "reference": {
+        "id": "CWE-89",
+        "url": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "recommendation": "Utiliser des requêtes paramétrées (placeholders ? ou $1, requêtes préparées de l'ORM) au lieu de la concaténation, des templates ou du formatage de chaîne.",
+      "suggested_fix": "db.query(\"SELECT ... WHERE id = ?\", [valeur]);",
+      "detected_by": [
+        "python"
+      ],
+      "id": "SEC-07"
+    },
+    {
+      "axis": "accessibility",
+      "title": "Lien sans texte explicite",
+      "severity": "minor",
+      "status": "suspected",
+      "confidence": "medium",
+      "file": "src/templates/confirmation.html",
+      "line_start": 21,
+      "line_end": 21,
+      "evidence": "<p>Pour suivre ou annuler votre demande, <a href=\"https://reservsalles.villebrune.example/mes-reservations\">cliquez ici</a>.</p>",
+      "description": "Le texte du lien (\"cliquez ici\") ne décrit pas sa destination hors contexte.",
+      "impact": "Dans la liste des liens d'un lecteur d'écran, ce lien est incompréhensible.",
+      "reference": {
+        "id": "WCAG 2.2 - 2.4.4 Fonction du lien (selon le contexte) (RGAA 6.1, 6.2)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html"
+      },
+      "recommendation": "Donner à chaque lien un intitulé qui décrit sa destination, ou compléter un texte court avec aria-label.",
+      "suggested_fix": null,
+      "detected_by": [
+        "python"
+      ],
+      "id": "A11Y-04"
+    }
+  ]
+}

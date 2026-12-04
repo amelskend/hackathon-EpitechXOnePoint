@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tableau de bord AuditAI : audit-05-piscine</title>
+<style>
+:root { color-scheme: light dark; }
+.viz-root {
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #595959; --line: #e7e7e7; --axis: #c2c2c2;
+  --critical: #dc3c3d; --major: #f18a59; --minor: #fbb315; --good: #0aac23; --link: #1757ac;
+}
+@media (prefers-color-scheme: dark) {
+  .viz-root { --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #a8a8a8; --line: #303030;
+              --axis: #474747; --link: #84b9f3; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+       font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.viz-root { max-width: 1180px; margin: 0 auto; padding: 24px; }
+a { color: var(--link); }
+.skip { position: absolute; left: -9999px; } .skip:focus { left: 16px; top: 8px; background: var(--surface); padding: 6px; }
+header h1 { margin: 0 0 4px; font-size: 26px; }
+.meta { color: var(--ink-2); margin: 0; }
+.meta code { color: var(--ink); }
+section { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px;
+          margin-top: 18px; }
+h2 { margin: 0 0 12px; font-size: 19px; }
+h3 { margin: 18px 0 8px; font-size: 16px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.tile { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--surface); }
+.tile .k { color: var(--ink-2); font-size: 13px; }
+.tile .v { font-size: 30px; font-weight: 650; line-height: 1.2; }
+.tile .s { color: var(--ink-2); font-size: 13px; }
+.risk { border-left: 6px solid var(--axis); }
+.risk-critical { border-left-color: var(--critical); } .risk-major { border-left-color: var(--major); }
+.risk-minor { border-left-color: var(--minor); }
+.sev { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 600; }
+.dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; background: var(--axis); }
+.sev-critical .dot { background: var(--critical); } .sev-major .dot { background: var(--major); }
+.sev-minor .dot { background: var(--minor); }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; color: var(--ink-2); font-size: 14px; margin-bottom: 6px; }
+.chart { width: 100%; max-width: 680px; height: auto; }
+.chart .label, .chart .total { fill: var(--ink); font-size: 14px; }
+.chart .axis { stroke: var(--axis); stroke-width: 1; }
+.chart .fill-critical { fill: var(--critical); } .chart .fill-major { fill: var(--major); }
+.chart .fill-minor { fill: var(--minor); }
+.chart .in { font-size: 12px; font-weight: 650; fill: #ffffff; } .chart .in-minor { fill: #0b0b0b; }
+.chart .seg:hover rect { opacity: .85; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+caption { text-align: left; color: var(--ink-2); padding-bottom: 6px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--ink-2); font-weight: 600; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; }
+@media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+.plan-item { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+.plan-item h3 { margin: 0 0 8px; font-size: 15px; }
+.plan-item dl { display: grid; grid-template-columns: 120px 1fr; gap: 4px 12px; margin: 0; }
+.plan-item dt { color: var(--ink-2); } .plan-item dd { margin: 0; }
+.prio { font-weight: 700; }
+pre { background: var(--page); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px;
+      overflow-x: auto; font-size: 13px; white-space: pre-wrap; word-break: break-word; }
+.filters { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; align-items: end; }
+.filters label { display: flex; flex-direction: column; font-size: 13px; color: var(--ink-2); }
+select { font: inherit; padding: 4px 6px; color: var(--ink); background: var(--surface); border: 1px solid var(--axis);
+         border-radius: 6px; }
+details summary { cursor: pointer; }
+.muted { color: var(--ink-2); }
+.warn { border-left: 6px solid var(--critical); padding-left: 12px; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+@media print { .filters, .skip { display: none; } section { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#plan">Aller au plan d'action</a>
+<div class="viz-root">
+<header>
+<h1>Audit audit-05-piscine : tableau de bord</h1>
+<p class="meta">Commit <code>27b258a3daf1f6840b40080934cf1983cc44e8e6</code> · rapport du 2026-12-04T14:45:34+00:00 · modèle qwen3.5:4b (local) · outils beautifulsoup4, llm, ollama qwen3.5:4b, python</p>
+<p class="meta">Généré par le reporter Python à partir des seuls résultats validés (détail complet : <code>audit.md</code>, données : <code>findings.json</code>, <code>coverage.json</code>). Les secrets sont masqués.</p>
+</header>
+<main>
+<section aria-labelledby="t-kpi"><h2 id="t-kpi">En bref</h2><div class="tiles">
+<div class="tile risk risk-major"><div class="k">Niveau de risque</div><div class="v">Modéré</div><div class="s">au moins un problème majeur confirmé, aucun critique</div></div>
+<div class="tile"><div class="k">Problèmes confirmés</div><div class="v">1</div><div class="s">preuve vérifiée dans le code</div></div>
+<div class="tile"><div class="k">Problèmes suspectés</div><div class="v">0</div><div class="s">à vérifier avant correction</div></div>
+<div class="tile"><div class="k"><span class="sev sev-critical"><span class="dot" aria-hidden="true"></span>Critique</span> confirmés</div><div class="v">0</div><div class="s">priorité P1, à corriger immédiatement</div></div>
+<div class="tile"><div class="k">Types de problèmes</div><div class="v">1</div><div class="s">actions du plan de correction</div></div>
+<div class="tile"><div class="k">Fichiers non analysés</div><div class="v">6</div><div class="s">lus par aucun outil de contenu</div></div>
+</div></section>
+<div class="grid2">
+<section aria-labelledby="t-chart"><h2 id="t-chart">Problèmes par axe et par sévérité</h2>
+<div class="legend" aria-hidden="true"><span><span class="sev sev-critical"><span class="dot" aria-hidden="true"></span>Critique</span></span><span><span class="sev sev-major"><span class="dot" aria-hidden="true"></span>Majeure</span></span><span><span class="sev sev-minor"><span class="dot" aria-hidden="true"></span>Mineure</span></span></div>
+<svg class="chart" viewBox="0 0 610 142" role="img" aria-labelledby="chart-title chart-desc">
+<title id="chart-title">Problèmes par axe et par sévérité</title>
+<desc id="chart-desc">Sécurité : 0 problème(s), dont 0 critique, 0 majeure, 0 mineure ; Accessibilité : 1 problème(s), dont 0 critique, 1 majeure, 0 mineure ; Green IT : 0 problème(s), dont 0 critique, 0 majeure, 0 mineure</desc>
+<line class="axis" x1="120" y1="4" x2="120" y2="138"/>
+<text class="label" x="110" y="24.0" text-anchor="end">Sécurité</text>
+<text class="total" x="126.0" y="24.0">0</text>
+<text class="label" x="110" y="68.0" text-anchor="end">Accessibilité</text>
+<g class="seg"><title>Accessibilité, majeure : 1 (1 confirmé(s), 0 suspecté(s))</title><rect class="fill-major" x="120.0" y="52" width="438.0" height="22" rx="3"/>
+<text class="in in-major" x="339.0" y="68.0" text-anchor="middle">1</text>
+</g>
+<text class="total" x="566.0" y="68.0">1</text>
+<text class="label" x="110" y="112.0" text-anchor="end">Green IT</text>
+<text class="total" x="126.0" y="112.0">0</text>
+</svg>
+<table><caption>Même données en tableau : confirmés + suspectés</caption><thead><tr><th>Sévérité</th><th class="num">Sécurité</th><th class="num">Accessibilité</th><th class="num">Green IT</th><th class="num">Total</th></tr></thead><tbody><tr><th scope="row"><span class="sev sev-critical"><span class="dot" aria-hidden="true"></span>Critique</span></th><td class="num">0 + 0</td><td class="num">0 + 0</td><td class="num">0 + 0</td><td class="num">0 + 0</td></tr><tr><th scope="row"><span class="sev sev-major"><span class="dot" aria-hidden="true"></span>Majeure</span></th><td class="num">0 + 0</td><td class="num">1 + 0</td><td class="num">0 + 0</td><td class="num">1 + 0</td></tr><tr><th scope="row"><span class="sev sev-minor"><span class="dot" aria-hidden="true"></span>Mineure</span></th><td class="num">0 + 0</td><td class="num">0 + 0</td><td class="num">0 + 0</td><td class="num">0 + 0</td></tr></tbody></table></section>
+<section aria-labelledby="t-cov"><h2 id="t-cov">Couverture de l'audit</h2>
+<table><caption>Ce que chaque axe a réellement analysé</caption><thead><tr><th>Axe</th><th>Statut</th><th class="num">Fichiers</th><th class="num">Confirmés</th><th class="num">Suspectés</th><th class="num">Erreurs</th></tr></thead><tbody><tr><th scope="row">Sécurité</th><td>analysé</td><td class="num">12</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><th scope="row">Accessibilité</th><td>analysé</td><td class="num">3</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><th scope="row">Green IT</th><td>analysé</td><td class="num">19</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr></tbody></table>
+<h3>Fichiers non analysés (6)</h3><ul><li>type « .gitattributes » couvert par aucun outil de contenu : 1 (.gitattributes)</li><li>type « .gitignore » couvert par aucun outil de contenu : 1 (.gitignore)</li><li>documentation, non analysée : 1 (README.md)</li><li>image : poids mesuré par Green IT, contenu non analysé : 3 (public/img/logo.svg, public/img/plan.svg, public/img/vague.svg)</li></ul>
+<h3>Erreurs</h3><p class="muted">Aucune erreur pendant l'audit.</p>
+</section>
+</div>
+<section id="plan" aria-labelledby="t-plan"><h2 id="t-plan">Axes d'amélioration : plan d'action</h2>
+<p class="muted">Problèmes regroupés par type, classés par priorité : P1 Immédiat (critique), P2 Court terme (majeur), P3 À planifier (mineur). Corriger un type traite toutes ses occurrences.</p>
+<article class="plan-item"><h3><span class="prio">P2 Court terme</span> · 1. Image sans alternative textuelle · Accessibilité</h3><dl><dt>Sévérité</dt><dd><span class="sev sev-major"><span class="dot" aria-hidden="true"></span>Majeure</span></dd><dt>Occurrences</dt><dd>1 (1 confirmée(s), 0 suspectée(s)) dans 1 fichier(s)</dd><dt>Pourquoi</dt><dd>Les personnes aveugles ou malvoyantes perdent l&#x27;information portée par l&#x27;image.</dd><dt>Que faire</dt><dd>Ajouter un alt qui décrit l&#x27;information portée par l&#x27;image, ou alt=&quot;&quot; si elle est purement décorative.</dd><dt>Référence</dt><dd><a href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html" rel="noopener noreferrer">WCAG 2.2 - 1.1.1 Contenu non textuel (RGAA 1.1, 1.2)</a></dd><dt>Où</dt><dd><ul><li>public/index.html, ligne 68 (A11Y-01)</li></ul></dd><dt>Exemple</dt><dd><pre>&lt;img src=&quot;img/plan.svg&quot; width=&quot;480&quot; height=&quot;300&quot; alt=&quot;Plan du site montrant l&#x27;arrêt bus Piscine et la rue des Tilleuls&quot;&gt;</pre></dd></dl></article>
+</section>
+<section aria-labelledby="t-all"><h2 id="t-all">Tous les problèmes</h2>
+<div class="filters" role="group" aria-label="Filtres">
+<label>Axe<select data-filter="axis"><option value="">Tous</option><option value="security">Sécurité</option><option value="accessibility">Accessibilité</option><option value="green-it">Green IT</option></select></label>
+<label>Sévérité<select data-filter="severity"><option value="">Toutes</option><option value="critical">Critique</option><option value="major">Majeure</option><option value="minor">Mineure</option></select></label>
+<label>Statut<select data-filter="status"><option value="">Tous</option><option value="confirmed">Confirmé</option><option value="suspected">Suspecté</option></select></label>
+<p id="findings-count" class="muted" aria-live="polite">1 problème(s)</p></div>
+<table id="findings"><caption>Chaque ligne : preuve masquée et correction dans le détail</caption><thead><tr><th>ID</th><th>Sévérité</th><th>Statut</th><th>Axe</th><th>Problème et détail</th><th>Emplacement</th></tr></thead><tbody>
+<tr data-axis="accessibility" data-severity="major" data-status="confirmed"><td>A11Y-01</td><td><span class="sev sev-major"><span class="dot" aria-hidden="true"></span>Majeure</span></td><td>confirmé</td><td>Accessibilité</td><td><details><summary>Image sans alternative textuelle</summary><p>La balise &lt;img&gt; n&#x27;a pas d&#x27;attribut alt : un lecteur d&#x27;écran ne peut pas restituer son contenu.</p><p><strong>Impact</strong> : Les personnes aveugles ou malvoyantes perdent l&#x27;information portée par l&#x27;image.</p><p><strong>Correction</strong> : Ajouter un alt qui décrit l&#x27;information portée par l&#x27;image, ou alt=&quot;&quot; si elle est purement décorative.</p><p><strong>Référence</strong> : <a href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html" rel="noopener noreferrer">WCAG 2.2 - 1.1.1 Contenu non textuel (RGAA 1.1, 1.2)</a> · confiance high · détecté par python, llm</p><pre>&lt;img src=&quot;img/plan.svg&quot; width=&quot;480&quot; height=&quot;300&quot;&gt;</pre></details></td><td>public/index.html, ligne 68</td></tr>
+</tbody></table>
+</section>
+<section aria-labelledby="t-lim"><h2 id="t-lim">Limites déclarées</h2>
+<ul><li><strong>Sécurité</strong> : Analyse statique par motifs (expressions régulières) : le flux de données n&#x27;est pas suivi d&#x27;un fichier à l&#x27;autre ; une variable non visible sur la ligne est signalée comme suspectée.</li><li><strong>Sécurité</strong> : Dépendances vulnérables (OSV), routes sans autorisation, accès aux ressources d&#x27;autrui (IDOR) et CSRF ne sont pas couverts par cette version de l&#x27;outil.</li><li><strong>Sécurité</strong> : XSS : seules les insertions HTML en JavaScript sont vérifiées (innerHTML, outerHTML, insertAdjacentHTML, document.write, dangerouslySetInnerHTML) ; les sorties de templates non échappées ne le sont pas.</li><li><strong>Accessibilité</strong> : Contraste (WCAG 1.4.3) mesuré seulement quand color et background-color sont écrits en dur dans la même règle CSS ; héritage et superposition réels non vérifiés. 5 règle(s) CSS avec une couleur de texte non mesurable statiquement (fond absent, variable, transparence) : à vérifier manuellement.</li><li><strong>Accessibilité</strong> : Analyse statique du code source : le rendu réel dans le navigateur n&#x27;est pas vérifié.</li><li><strong>Accessibilité</strong> : Focus visible, ordre de tabulation et gestionnaires JavaScript (addEventListener) ne sont pas vérifiés.</li><li><strong>Accessibilité</strong> : Confirmation par le modèle local qwen3.5:4b : 1 constat(s) sur 1 soumis (option --llm).</li><li><strong>Green IT</strong> : Mesures statiques sur les fichiers du dépôt : le poids réellement transféré (compression, cache, chargement différé) n&#x27;est pas mesuré, aucune estimation CO2 n&#x27;est produite.</li><li><strong>Green IT</strong> : Les ressources externes ajoutées dynamiquement en JavaScript ne sont pas détectées.</li><li><strong>Général</strong> : Contrôle des preuves minimal : existence du fichier et des lignes citées ; l&#x27;extrait n&#x27;est pas recomparé au fichier par un validator complet.</li><li><strong>Général</strong> : Les constats viennent d&#x27;outils déterministes Python ; seuls les constats d&#x27;accessibilité peuvent être soumis au modèle local (option --llm).</li></ul>
+</section>
+</main>
+</div>
+<script>
+(function () {
+  var selects = document.querySelectorAll('[data-filter]');
+  var rows = document.querySelectorAll('#findings tbody tr');
+  var compteur = document.getElementById('findings-count');
+  function appliquer() {
+    var visibles = 0;
+    rows.forEach(function (row) {
+      var ok = Array.prototype.every.call(selects, function (s) {
+        return !s.value || row.getAttribute('data-' + s.getAttribute('data-filter')) === s.value;
+      });
+      row.hidden = !ok;
+      if (ok) { visibles++; }
+    });
+    compteur.textContent = visibles + ' problème(s) affiché(s) sur ' + rows.length;
+  }
+  selects.forEach(function (s) { s.addEventListener('change', appliquer); });
+  appliquer();
+})();
+</script>
+</body>
+</html>
