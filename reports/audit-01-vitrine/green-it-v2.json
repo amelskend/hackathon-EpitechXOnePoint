@@ -1,0 +1,392 @@
+[
+  {
+    "axis": "green-it",
+    "title": "Carrousel préchargeant toutes les images au démarrage",
+    "evidence": "images = liste.map(function (src) { var img = new Image(); img.src = src; return img; });",
+    "description": "Le script précharge l'intégralité de la liste des images en mémoire lors du démarrage.",
+    "impact": "Augmente la consommation mémoire et le temps d'initialisation inutilement.",
+    "recommendation": "Préférez un chargement différé ou à la demande pour réduire la charge initiale.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "js/ancien-carrousel.js",
+    "line_start": 9,
+    "line_end": 13,
+    "reference": {
+      "id": "RGESN-2024-poids-ressources",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Boucle de rafraîchissement constante",
+    "evidence": "minuteur = setInterval(function () { courant = (courant + 1) % images.length; afficher(conteneur); }, delai || 4000);",
+    "description": "L'utilisation d'un intervalle perpétuel rafraîchit le DOM même si l'utilisateur ne regarde pas le carrousel.",
+    "impact": "Gaspillage de ressources CPU et réseau lors de la navigation.",
+    "recommendation": "Implémentez un chargement à la demande ou une pause automatique au défilement.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "js/ancien-carrousel.js",
+    "line_start": 27,
+    "line_end": 30,
+    "reference": {
+      "id": "RGESN-2024-requetes",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Configuration d'API non sécurisée",
+    "evidence": "googleMapsKey: \"AIzaSyB7c2Wq9Kd0Lm4Np8Rt1Xv6Yz3Hj5Fg2Ds\", brevoApiKey: \"xkeysib-4f1c8e2a9b7d6035e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f-Qm7Tz2Lp9Vx4Rk8N\"",
+    "description": "Les clés API (Google Maps, Brevo) sont exposées en clair dans le code source.",
+    "impact": "Compromission des services tiers et fuites de données sensibles.",
+    "recommendation": "Utiliser des variables d'environnement ou un service de gestion de secrets.",
+    "severity": "critical",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "js/config.js",
+    "line_start": 4,
+    "line_end": 5,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Requête réseau non optimisée",
+    "evidence": "fetch(CONFIG.apiUrl + \"/inscriptions\", {\n  method: \"POST\",\n  body: donnees,\n})",
+    "description": "La requête POST est envoyée sans indication de pagination ou de traitement asynchrone complexe.",
+    "impact": "Le chargement du formulaire d'inscription ne présente pas de boucles répétitives ni de traitements réseau coûteux identifiés dans ce code.",
+    "recommendation": "Aucune action immédiate requise car le code respecte les critères de vérification.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "medium",
+    "file": "js/inscription.js",
+    "line_start": 25,
+    "line_end": 28,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Rafraîchissement périodique des scores",
+    "evidence": "setInterval(rafraichirScores, CONFIG.rafraichissementScores);",
+    "description": "Le rafraîchissement des scores en direct est exécuté de manière répétitive via une boucle.",
+    "impact": "Génère des requêtes réseau inutiles et consomme des ressources serveur inutilement.",
+    "recommendation": "Remplacer l'intervalle par un chargement à la demande ou un WebSockets.",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "js/main.js",
+    "line_start": 104,
+    "line_end": 105,
+    "reference": {
+      "id": "RGESN-2024-requetes",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Requête API non paginée",
+    "evidence": "var promesses = CONFIG.categories.map(function (categorie) { return fetch(CONFIG.apiUrl + \"/actualites\")...",
+    "description": "La récupération des actualités ne spécifie pas de pagination ni de limite.",
+    "impact": "Le serveur peut être sollicité pour récupérer un volume de données excessif par requête.",
+    "recommendation": "Ajouter des paramètres de pagination (offset, limit) aux appels API.",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "js/main.js",
+    "line_start": 33,
+    "line_end": 39,
+    "reference": {
+      "id": "RGESN-2024-pagination",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Utilisation d'une bibliothèque tierce non vérifiée",
+    "evidence": "$(\"#carrousel-contenu\").html(",
+    "description": "L'utilisation de jQuery pour le carrousel reste à vérifier par rapport aux alternatives natives.",
+    "impact": "Potentiellement un script tiers lourd ou peu utilisé si jQuery n'est pas nécessaire.",
+    "recommendation": "Vérifier la nécessité de jQuery et privilégier les solutions natives si possible.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "medium",
+    "file": "js/main.js",
+    "line_start": 67,
+    "line_end": 71,
+    "reference": {
+      "id": "RGESN-2024-ressources-tierces",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Polices tierces non optimisées",
+    "evidence": "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&family=Open+Sans:wght@300..800&family=Bebas+Neue&family=Pacifico&display=swap\">",
+    "description": "Le chargement de multiples familles de polices avec une large gamme de graisses via Google Fonts augmente inutilement le poids des ressources.",
+    "impact": "Augmentation du temps de chargement et consommation de bande passante due au téléchargement de polices non utilisées.",
+    "recommendation": "Réduire l'ensemble des familles de polices et limiter les variations de graisses aux seules nécessaires.",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "contact.html",
+    "line_start": 7,
+    "line_end": 7,
+    "reference": {
+      "id": "RGESN-2024-poids-ressources",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Images sans dimensions prédéfinies",
+    "evidence": "<iframe class=\"carte\" src=\"https://www.google.com/maps/embed/v1/place?key=AIzaSyB7c2Wq9Kd0Lm4Np8Rt1Xv6Yz3Hj5Fg2Ds&q=Montreuil\" width=\"600\" height=\"400\"></iframe>",
+    "description": "Bien que des dimensions soient présentes, l'absence de balises width/height dans les attributs src ou meta pour le rendu initial peut entraîner un reflow inefficace et une requête réseau supplémentaire.",
+    "impact": "Le navigateur doit effectuer une requête réseau supplémentaire pour déterminer la taille réelle de l'image affichée par l'iframe.",
+    "recommendation": "Vérifier si des balises width/height supplémentaires sont nécessaires ou si le rendu initial peut être optimisé.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "medium",
+    "file": "contact.html",
+    "line_start": 34,
+    "line_end": 34,
+    "reference": {
+      "id": "RGESN-2024-poids-ressources",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Images PNG au lieu de WebP/AVIF",
+    "evidence": "img src=\"img/galerie-1.png\">\nimg src=\"img/galerie-2.png\">\nimg src=\"img/galerie-3.png\">\nimg src=\"img/galerie-4.png\">",
+    "description": "Les images de la galerie sont au format PNG lourd sans indication de dimensions, ce qui augmente inutilement le poids des ressources.",
+    "impact": "Augmentation du temps de chargement et de la consommation de bande passante.",
+    "recommendation": "Convertir les images en WebP ou AVIF et ajouter les attributs width/height pour éviter le layout shift.",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "galerie.html",
+    "line_start": 28,
+    "line_end": 31,
+    "reference": {
+      "id": "RGESN-2024-poids-ressources",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Polices Google Fonts non optimisées",
+    "evidence": "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&family=Open+Sans:wght@300..800&family=Bebas+Neue&family=Pacifico&display=swap\">",
+    "description": "Le chargement de multiples familles de polices avec une large gamme de graisses via Google Fonts génère un volume de données excessif.",
+    "impact": "Surcharge du réseau et ralentissement du rendu initial (FCP) due au téléchargement de polices inutiles.",
+    "recommendation": "Réduire le nombre de polices et limiter les variations de poids aux seules nécessaires au design.",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "galerie.html",
+    "line_start": 7,
+    "line_end": 7,
+    "reference": {
+      "id": "RGESN-2024-poids-ressources",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Images sans dimensions définies",
+    "evidence": "img src=\"img/galerie-1.png\">\nimg src=\"img/galerie-2.png\">\nimg src=\"img/galerie-3.png\">\nimg src=\"img/galerie-4.png\">",
+    "description": "L'absence d'attributs width/height sur les images provoque des reflows inutiles au chargement.",
+    "impact": "Dégradation de l'expérience utilisateur (CLS) et calculs de rendu supplémentaires par le navigateur.",
+    "recommendation": "Ajouter les attributs width et height aux balises img pour prédire la taille des éléments.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "medium",
+    "file": "galerie.html",
+    "line_start": 28,
+    "line_end": 31,
+    "reference": {
+      "id": "RGESN-2024-poids-ressources",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Polices de caractères tierces non optimisées",
+    "evidence": "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&family=Open+Sans:wght@300..800&family=Bebas+Neue&family=Pacifico&display=swap\">",
+    "description": "Chargement de multiples familles de polices et de nombreuses graisses via Google Fonts, augmentant le poids des ressources.",
+    "impact": "Augmentation du temps de chargement initial et consommation excessive de bande passante.",
+    "recommendation": "Réduire le nombre de polices et sélectionner uniquement les graisses essentielles pour l'interface.",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "index.html",
+    "line_start": 7,
+    "line_end": 8,
+    "reference": {
+      "id": "RGESN-2024-poids-ressources",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Bibliothèques JavaScript tierces non nécessaires",
+    "evidence": "<script src=\"https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.js\"></script>\\n<script src=\"https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.js\"></script>\\n<script src=\"https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.15/lodash.js\"></script>\\n<script src=\"https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment-with-locales.js\"></script>",
+    "description": "Inclusion de jQuery, Bootstrap, Lodash et Moment.js via CDN alors que leur utilité réelle dans le code n'est pas vérifiée.",
+    "impact": "Surcharge du script initial avec des bibliothèques lourdes qui peuvent ne pas être utilisées par l'application.",
+    "recommendation": "Vérifier l'utilisation de ces librairies ; si elles ne sont pas critiques, les remplacer ou charger uniquement à la demande.",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "index.html",
+    "line_start": 11,
+    "line_end": 14,
+    "reference": {
+      "id": "RGESN-2024-ressources-tierces",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Absence de pagination explicite dans le rendu des données",
+    "evidence": "<div id=\"actualites\"></div>",
+    "description": "Le conteneur d'actualité n'est pas protégé par une limite de nombre d'éléments ou un mécanisme de pagination.",
+    "impact": "Risque de surcharge du navigateur si le script charge toutes les actualités sans limitation.",
+    "recommendation": "Implémenter une pagination côté serveur ou client pour limiter le volume de données affichées simultanément.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "medium",
+    "file": "index.html",
+    "line_start": 55,
+    "line_end": 55,
+    "reference": {
+      "id": "RGESN-2024-pagination",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Chargement de jQuery et Moment.js non essentiels",
+    "evidence": "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.js\nhttps://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment-with-locales.js",
+    "description": "Les scripts jQuery et Moment.js sont chargés globalement sans indication d'utilisation dans le code visible.",
+    "impact": "Augmentation du poids initial et des temps de chargement pour un site statique.",
+    "recommendation": "Vérifier si ces bibliothèques sont réellement utilisées dans inscription.js avant de les supprimer ou mettre en différé.",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "inscription.html",
+    "line_start": 10,
+    "line_end": 11,
+    "reference": {
+      "id": "RGESN-2024-ressources-tierces",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Chargement de Bootstrap 3.3.7 obsolète",
+    "evidence": "https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.css",
+    "description": "Bootstrap 3.3.7 est une version très ancienne (2014) qui ne supporte plus les dernières fonctionnalités CSS et peut être remplacée par des classes personnalisées.",
+    "impact": "Poids inutile d'un framework lourd et obsolète pour un formulaire simple.",
+    "recommendation": "Remplacer Bootstrap par du CSS personnalisé ou une version plus récente si nécessaire.",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "inscription.html",
+    "line_start": 8,
+    "line_end": 8,
+    "reference": {
+      "id": "RGESN-2024-poids-ressources",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Polices Google Fonts chargées sans dimension",
+    "evidence": "https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&family=Open+Sans:wght@300..800&family=Bebas+Neue&family=Pacifico&display=swap",
+    "description": "Les polices sont chargées avec des gammes de poids très larges (ex: 100..900) sans spécification de dimensions, ce qui peut entraîner un téléchargement excessif.",
+    "impact": "Surcharge potentielle du réseau par le téléchargement de multiples variations de polices non utilisées.",
+    "recommendation": "Réduire les gammes de poids et ajouter des attributs width/height pour limiter le chargement.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "medium",
+    "file": "inscription.html",
+    "line_start": 7,
+    "line_end": 7,
+    "reference": {
+      "id": "RGESN-2024-poids-ressources",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  }
+]

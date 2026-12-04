@@ -1,0 +1,116 @@
+[
+  {
+    "axis": "green-it",
+    "title": "Boucle de rafraîchissement inutiles",
+    "evidence": "setInterval(rafraichirStatut, 1000);",
+    "description": "Le script appelle une fonction fetch à chaque seconde pour récupérer des données statiques.",
+    "impact": "Génère un flux réseau continu inutilement coûteux et consomme de la batterie.",
+    "recommendation": "Supprimer l'appel setInterval car les horaires ne changent pas en temps réel.",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "script.js",
+    "line_start": 59,
+    "line_end": 59,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Chargement répétitif d'une API externe",
+    "evidence": "fetch(\"horaires.json\").then(function (r) { return r.json(); }).then(function (data) { $(\"#statut-ouverture\").text(data.ouvert ? \"Ouvert en ce moment\" : \"Fermé en ce moment\"); });",
+    "description": "La requête réseau est exécutée à chaque cycle de la boucle précédente, sans mécanisme de cache.",
+    "impact": "Multiplication des appels HTTP inutiles pour une information déjà disponible localement.",
+    "recommendation": "Utiliser les données statiques HORAIRES ou implémenter un cache côté client.",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "script.js",
+    "line_start": 28,
+    "line_end": 33,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Script Google Maps chargé dynamiquement",
+    "evidence": "const s = document.createElement(\"script\"); s.src = \"https://maps.googleapis.com/maps/api/js?key=\" + MAPS_API_KEY + \"&callback=initCarte\"; document.head.appendChild(s);",
+    "description": "Le script de l'API Google Maps est injecté dynamiquement au lieu d'être inclus statiquement.",
+    "impact": "Augmente le temps de chargement initial et la surface d'exposition aux failles CDN.",
+    "recommendation": "Inclure le script de l'API dans le fichier HTML ou utiliser un module ES6 moderne.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "medium",
+    "file": "script.js",
+    "line_start": 40,
+    "line_end": 43,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Charge de polices Google Fonts non optimisée",
+    "evidence": "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Playfair+Display:wght@100..900&family=Lobster&family=Roboto:wght@100;300;400;500;700;900&display=swap\">",
+    "description": "Le fichier charge une grande variété de graisses et de familles de polices via Google Fonts, augmentant le poids des ressources.",
+    "impact": "Augmentation du temps de chargement initial et consommation inutile de bande passante pour les polices non utilisées.",
+    "recommendation": "Réduire le nombre de graisses ou utiliser un service d'auto-hébergement de polices (ex: Google Fonts CDN optimisé) avec une liste de graisses restreinte.",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "index.html",
+    "line_start": 7,
+    "line_end": 7,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Inclusion de jQuery via CDN",
+    "evidence": "<script src=\"https://code.jquery.com/jquery-3.7.1.js\"></script>",
+    "description": "L'utilisation de jQuery depuis un CDN ajoute une dépendance externe qui peut être superflue si le projet ne l'utilise pas intensément.",
+    "impact": "Ajout d'un script tiers lourd au chargement initial, potentiellement non nécessaire pour la fonctionnalité native du site.",
+    "recommendation": "Vérifier si jQuery est effectivement utilisé dans script.js ; sinon, retirer cette dépendance ou remplacer par une alternative légère (ex: Vanilla JS).",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "index.html",
+    "line_start": 9,
+    "line_end": 9,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Absence de dimensions sur les images",
+    "evidence": "<img src=\"img/logo.png\" class=\"logo\">",
+    "description": "L'image logo.png n'a pas d'attributs width ou height définis, ce qui peut entraîner un rendu inefficace et une requête réseau supplémentaire pour déterminer les dimensions.",
+    "impact": "Le navigateur doit effectuer une requête HTTP supplémentaire pour obtenir la taille de l'image, ralentissant le premier paint.",
+    "recommendation": "Ajouter les attributs width et height aux balises img ou utiliser des formats d'images optimisés (WebP/AVIF) avec des dimensions prédéfinies.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "index.html",
+    "line_start": 13,
+    "line_end": 13,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  }
+]

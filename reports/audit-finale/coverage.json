@@ -1,0 +1,53 @@
+{
+  "analyzed": {
+    "green-it": [
+      "db.js",
+      "public/js/carte.js",
+      "routes/compte.js",
+      "routes/trajets.js",
+      "server.js",
+      "views/index.ejs",
+      "views/partials/entete.ejs",
+      "views/partials/pied.ejs",
+      "views/trajet.ejs",
+      "public/css/style.css"
+    ]
+  },
+  "skipped": [
+    {
+      "path": ".env",
+      "ext": "",
+      "size": 155,
+      "reason": "secret potentiel, contenu non lu"
+    },
+    {
+      "path": "public/img/avatars/membre-1.png",
+      "ext": ".png",
+      "size": 1104901,
+      "reason": "binaire"
+    },
+    {
+      "path": "public/img/avatars/membre-2.png",
+      "ext": ".png",
+      "size": 1278621,
+      "reason": "binaire"
+    },
+    {
+      "path": "public/img/avatars/membre-3.png",
+      "ext": ".png",
+      "size": 860522,
+      "reason": "binaire"
+    },
+    {
+      "path": "public/img/campus.png",
+      "ext": ".png",
+      "size": 3408485,
+      "reason": "binaire"
+    }
+  ],
+  "limitations": [
+    "green-it : routes/trajets.js : réponse incomplète du modèle écartée",
+    "Validation des preuves non disponible"
+  ],
+  "errors": []
+}

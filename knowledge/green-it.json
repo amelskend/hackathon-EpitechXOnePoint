@@ -1,9 +1,34 @@
-{
-  "axis": "green-it",
-  "description": "Catalogue local des règles Green IT. Squelette : règles à remplir en T11 (Membre 3).",
-  "rule_fields": ["id", "title", "condition", "exceptions", "verification", "correction", "url"],
-  "sources": [
-    "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
-  ],
-  "rules": []
-}
+[
+  {
+    "id": "RGESN-2024-poids-ressources",
+    "condition": "Images, polices ou scripts plus lourds que nécessaire (format non optimisé, image sans dimensions, plusieurs graisses de police)",
+    "exceptions": "Ressource indispensable déjà compressée et au bon format",
+    "verification": "Repérer les balises img, link et script et leur format",
+    "correction": "Compresser, utiliser WebP/AVIF, préciser width/height, limiter les polices",
+    "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+  },
+  {
+    "id": "RGESN-2024-ressources-tierces",
+    "condition": "Script, police ou bibliothèque chargés depuis un service tiers (CDN, Google Fonts, analytics)",
+    "exceptions": "Ressource réellement utilisée et sans alternative locale",
+    "verification": "Chercher les URL externes dans les balises script et link",
+    "correction": "Supprimer la ressource inutile ou l'héberger localement en version allégée",
+    "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+  },
+  {
+    "id": "RGESN-2024-requetes",
+    "condition": "Requêtes réseau répétées ou inutiles (appel dans une boucle, setInterval, absence de cache)",
+    "exceptions": "Données qui changent réellement en temps réel",
+    "verification": "Chercher fetch, XMLHttpRequest, $.ajax, setInterval dans le code",
+    "correction": "Mettre en cache, regrouper les appels, rafraîchir moins souvent",
+    "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+  },
+  {
+    "id": "RGESN-2024-pagination",
+    "condition": "Requête en base de données sans limite ni pagination",
+    "exceptions": "Table de petite taille et bornée",
+    "verification": "Chercher SELECT sans LIMIT, ou une route qui renvoie toute une liste",
+    "correction": "Ajouter LIMIT/OFFSET ou une pagination",
+    "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+  }
+]
