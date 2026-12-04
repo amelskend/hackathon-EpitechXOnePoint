@@ -169,6 +169,9 @@ def run_training_version(repo: Path, axis: str, version: int) -> int:
                 "errors": list(inventaire["errors"])}
     resultat = run_agent(axis, repo, inventaire)
     findings = resultat["findings"]
+    if axis == "green-it":
+        from tools.green_tools import measure
+        findings = measure(repo, inventaire) + findings  # mesures réelles
     if axis == "security":
         for finding in findings:
             finding["evidence"] = "(masquée)"

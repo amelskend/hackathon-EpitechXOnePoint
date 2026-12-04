@@ -1,0 +1,24 @@
+[
+  {
+    "axis": "green-it",
+    "title": "Boucle de rafraîchissement inutiles",
+    "evidence": "setInterval(chargerAffluence, 60 * 1000);",
+    "description": "Le script appelle périodiquement l'API d'affluence toutes les minutes sans indication de nécessité réelle.",
+    "impact": "Génération continue de requêtes réseau inutiles et consommation inutile de ressources serveur.",
+    "recommendation": "Supprimer la boucle setInterval si le rafraîchissement n'est pas critique ou implémenter un chargement à la demande.",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "public/js/app.js",
+    "line_start": 58,
+    "line_end": 58,
+    "reference": {
+      "id": "RGESN-2024-requetes",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  }
+]
