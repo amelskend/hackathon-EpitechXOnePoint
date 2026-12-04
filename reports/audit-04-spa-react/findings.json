@@ -1,13 +1,13 @@
 {
   "repo": "audit-04-spa-react",
   "commit": "0ffb5e54cfc6f98e36068d644d8202997bd12cc0",
-  "generated_at": "2026-12-04T14:17:28+00:00",
+  "generated_at": "2026-12-04T14:58:39+00:00",
   "model": "qwen3.5:4b, non sollicité pendant cet audit (option --llm absente)",
   "tools": [
     "beautifulsoup4",
     "python"
   ],
-  "total": 23,
+  "total": 24,
   "findings": [
     {
       "axis": "security",
@@ -537,6 +537,29 @@
         "python"
       ],
       "id": "GREEN-18"
+    },
+    {
+      "axis": "security",
+      "title": "HTML injecté avec des valeurs non échappées (XSS)",
+      "severity": "major",
+      "status": "suspected",
+      "confidence": "medium",
+      "file": "src/components/ListeEvenements.jsx",
+      "line_start": 34,
+      "line_end": 34,
+      "evidence": "<div className=\"description\" dangerouslySetInnerHTML={{ __html: evenement.description }} />",
+      "description": "dangerouslySetInnerHTML reçoit des valeurs insérées sans échappement : evenement.description.",
+      "impact": "Une valeur contenant du HTML ou du JavaScript est interprétée par le navigateur : un attaquant peut exécuter du script dans la session de la victime (vol de jeton, actions en son nom).",
+      "reference": {
+        "id": "CWE-79",
+        "url": "https://cwe.mitre.org/data/definitions/79.html"
+      },
+      "recommendation": "Insérer les données avec textContent ou createElement ; si du HTML est indispensable, échapper chaque valeur ou la nettoyer avec une bibliothèque dédiée (DOMPurify).",
+      "suggested_fix": "element.textContent = valeur;",
+      "detected_by": [
+        "python"
+      ],
+      "id": "SEC-02"
     }
   ]
 }

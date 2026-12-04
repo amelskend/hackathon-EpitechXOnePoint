@@ -1,13 +1,13 @@
 {
   "repo": "audit-02-api-node",
   "commit": "1f7f7244a1eb473c3f21dfef337f3414880aa7ec",
-  "generated_at": "2026-12-04T14:17:27+00:00",
+  "generated_at": "2026-12-04T14:58:38+00:00",
   "model": "qwen3.5:4b, non sollicité pendant cet audit (option --llm absente)",
   "tools": [
     "beautifulsoup4",
     "python"
   ],
-  "total": 12,
+  "total": 13,
   "findings": [
     {
       "axis": "security",
@@ -34,6 +34,29 @@
     },
     {
       "axis": "security",
+      "title": "Mot de passe haché avec un algorithme rapide ou un coût trop faible",
+      "severity": "critical",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": "src/routes/auth.js",
+      "line_start": 11,
+      "line_end": 11,
+      "evidence": "return crypto.createHash(\"md5\").update(motDePasse).digest(\"hex\");",
+      "description": "Mot de passe haché avec MD5, algorithme rapide sans coût de calcul (sur la ligne même).",
+      "impact": "En cas de fuite de la base, les mots de passe sont retrouvés en quelques minutes par force brute ou tables précalculées.",
+      "reference": {
+        "id": "CWE-916",
+        "url": "https://cwe.mitre.org/data/definitions/916.html"
+      },
+      "recommendation": "Hacher les mots de passe avec Argon2id, scrypt ou bcrypt (coût d'au moins 10, sel automatique) ; ne jamais utiliser MD5, SHA-1 ou SHA-2 seuls pour un mot de passe.",
+      "suggested_fix": "const empreinte = await bcrypt.hash(motDePasse, 12);",
+      "detected_by": [
+        "python"
+      ],
+      "id": "SEC-02"
+    },
+    {
+      "axis": "security",
       "title": "CORS ouvert à toutes les origines",
       "severity": "major",
       "status": "confirmed",
@@ -53,7 +76,7 @@
       "detected_by": [
         "python"
       ],
-      "id": "SEC-02"
+      "id": "SEC-03"
     },
     {
       "axis": "accessibility",
@@ -191,7 +214,7 @@
       "detected_by": [
         "python"
       ],
-      "id": "SEC-03"
+      "id": "SEC-04"
     },
     {
       "axis": "security",
@@ -214,7 +237,7 @@
       "detected_by": [
         "python"
       ],
-      "id": "SEC-04"
+      "id": "SEC-05"
     },
     {
       "axis": "security",
@@ -237,7 +260,7 @@
       "detected_by": [
         "python"
       ],
-      "id": "SEC-05"
+      "id": "SEC-06"
     },
     {
       "axis": "security",
@@ -260,7 +283,7 @@
       "detected_by": [
         "python"
       ],
-      "id": "SEC-06"
+      "id": "SEC-07"
     },
     {
       "axis": "accessibility",

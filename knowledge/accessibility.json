@@ -7,7 +7,24 @@
     "version": "RGAA 4.1",
     "url": "https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/"
   },
-  "rule_fields": ["id", "title", "wcag_level", "rgaa_criteria", "severity", "condition", "exceptions", "verification", "correction", "reference"],
+  "rule_fields": [
+    "id",
+    "title",
+    "wcag_level",
+    "rgaa_criteria",
+    "severity",
+    "condition",
+    "exceptions",
+    "verification",
+    "correction",
+    "reference",
+    "pourquoi",
+    "qui_est_touche",
+    "etapes_correction",
+    "exemple_avant",
+    "exemple_apres",
+    "effort"
+  ],
   "sources": [
     "https://www.w3.org/TR/WCAG22/",
     "https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/"
@@ -17,7 +34,10 @@
       "id": "WCAG-1.1.1",
       "title": "Image sans alternative textuelle",
       "wcag_level": "A",
-      "rgaa_criteria": ["1.1", "1.2"],
+      "rgaa_criteria": [
+        "1.1",
+        "1.2"
+      ],
       "severity": "major",
       "condition": [
         "Balise <img> sans attribut alt.",
@@ -37,13 +57,26 @@
       "reference": {
         "id": "WCAG 2.2 - 1.1.1 Contenu non textuel (RGAA 1.1, 1.2)",
         "url": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html"
-      }
+      },
+      "pourquoi": "Une personne aveugle n'entend rien à la place de l'image : l'information qu'elle porte est perdue.",
+      "qui_est_touche": "Personnes aveugles ou malvoyantes qui utilisent un lecteur d'écran.",
+      "etapes_correction": [
+        "Repérer chaque image signalée.",
+        "Ajouter un attribut alt qui dit ce que l'image apporte (pas « image de… »).",
+        "Mettre alt=\"\" si l'image est purement décorative."
+      ],
+      "exemple_avant": "<img src=\"logo.png\">",
+      "exemple_apres": "<img src=\"logo.png\" alt=\"Boulangerie Dupont, accueil\">",
+      "effort": "faible"
     },
     {
       "id": "WCAG-1.3.1",
       "title": "Structure non restituée : saut de niveau de titre ou étiquette non associée",
       "wcag_level": "A",
-      "rgaa_criteria": ["9.1", "11.1"],
+      "rgaa_criteria": [
+        "9.1",
+        "11.1"
+      ],
       "severity": "minor",
       "condition": [
         "Saut de niveau de titre dans une même page : par exemple un <h1> suivi directement d'un <h3>, sans <h2> entre les deux. severity minor.",
@@ -61,13 +94,24 @@
       "reference": {
         "id": "WCAG 2.2 - 1.3.1 Information et relations (RGAA 9.1, 11.1)",
         "url": "https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html"
-      }
+      },
+      "pourquoi": "Les lecteurs d'écran s'appuient sur les titres et les étiquettes pour parcourir la page : une structure incohérente désoriente.",
+      "qui_est_touche": "Personnes qui utilisent un lecteur d'écran ou la navigation par titres.",
+      "etapes_correction": [
+        "Respecter l'ordre des niveaux de titre (h1, puis h2, puis h3).",
+        "Relier chaque label à son champ avec for et id identiques."
+      ],
+      "exemple_avant": "<h1>Accueil</h1>\n<h4>Bienvenue</h4>",
+      "exemple_apres": "<h1>Accueil</h1>\n<h2>Bienvenue</h2>",
+      "effort": "faible"
     },
     {
       "id": "WCAG-1.4.3",
       "title": "Contraste du texte insuffisant",
       "wcag_level": "AA",
-      "rgaa_criteria": ["3.2"],
+      "rgaa_criteria": [
+        "3.2"
+      ],
       "severity": "major",
       "condition": [
         "Une même règle CSS définit en dur à la fois color et background-color (hexadécimal, rgb() ou nom de couleur), et le rapport de contraste calculé est inférieur à 4.5:1 pour un texte normal.",
@@ -83,13 +127,25 @@
       "reference": {
         "id": "WCAG 2.2 - 1.4.3 Contraste minimum (RGAA 3.2)",
         "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
-      }
+      },
+      "pourquoi": "Un texte trop pâle sur son fond est difficile, voire impossible, à lire.",
+      "qui_est_touche": "Personnes malvoyantes, seniors, et tout le monde sur mobile en plein soleil.",
+      "etapes_correction": [
+        "Mesurer le contraste texte/fond : 4,5:1 minimum (3:1 pour le grand texte).",
+        "Foncer la couleur du texte ou éclaircir le fond.",
+        "Vérifier à nouveau avec un outil de contraste."
+      ],
+      "exemple_avant": ".note { color: #999999; background: #ffffff; }",
+      "exemple_apres": ".note { color: #595959; background: #ffffff; }",
+      "effort": "faible"
     },
     {
       "id": "WCAG-2.1.1",
       "title": "Fonctionnalité non utilisable au clavier",
       "wcag_level": "A",
-      "rgaa_criteria": ["7.3"],
+      "rgaa_criteria": [
+        "7.3"
+      ],
       "severity": "major",
       "condition": [
         "Élément non interactif (<div>, <span>, <li>, <img>) avec un gestionnaire de clic (onclick, addEventListener('click')) sans tabindex=\"0\" et sans gestionnaire clavier (keydown, keyup).",
@@ -107,13 +163,26 @@
       "reference": {
         "id": "WCAG 2.2 - 2.1.1 Clavier (RGAA 7.3)",
         "url": "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html"
-      }
+      },
+      "pourquoi": "Une fonction utilisable seulement à la souris est inaccessible à qui navigue au clavier.",
+      "qui_est_touche": "Personnes qui ne peuvent pas utiliser de souris (handicap moteur, lecteur d'écran).",
+      "etapes_correction": [
+        "Remplacer l'élément cliquable par un <button> ou un <a href> natif.",
+        "À défaut, ajouter tabindex=\"0\", un rôle et la gestion des touches Entrée et Espace.",
+        "Tester la page avec la seule touche Tab."
+      ],
+      "exemple_avant": "<div onclick=\"commander()\">Commander</div>",
+      "exemple_apres": "<button type=\"button\" onclick=\"commander()\">Commander</button>",
+      "effort": "faible"
     },
     {
       "id": "WCAG-2.4.2",
       "title": "Page sans titre",
       "wcag_level": "A",
-      "rgaa_criteria": ["8.5", "8.6"],
+      "rgaa_criteria": [
+        "8.5",
+        "8.6"
+      ],
       "severity": "minor",
       "condition": [
         "Document HTML complet (avec <html> et <head>) sans balise <title>.",
@@ -128,13 +197,25 @@
       "reference": {
         "id": "WCAG 2.2 - 2.4.2 Titre de page (RGAA 8.5, 8.6)",
         "url": "https://www.w3.org/WAI/WCAG22/Understanding/page-titled.html"
-      }
+      },
+      "pourquoi": "Sans titre, la page ne peut pas être identifiée dans les onglets, l'historique ou par le lecteur d'écran.",
+      "qui_est_touche": "Personnes qui utilisent un lecteur d'écran, et tous ceux qui ouvrent plusieurs onglets.",
+      "etapes_correction": [
+        "Ajouter une balise <title> dans <head>.",
+        "Y écrire le sujet de la page puis le nom du site."
+      ],
+      "exemple_avant": "<head>\n  <title></title>\n</head>",
+      "exemple_apres": "<head>\n  <title>Contact - Boulangerie Dupont</title>\n</head>",
+      "effort": "faible"
     },
     {
       "id": "WCAG-2.4.4",
       "title": "Lien sans texte explicite",
       "wcag_level": "A",
-      "rgaa_criteria": ["6.1", "6.2"],
+      "rgaa_criteria": [
+        "6.1",
+        "6.2"
+      ],
       "severity": "minor",
       "condition": [
         "Lien <a href> sans aucun intitulé : pas de texte, pas d'aria-label, pas d'aria-labelledby, pas d'image avec alt non vide à l'intérieur. severity minor, status confirmed.",
@@ -149,13 +230,25 @@
       "reference": {
         "id": "WCAG 2.2 - 2.4.4 Fonction du lien (selon le contexte) (RGAA 6.1, 6.2)",
         "url": "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html"
-      }
+      },
+      "pourquoi": "« Cliquez ici » ou un lien vide ne dit pas où il mène quand on le lit hors de son contexte.",
+      "qui_est_touche": "Personnes qui utilisent un lecteur d'écran (liste des liens) ou une synthèse vocale.",
+      "etapes_correction": [
+        "Réécrire le texte du lien pour qu'il décrive sa destination.",
+        "Pour un lien en icône, ajouter un aria-label explicite."
+      ],
+      "exemple_avant": "<a href=\"/tarifs\">Cliquez ici</a>",
+      "exemple_apres": "<a href=\"/tarifs\">Voir nos tarifs</a>",
+      "effort": "faible"
     },
     {
       "id": "WCAG-3.1.1",
       "title": "Langue de la page absente",
       "wcag_level": "A",
-      "rgaa_criteria": ["8.3", "8.4"],
+      "rgaa_criteria": [
+        "8.3",
+        "8.4"
+      ],
       "severity": "minor",
       "condition": [
         "Balise <html> sans attribut lang.",
@@ -170,13 +263,25 @@
       "reference": {
         "id": "WCAG 2.2 - 3.1.1 Langue de la page (RGAA 8.3, 8.4)",
         "url": "https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html"
-      }
+      },
+      "pourquoi": "Sans langue déclarée, la synthèse vocale lit le français avec une prononciation étrangère.",
+      "qui_est_touche": "Personnes qui utilisent un lecteur d'écran ; aussi la traduction automatique.",
+      "etapes_correction": [
+        "Ajouter l'attribut lang sur la balise <html>.",
+        "Vérifier que chaque page l'a (gabarit commun)."
+      ],
+      "exemple_avant": "<html>",
+      "exemple_apres": "<html lang=\"fr\">",
+      "effort": "faible"
     },
     {
       "id": "WCAG-3.3.2",
       "title": "Champ de formulaire sans étiquette ni instruction",
       "wcag_level": "A",
-      "rgaa_criteria": ["11.1", "11.2"],
+      "rgaa_criteria": [
+        "11.1",
+        "11.2"
+      ],
       "severity": "major",
       "condition": [
         "<input> (hors hidden, submit, button, reset, image), <select> ou <textarea> sans aucune étiquette : ni <label> associé, ni aria-label, ni aria-labelledby, ni title.",
@@ -192,13 +297,26 @@
       "reference": {
         "id": "WCAG 2.2 - 3.3.2 Étiquettes ou instructions (RGAA 11.1, 11.2)",
         "url": "https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html"
-      }
+      },
+      "pourquoi": "Sans étiquette, on ne sait pas quoi saisir dans le champ, ni s'il est obligatoire.",
+      "qui_est_touche": "Personnes qui utilisent un lecteur d'écran, personnes avec des troubles cognitifs, et tout le monde quand le placeholder disparaît à la saisie.",
+      "etapes_correction": [
+        "Ajouter un <label> visible relié au champ (for = id).",
+        "Indiquer les champs obligatoires avec required ou aria-required=\"true\".",
+        "Garder le placeholder seulement comme exemple de saisie."
+      ],
+      "exemple_avant": "<input type=\"email\" placeholder=\"E-mail\">",
+      "exemple_apres": "<label for=\"email\">E-mail</label>\n<input id=\"email\" type=\"email\" required>",
+      "effort": "faible"
     },
     {
       "id": "WCAG-4.1.2",
       "title": "Composant sans nom accessible ou sans rôle",
       "wcag_level": "A",
-      "rgaa_criteria": ["7.1", "11.9"],
+      "rgaa_criteria": [
+        "7.1",
+        "11.9"
+      ],
       "severity": "major",
       "condition": [
         "<button> vide ou ne contenant qu'une icône (image sans alt, svg sans titre, police d'icônes) sans aria-label ni aria-labelledby.",
@@ -216,7 +334,17 @@
       "reference": {
         "id": "WCAG 2.2 - 4.1.2 Nom, rôle et valeur (RGAA 7.1, 11.9)",
         "url": "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html"
-      }
+      },
+      "pourquoi": "Un bouton sans nom (ou avec un simple symbole) est annoncé « bouton », sans dire à quoi il sert.",
+      "qui_est_touche": "Personnes qui utilisent un lecteur d'écran ou la commande vocale.",
+      "etapes_correction": [
+        "Donner un nom à l'élément : texte visible ou aria-label.",
+        "Utiliser un élément natif <button> plutôt qu'un <div> cliquable.",
+        "Donner un attribut title à chaque iframe."
+      ],
+      "exemple_avant": "<div class=\"burger\" onclick=\"menu()\">☰</div>",
+      "exemple_apres": "<button type=\"button\" aria-label=\"Ouvrir le menu\" onclick=\"menu()\">☰</button>",
+      "effort": "faible"
     }
   ]
 }

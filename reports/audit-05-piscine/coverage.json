@@ -25,12 +25,13 @@
       ],
       "limitations": [
         "Analyse statique par motifs (expressions régulières) : le flux de données n'est pas suivi d'un fichier à l'autre ; une variable non visible sur la ligne est signalée comme suspectée.",
-        "Dépendances vulnérables (OSV), routes sans autorisation, CSRF et XSS ne sont pas couverts par cette version minimale de l'outil."
+        "Dépendances vulnérables (OSV), routes sans autorisation, accès aux ressources d'autrui (IDOR) et CSRF ne sont pas couverts par cette version de l'outil.",
+        "XSS : seules les insertions HTML en JavaScript sont vérifiées (innerHTML, outerHTML, insertAdjacentHTML, document.write, dangerouslySetInnerHTML) ; les sorties de templates non échappées ne le sont pas."
       ],
       "errors": [],
       "not_applicable": null,
       "findings": {
-        "confirmed": 1,
+        "confirmed": 0,
         "suspected": 0
       }
     },
@@ -89,7 +90,32 @@
       }
     }
   },
-  "excluded": [],
+  "excluded": [
+    {
+      "file": ".gitattributes",
+      "reason": "type « .gitattributes » couvert par aucun outil de contenu"
+    },
+    {
+      "file": ".gitignore",
+      "reason": "type « .gitignore » couvert par aucun outil de contenu"
+    },
+    {
+      "file": "README.md",
+      "reason": "documentation, non analysée"
+    },
+    {
+      "file": "public/img/logo.svg",
+      "reason": "image : poids mesuré par Green IT, contenu non analysé"
+    },
+    {
+      "file": "public/img/plan.svg",
+      "reason": "image : poids mesuré par Green IT, contenu non analysé"
+    },
+    {
+      "file": "public/img/vague.svg",
+      "reason": "image : poids mesuré par Green IT, contenu non analysé"
+    }
+  ],
   "rejected": [],
   "limitations": [
     "Contrôle des preuves minimal : existence du fichier et des lignes citées ; l'extrait n'est pas recomparé au fichier par un validator complet.",
@@ -98,11 +124,48 @@
   "errors": [],
   "repo": "audit-05-piscine",
   "commit": "27b258a3daf1f6840b40080934cf1983cc44e8e6",
-  "generated_at": "2026-12-04T14:11:36+00:00",
+  "generated_at": "2026-12-04T14:45:34+00:00",
+  "risk": {
+    "level": "major",
+    "label": "Modéré",
+    "rule": "au moins un problème majeur confirmé, aucun critique"
+  },
+  "improvement_plan": [
+    {
+      "priority": "P2",
+      "priority_label": "Court terme",
+      "severity": "major",
+      "axis": "accessibility",
+      "title": "Image sans alternative textuelle",
+      "count": 1,
+      "confirmed": 1,
+      "suspected": 0,
+      "files": [
+        "public/index.html"
+      ],
+      "items": [
+        {
+          "id": "A11Y-01",
+          "file": "public/index.html",
+          "line_start": 68,
+          "line_end": 68,
+          "status": "confirmed",
+          "severity": "major"
+        }
+      ],
+      "impact": "Les personnes aveugles ou malvoyantes perdent l'information portée par l'image.",
+      "recommendation": "Ajouter un alt qui décrit l'information portée par l'image, ou alt=\"\" si elle est purement décorative.",
+      "reference": {
+        "id": "WCAG 2.2 - 1.1.1 Contenu non textuel (RGAA 1.1, 1.2)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html"
+      },
+      "suggested_fix": "<img src=\"img/plan.svg\" width=\"480\" height=\"300\" alt=\"Plan du site montrant l'arrêt bus Piscine et la rue des Tilleuls\">"
+    }
+  ],
   "counts": {
     "critical": {
       "security": {
-        "confirmed": 1,
+        "confirmed": 0,
         "suspected": 0
       },
       "accessibility": {

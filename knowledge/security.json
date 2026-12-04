@@ -1,4 +1,3 @@
-
 [
   {
     "id": "CWE-79",
@@ -16,7 +15,16 @@
       "Check sanitization and output encoding"
     ],
     "remediation": "Use context-aware output encoding or safe DOM APIs.",
-    "source": "https://cwe.mitre.org/data/definitions/79.html"
+    "source": "https://cwe.mitre.org/data/definitions/79.html",
+    "pourquoi": "Un texte malveillant inséré comme HTML devient un script qui s'exécute chez les autres visiteurs (vol de session).",
+    "qui_est_touche": "Tous les visiteurs de la page, en particulier les utilisateurs connectés.",
+    "etapes_correction": [
+      "Insérer le texte avec textContent au lieu d'innerHTML.",
+      "Si du HTML est nécessaire, échapper chaque valeur ou la nettoyer avec DOMPurify."
+    ],
+    "exemple_avant": "zone.innerHTML = \"<b>\" + nom + \"</b>\";",
+    "exemple_apres": "const b = document.createElement(\"b\");\nb.textContent = nom;\nzone.replaceChildren(b);",
+    "effort": "moyen"
   },
   {
     "id": "CWE-89",
@@ -32,7 +40,17 @@
       "Check database API usage"
     ],
     "remediation": "Use parameterized queries and prepared statements.",
-    "source": "https://cwe.mitre.org/data/definitions/89.html"
+    "source": "https://cwe.mitre.org/data/definitions/89.html",
+    "pourquoi": "Un attaquant peut modifier la requête en tapant du SQL dans un champ : lire, modifier ou effacer la base.",
+    "qui_est_touche": "Tous les utilisateurs dont les données sont en base, et l'organisation.",
+    "etapes_correction": [
+      "Remplacer la concaténation par une requête paramétrée (? ou $1).",
+      "Passer les valeurs dans un tableau séparé.",
+      "Tester avec une valeur contenant une apostrophe."
+    ],
+    "exemple_avant": "db.all(\"SELECT * FROM salles WHERE nom LIKE '%\" + q + \"%'\")",
+    "exemple_apres": "db.all(\"SELECT * FROM salles WHERE nom LIKE ?\", [\"%\" + q + \"%\"])",
+    "effort": "faible"
   },
   {
     "id": "CWE-798",
@@ -50,7 +68,17 @@
       "Never test or expose the credential"
     ],
     "remediation": "Use secure secret management and rotate exposed credentials when necessary.",
-    "source": "https://cwe.mitre.org/data/definitions/798.html"
+    "source": "https://cwe.mitre.org/data/definitions/798.html",
+    "pourquoi": "Toute personne qui voit le code peut utiliser ce mot de passe ou cette clé à la place de l'application.",
+    "qui_est_touche": "L'organisation (accès à ses services, coûts), et les utilisateurs dont les données sont protégées par ce secret.",
+    "etapes_correction": [
+      "Révoquer la clé ou changer le mot de passe tout de suite (il reste dans l'historique git).",
+      "Lire la valeur depuis une variable d'environnement.",
+      "Ajouter un scanner de secrets (Gitleaks) avant chaque commit."
+    ],
+    "exemple_avant": "const cleCarte = \"AIzaSy...\";",
+    "exemple_apres": "const cleCarte = process.env.CLE_CARTE;",
+    "effort": "faible"
   },
   {
     "id": "CWE-78",
@@ -65,7 +93,16 @@
       "Check whether a shell interprets the input"
     ],
     "remediation": "Avoid shell execution and use validated arguments.",
-    "source": "https://cwe.mitre.org/data/definitions/78.html"
+    "source": "https://cwe.mitre.org/data/definitions/78.html",
+    "pourquoi": "Une valeur externe passée au shell permet d'exécuter n'importe quelle commande sur le serveur.",
+    "qui_est_touche": "L'organisation (prise de contrôle du serveur) et tous les utilisateurs.",
+    "etapes_correction": [
+      "Remplacer exec par execFile avec une liste d'arguments.",
+      "Valider la valeur par liste blanche (lettres, chiffres, tirets)."
+    ],
+    "exemple_avant": "exec(\"zip \" + nom + \".zip \" + nom + \".csv\");",
+    "exemple_apres": "execFile(\"zip\", [nom + \".zip\", nom + \".csv\"]);",
+    "effort": "moyen"
   },
   {
     "id": "CWE-22",
@@ -81,7 +118,16 @@
       "Check symbolic link handling"
     ],
     "remediation": "Restrict resolved paths to an approved directory.",
-    "source": "https://cwe.mitre.org/data/definitions/22.html"
+    "source": "https://cwe.mitre.org/data/definitions/22.html",
+    "pourquoi": "Un chemin de fichier fourni par l'utilisateur permet de lire des fichiers hors du dossier prévu (../).",
+    "qui_est_touche": "L'organisation (fichiers de configuration, secrets).",
+    "etapes_correction": [
+      "Résoudre le chemin et vérifier qu'il reste dans le dossier autorisé.",
+      "Refuser les noms qui contiennent .. ou /."
+    ],
+    "exemple_avant": "res.sendFile(path.join(DOSSIER, req.params.nom));",
+    "exemple_apres": "const p = path.resolve(DOSSIER, req.params.nom);\nif (!p.startsWith(DOSSIER + path.sep)) return res.sendStatus(400);\nres.sendFile(p);",
+    "effort": "moyen"
   },
   {
     "id": "CWE-862",
@@ -97,7 +143,16 @@
       "Identify the protected operation"
     ],
     "remediation": "Enforce server-side authorization for protected operations.",
-    "source": "https://cwe.mitre.org/data/definitions/862.html"
+    "source": "https://cwe.mitre.org/data/definitions/862.html",
+    "pourquoi": "Une route sensible accessible sans vérification permet à n'importe qui d'agir comme un administrateur.",
+    "qui_est_touche": "L'organisation et tous les utilisateurs.",
+    "etapes_correction": [
+      "Ajouter un middleware d'authentification et de rôle sur la route.",
+      "Refuser par défaut, autoriser explicitement."
+    ],
+    "exemple_avant": "app.delete(\"/admin/users/:id\", supprimer);",
+    "exemple_apres": "app.delete(\"/admin/users/:id\", authentifier, exigerRole(\"admin\"), supprimer);",
+    "effort": "moyen"
   },
   {
     "id": "CWE-639",
@@ -112,7 +167,16 @@
       "Check authorization before accessing the resource"
     ],
     "remediation": "Verify that the authenticated user is authorized to access each resource.",
-    "source": "https://cwe.mitre.org/data/definitions/639.html"
+    "source": "https://cwe.mitre.org/data/definitions/639.html",
+    "pourquoi": "En changeant un identifiant dans l'URL, un utilisateur accède aux données d'un autre.",
+    "qui_est_touche": "Tous les utilisateurs (données personnelles).",
+    "etapes_correction": [
+      "Vérifier que la ressource appartient à l'utilisateur connecté.",
+      "Filtrer les requêtes par l'identifiant de l'utilisateur."
+    ],
+    "exemple_avant": "db.get(\"SELECT * FROM resas WHERE id = ?\", [req.params.id])",
+    "exemple_apres": "db.get(\"SELECT * FROM resas WHERE id = ? AND user_id = ?\", [req.params.id, req.user.id])",
+    "effort": "moyen"
   },
   {
     "id": "CWE-352",
@@ -128,7 +192,16 @@
       "Check cookie SameSite configuration"
     ],
     "remediation": "Apply appropriate CSRF protection to state-changing operations.",
-    "source": "https://cwe.mitre.org/data/definitions/352.html"
+    "source": "https://cwe.mitre.org/data/definitions/352.html",
+    "pourquoi": "Un site piégé peut déclencher une action (achat, suppression) au nom de l'utilisateur connecté.",
+    "qui_est_touche": "Les utilisateurs connectés.",
+    "etapes_correction": [
+      "Ajouter un jeton CSRF aux formulaires qui modifient des données.",
+      "Poser sameSite sur le cookie de session."
+    ],
+    "exemple_avant": "<form method=\"post\" action=\"/supprimer\">",
+    "exemple_apres": "<form method=\"post\" action=\"/supprimer\">\n  <input type=\"hidden\" name=\"_csrf\" value=\"<%= csrfToken %>\">",
+    "effort": "moyen"
   },
   {
     "id": "CWE-942",
@@ -144,7 +217,16 @@
       "Distinguish public endpoints from private endpoints"
     ],
     "remediation": "Restrict cross-origin access according to application requirements.",
-    "source": "https://cwe.mitre.org/data/definitions/942.html"
+    "source": "https://cwe.mitre.org/data/definitions/942.html",
+    "pourquoi": "N'importe quel site peut interroger l'API au nom de l'utilisateur connecté et lire ses réponses.",
+    "qui_est_touche": "Les utilisateurs connectés et leurs données.",
+    "etapes_correction": [
+      "Lister explicitement les domaines autorisés.",
+      "Ne jamais combiner origin « * » avec l'envoi des cookies (option credentials)."
+    ],
+    "exemple_avant": "app.use(cors({ origin: \"*\" }));",
+    "exemple_apres": "app.use(cors({ origin: [\"https://app.exemple.fr\"] }));",
+    "effort": "faible"
   },
   {
     "id": "CWE-20",
@@ -160,7 +242,16 @@
       "Avoid duplicate findings for the same root cause"
     ],
     "remediation": "Validate untrusted input using explicit schemas and constraints.",
-    "source": "https://cwe.mitre.org/data/definitions/20.html"
+    "source": "https://cwe.mitre.org/data/definitions/20.html",
+    "pourquoi": "Des données non vérifiées provoquent des erreurs, des plantages ou des failles plus graves.",
+    "qui_est_touche": "L'organisation (disponibilité du service) et les utilisateurs.",
+    "etapes_correction": [
+      "Définir un schéma (type, longueur, format) pour chaque entrée.",
+      "Rejeter les requêtes non conformes avec une erreur 400."
+    ],
+    "exemple_avant": "const age = req.body.age;",
+    "exemple_apres": "const age = Number.parseInt(req.body.age, 10);\nif (!(age >= 0 && age <= 130)) return res.sendStatus(400);",
+    "effort": "moyen"
   },
   {
     "id": "CWE-916",
@@ -176,7 +267,17 @@
       "Distinguish password hashing from checksums"
     ],
     "remediation": "Use Argon2id, scrypt or an appropriately configured password hashing algorithm.",
-    "source": "https://cwe.mitre.org/data/definitions/916.html"
+    "source": "https://cwe.mitre.org/data/definitions/916.html",
+    "pourquoi": "Si la base fuite, des mots de passe hachés trop rapidement sont retrouvés en quelques minutes.",
+    "qui_est_touche": "Tous les utilisateurs inscrits, et leurs autres comptes s'ils réutilisent le même mot de passe.",
+    "etapes_correction": [
+      "Hacher avec bcrypt (coût 12) ou Argon2id.",
+      "Re-hacher chaque mot de passe à la prochaine connexion réussie.",
+      "Ne plus utiliser MD5 ou SHA seuls pour un mot de passe."
+    ],
+    "exemple_avant": "crypto.createHash(\"md5\").update(motDePasse).digest(\"hex\")",
+    "exemple_apres": "await bcrypt.hash(motDePasse, 12)",
+    "effort": "moyen"
   },
   {
     "id": "CWE-614",
@@ -190,7 +291,16 @@
       "Check production and HTTPS settings"
     ],
     "remediation": "Set Secure on sensitive cookies in HTTPS deployments.",
-    "source": "https://cwe.mitre.org/data/definitions/614.html"
+    "source": "https://cwe.mitre.org/data/definitions/614.html",
+    "pourquoi": "Sans Secure, le cookie de session peut circuler en clair et être intercepté (wifi public).",
+    "qui_est_touche": "Les utilisateurs connectés.",
+    "etapes_correction": [
+      "Ajouter secure: true au cookie de session en production.",
+      "Derrière un proxy, ajouter app.set(\"trust proxy\", 1)."
+    ],
+    "exemple_avant": "app.use(session({ resave: false, saveUninitialized: false }));",
+    "exemple_apres": "app.use(session({ resave: false, saveUninitialized: false,\n  cookie: { secure: true, httpOnly: true, sameSite: \"lax\" } }));",
+    "effort": "faible"
   },
   {
     "id": "CWE-598",
@@ -206,7 +316,16 @@
       "Check possible exposure through logs and browser history"
     ],
     "remediation": "Keep sensitive information out of URLs.",
-    "source": "https://cwe.mitre.org/data/definitions/598.html"
+    "source": "https://cwe.mitre.org/data/definitions/598.html",
+    "pourquoi": "Une donnée sensible dans l'URL se retrouve dans l'historique, les journaux et l'en-tête Referer.",
+    "qui_est_touche": "Les utilisateurs concernés (données personnelles, jetons).",
+    "etapes_correction": [
+      "Envoyer les données sensibles en POST, dans le corps de la requête.",
+      "Ne jamais mettre de jeton dans l'URL."
+    ],
+    "exemple_avant": "<form method=\"get\" action=\"/inscription\">",
+    "exemple_apres": "<form method=\"post\" action=\"/inscription\">",
+    "effort": "faible"
   },
   {
     "id": "SRI",
@@ -220,7 +339,16 @@
       "Treat this as a conditional supply-chain risk"
     ],
     "remediation": "Use Subresource Integrity for applicable fixed external resources or vetted local copies.",
-    "source": "https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity"
+    "source": "https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity",
+    "pourquoi": "Si le CDN est compromis, le script modifié s'exécute sur le site sans que personne ne le voie.",
+    "qui_est_touche": "Tous les visiteurs.",
+    "etapes_correction": [
+      "Ajouter les attributs integrity et crossorigin sur le script externe.",
+      "Ou héberger localement une copie vérifiée."
+    ],
+    "exemple_avant": "<script src=\"https://cdn.exemple.com/lib.js\"></script>",
+    "exemple_apres": "<script src=\"https://cdn.exemple.com/lib.js\" integrity=\"sha384-…\" crossorigin=\"anonymous\"></script>",
+    "effort": "faible"
   },
   {
     "id": "CWE-1395",
@@ -236,7 +364,16 @@
       "Distinguish affected versions from actual exploitability"
     ],
     "remediation": "Update to a verified patched version.",
-    "source": "https://cwe.mitre.org/data/definitions/1395.html"
+    "source": "https://cwe.mitre.org/data/definitions/1395.html",
+    "pourquoi": "Une dépendance avec une faille connue est exploitable par des outils automatiques.",
+    "qui_est_touche": "L'organisation et tous les utilisateurs.",
+    "etapes_correction": [
+      "Vérifier la version installée dans le lockfile.",
+      "Mettre à jour vers la version corrigée et relancer les tests."
+    ],
+    "exemple_avant": "\"lodash\": \"4.17.15\"",
+    "exemple_apres": "\"lodash\": \"4.17.21\"",
+    "effort": "faible"
   },
   {
     "id": "CWE-16",
@@ -250,7 +387,16 @@
       "Check whether it is driven by an environment variable"
     ],
     "remediation": "Use secure defaults and keep environment-specific settings out of the repository.",
-    "source": "https://cwe.mitre.org/data/definitions/16.html"
+    "source": "https://cwe.mitre.org/data/definitions/16.html",
+    "pourquoi": "Un fichier .env versionné finit tôt ou tard par contenir un vrai secret.",
+    "qui_est_touche": "L'organisation et l'équipe de développement.",
+    "etapes_correction": [
+      "Retirer le fichier du suivi (git rm --cached .env) et l'ajouter à .gitignore.",
+      "Fournir un .env.example sans valeurs."
+    ],
+    "exemple_avant": "git add .env",
+    "exemple_apres": "echo \".env\" >> .gitignore\ngit rm --cached .env",
+    "effort": "faible"
   },
   {
     "id": "CWE-95",
@@ -265,7 +411,16 @@
       "Check whether the input is attacker-controlled"
     ],
     "remediation": "Do not evaluate dynamic code; parse data with safe parsers.",
-    "source": "https://cwe.mitre.org/data/definitions/95.html"
+    "source": "https://cwe.mitre.org/data/definitions/95.html",
+    "pourquoi": "eval exécute du texte comme du code : si ce texte vient d'un utilisateur, il peut faire exécuter ce qu'il veut au serveur.",
+    "qui_est_touche": "L'organisation (prise de contrôle du serveur) et tous les utilisateurs.",
+    "etapes_correction": [
+      "Supprimer eval et new Function.",
+      "Utiliser JSON.parse pour lire des données, ou une table des opérations autorisées."
+    ],
+    "exemple_avant": "const filtre = eval(req.query.filtre);",
+    "exemple_apres": "const filtre = JSON.parse(req.query.filtre);",
+    "effort": "moyen"
   },
   {
     "id": "CWE-1004",
@@ -279,6 +434,15 @@
       "Check the cookie options actually applied"
     ],
     "remediation": "Set HttpOnly on cookies that carry session or authentication tokens.",
-    "source": "https://cwe.mitre.org/data/definitions/1004.html"
+    "source": "https://cwe.mitre.org/data/definitions/1004.html",
+    "pourquoi": "Un script (par exemple via une faille XSS) peut lire ce cookie et voler la session.",
+    "qui_est_touche": "Les utilisateurs connectés.",
+    "etapes_correction": [
+      "Ajouter httpOnly: true à la création du cookie.",
+      "Ajouter aussi secure: true et sameSite."
+    ],
+    "exemple_avant": "res.cookie(\"token\", jeton);",
+    "exemple_apres": "res.cookie(\"token\", jeton, { httpOnly: true, secure: true, sameSite: \"strict\" });",
+    "effort": "faible"
   }
 ]

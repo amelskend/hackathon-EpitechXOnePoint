@@ -1,7 +1,7 @@
 {
   "repo": "audit-01-vitrine",
   "commit": "a56095fa67224949543b76de28c0deceb7744206",
-  "generated_at": "2026-12-04T14:17:27+00:00",
+  "generated_at": "2026-12-04T14:58:37+00:00",
   "model": "qwen3.5:4b, non sollicité pendant cet audit (option --llm absente)",
   "tools": [
     "beautifulsoup4",

@@ -1,7 +1,21 @@
 {
   "axis": "green-it",
   "description": "Catalogue local des règles Green IT. Seules des mesures réelles (taille de fichier, présence d'une ressource) sont rapportées : aucune estimation CO2.",
-  "rule_fields": ["id", "title", "condition", "exceptions", "verification", "correction", "url"],
+  "rule_fields": [
+    "id",
+    "title",
+    "condition",
+    "exceptions",
+    "verification",
+    "correction",
+    "url",
+    "pourquoi",
+    "qui_est_touche",
+    "etapes_correction",
+    "exemple_avant",
+    "exemple_apres",
+    "effort"
+  ],
   "sources": [
     "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
   ],
@@ -15,7 +29,17 @@
       "correction": "Redimensionner l'image à sa taille d'affichage, la compresser et la servir en WebP ou AVIF, avec loading=\"lazy\" hors écran.",
       "severity": "minor",
       "reference_id": "RGESN (référentiel général d'écoconception de services numériques)",
-      "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+      "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/",
+      "pourquoi": "Une image trop lourde ralentit la page et consomme des données et de l'énergie à chaque visite.",
+      "qui_est_touche": "Tous les visiteurs, surtout sur mobile ou avec une connexion lente ; et l'empreinte environnementale du service.",
+      "etapes_correction": [
+        "Redimensionner l'image à sa taille d'affichage réelle.",
+        "La convertir en WebP ou AVIF et la compresser.",
+        "Ajouter loading=\"lazy\" si elle est hors du premier écran."
+      ],
+      "exemple_avant": "<img src=\"img/devanture.png\">  <!-- 3,8 Mo, 1600 px -->",
+      "exemple_apres": "<img src=\"img/devanture-800.webp\" width=\"800\" height=\"550\" loading=\"lazy\" alt=\"…\">",
+      "effort": "faible"
     },
     {
       "id": "GREEN-EXT-FONT",
@@ -26,7 +50,16 @@
       "correction": "Privilégier les polices système, sinon auto-héberger une seule police en WOFF2, réduite aux caractères et graisses utilisés.",
       "severity": "minor",
       "reference_id": "RGESN (référentiel général d'écoconception de services numériques)",
-      "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+      "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/",
+      "pourquoi": "Une police chargée depuis un autre site ajoute des requêtes et retarde l'affichage du texte.",
+      "qui_est_touche": "Tous les visiteurs, et leur vie privée (le fournisseur voit chaque visite).",
+      "etapes_correction": [
+        "Préférer une police système (system-ui).",
+        "Sinon, héberger une seule police en WOFF2, limitée aux graisses utilisées."
+      ],
+      "exemple_avant": "<link href=\"https://fonts.googleapis.com/css2?family=Roboto\" rel=\"stylesheet\">",
+      "exemple_apres": "body { font-family: system-ui, -apple-system, \"Segoe UI\", sans-serif; }",
+      "effort": "faible"
     },
     {
       "id": "GREEN-EXT-SCRIPT",
@@ -37,7 +70,16 @@
       "correction": "Supprimer les scripts tiers non indispensables ; sinon les héberger localement, minifiés, chargés avec defer.",
       "severity": "minor",
       "reference_id": "RGESN (référentiel général d'écoconception de services numériques)",
-      "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+      "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/",
+      "pourquoi": "Un script tiers est téléchargé et exécuté à chaque visite, même s'il sert peu.",
+      "qui_est_touche": "Tous les visiteurs (poids, temps de calcul), et la sécurité si le fournisseur est compromis.",
+      "etapes_correction": [
+        "Vérifier si le script est vraiment nécessaire ; sinon le supprimer.",
+        "Sinon, l'héberger localement en version minifiée, chargé avec defer."
+      ],
+      "exemple_avant": "<script src=\"https://code.jquery.com/jquery-3.7.1.js\"></script>",
+      "exemple_apres": "<script src=\"/js/app.min.js\" defer></script>",
+      "effort": "moyen"
     },
     {
       "id": "GREEN-HEAVY-DEP",
@@ -48,7 +90,17 @@
       "correction": "Remplacer moment par Intl, date-fns ou Day.js ; lodash par des fonctions natives ou des imports unitaires (lodash-es) ; jquery par les API DOM natives.",
       "severity": "minor",
       "reference_id": "RGESN (référentiel général d'écoconception de services numériques)",
-      "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+      "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/",
+      "pourquoi": "Une bibliothèque volumineuse alourdit le code envoyé à chaque utilisateur alors qu'une alternative légère existe.",
+      "qui_est_touche": "Tous les utilisateurs (temps de chargement) et l'équipe (maintenance).",
+      "etapes_correction": [
+        "Identifier les fonctions réellement utilisées.",
+        "Les remplacer par des API natives (Intl, fetch, querySelector) ou une bibliothèque légère.",
+        "Retirer la dépendance de package.json."
+      ],
+      "exemple_avant": "const moment = require(\"moment\");\nmoment(d).format(\"DD/MM/YYYY\");",
+      "exemple_apres": "new Intl.DateTimeFormat(\"fr-FR\").format(d);",
+      "effort": "moyen"
     },
     {
       "id": "GREEN-BIG-FILE",
@@ -59,7 +111,17 @@
       "correction": "Retirer le fichier du dépôt (stockage dédié, Git LFS ou génération au build), compresser les médias et ajouter les dossiers générés à .gitignore.",
       "severity": "minor",
       "reference_id": "RGESN (référentiel général d'écoconception de services numériques)",
-      "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+      "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/",
+      "pourquoi": "Un gros fichier versionné alourdit chaque copie du dépôt, et chaque page s'il est servi.",
+      "qui_est_touche": "L'équipe de développement (clones, intégration continue) et les visiteurs si le fichier est servi.",
+      "etapes_correction": [
+        "Retirer le fichier du dépôt : git rm --cached <fichier>.",
+        "Le stocker ailleurs (stockage dédié, Git LFS) ou le générer au build.",
+        "Ajouter son dossier à .gitignore."
+      ],
+      "exemple_avant": "git add videos/presentation.mp4",
+      "exemple_apres": "echo \"videos/\" >> .gitignore\ngit rm --cached videos/presentation.mp4",
+      "effort": "moyen"
     }
   ]
 }

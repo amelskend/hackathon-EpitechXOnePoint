@@ -2,7 +2,7 @@
 
 - **Dépôt audité** : audit-05-piscine
 - **Commit audité** : 27b258a3daf1f6840b40080934cf1983cc44e8e6
-- **Date du rapport** : 2026-12-04T14:11:36+00:00
+- **Date du rapport** : 2026-12-04T14:45:34+00:00
 - **Modèle** : qwen3.5:4b (local, via Ollama)
 - **Outils** : beautifulsoup4, llm, ollama qwen3.5:4b, python
 
@@ -10,39 +10,33 @@ Ce rapport est généré par le reporter Python à partir des seuls résultats v
 
 ## Synthèse
 
-**2 problème(s) confirmé(s)** et **0 suspecté(s)**. Chaque case donne : confirmés + suspectés.
+**1 problème(s) confirmé(s)** et **0 suspecté(s)**. Chaque case donne : confirmés + suspectés.
 
 | Sévérité | Sécurité | Accessibilité | Green IT | Total |
 |---|---:|---:|---:|---:|
-| Critique | 1 + 0 | 0 + 0 | 0 + 0 | 1 + 0 |
+| Critique | 0 + 0 | 0 + 0 | 0 + 0 | 0 + 0 |
 | Majeure | 0 + 0 | 1 + 0 | 0 + 0 | 1 + 0 |
 | Mineure | 0 + 0 | 0 + 0 | 0 + 0 | 0 + 0 |
+
+**Niveau de risque : Modéré** (au moins un problème majeur confirmé, aucun critique). Règle : Élevé si au moins un critique confirmé, Modéré si au moins un majeur confirmé, Faible si uniquement des mineurs confirmés ; les problèmes suspectés ne comptent pas.
+
+Tableau de bord visuel : `dashboard.html` (même dossier). Plan de correction : section « Axes d'amélioration ».
+
+## Vue d'ensemble des problèmes
+
+| ID | Sévérité | Statut | Axe | Problème | Emplacement |
+|---|---|---|---|---|---|
+| A11Y-01 | Majeure | confirmé | Accessibilité | Image sans alternative textuelle | public/index.html, ligne 68 |
 
 ## Couverture par axe
 
 | Axe | Statut | Fichiers analysés | Confirmés | Suspectés | Erreurs |
 |---|---|---:|---:|---:|---:|
-| Sécurité | analysé | 12 | 1 | 0 | 0 |
+| Sécurité | analysé | 12 | 0 | 0 | 0 |
 | Accessibilité | analysé | 3 | 1 | 0 | 0 |
 | Green IT | analysé | 19 | 0 | 0 | 0 |
 
-## Problèmes confirmés (2)
-
-### SEC-01. Secret écrit en clair dans le dépôt
-
-- **Axe** : Sécurité · **Sévérité** : Critique · **Confiance** : moyenne
-- **Emplacement** : .env.example, ligne 4
-- **Détecté par** : python
-- **Description** : Valeur littérale affectée à « JWT\_SECRET », nom désignant un secret.
-- **Impact** : Toute personne ayant accès au dépôt (ou à son historique git) peut réutiliser ce secret pour accéder au service ou à la base de données concernés.
-- **Référence** : [CWE-798](https://cwe.mitre.org/data/definitions/798.html)
-- **Correction recommandée** : Retirer la valeur du code, la révoquer puis la régénérer (elle reste dans l'historique git), et la lire depuis une variable d'environnement ou un gestionnaire de secrets.
-
-Preuve (secrets masqués) :
-
-```
-JWT_SECRET=remp****
-```
+## Problèmes confirmés (1)
 
 ### A11Y-01. Image sans alternative textuelle
 
@@ -70,6 +64,36 @@ Correction proposée :
 
 Aucun problème suspecté.
 
+## Axes d'amélioration
+
+Les problèmes sont regroupés par type et classés par priorité : **P1 Immédiat** (critique), **P2 Court terme** (majeur), **P3 À planifier** (mineur). Un problème suspecté est à vérifier avant d'être corrigé. Corriger un type de problème traite toutes ses occurrences.
+
+| Priorité | Axe | Action | Occurrences | Fichiers |
+|---|---|---|---:|---:|
+| P2 Court terme | Accessibilité | 1. Image sans alternative textuelle | 1 (1 confirmé(s)) | 1 |
+
+### P2 : Court terme (problèmes majeurs : à corriger dans le prochain cycle de développement)
+
+#### 1. Image sans alternative textuelle (Accessibilité)
+
+- **Occurrences** : 1 (1 confirmée(s), 0 suspectée(s)) dans 1 fichier(s) : A11Y-01
+- **Pourquoi** : Les personnes aveugles ou malvoyantes perdent l'information portée par l'image.
+- **Que faire** : Ajouter un alt qui décrit l'information portée par l'image, ou alt="" si elle est purement décorative.
+- **Référence** : [WCAG 2.2 - 1.1.1 Contenu non textuel (RGAA 1.1, 1.2)](https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html)
+- **Où** :
+  - public/index.html, ligne 68 (A11Y-01)
+
+Exemple de correction :
+
+```html
+<img src="img/plan.svg" width="480" height="300" alt="Plan du site montrant l'arrêt bus Piscine et la rue des Tilleuls">
+```
+
+### Pour compléter l'audit
+
+- 6 fichier(s) n'ont été lus par aucun outil de contenu : voir « Fichiers non analysés » pour les types à couvrir.
+- Relancer `python main.py --repo <dépôt>` après les corrections pour vérifier leur effet.
+
 ## Non-applicabilité
 
 Les trois axes sont applicables à ce dépôt.
@@ -79,7 +103,8 @@ Les trois axes sont applicables à ce dépôt.
 ### Sécurité
 
 - Analyse statique par motifs (expressions régulières) : le flux de données n'est pas suivi d'un fichier à l'autre ; une variable non visible sur la ligne est signalée comme suspectée.
-- Dépendances vulnérables (OSV), routes sans autorisation, CSRF et XSS ne sont pas couverts par cette version minimale de l'outil.
+- Dépendances vulnérables (OSV), routes sans autorisation, accès aux ressources d'autrui (IDOR) et CSRF ne sont pas couverts par cette version de l'outil.
+- XSS : seules les insertions HTML en JavaScript sont vérifiées (innerHTML, outerHTML, insertAdjacentHTML, document.write, dangerouslySetInnerHTML) ; les sorties de templates non échappées ne le sont pas.
 
 ### Accessibilité
 
@@ -108,4 +133,11 @@ Aucun finding rejeté par le validator.
 
 ## Fichiers non analysés
 
-Aucun fichier exclu de l'analyse n'a été signalé.
+6 fichier(s) non analysé(s). Liste complète dans coverage.json.
+
+| Raison | Nombre | Exemples |
+|---|---:|---|
+| type « .gitattributes » couvert par aucun outil de contenu | 1 | .gitattributes |
+| type « .gitignore » couvert par aucun outil de contenu | 1 | .gitignore |
+| documentation, non analysée | 1 | README.md |
+| image : poids mesuré par Green IT, contenu non analysé | 3 | public/img/logo.svg, public/img/plan.svg, public/img/vague.svg |

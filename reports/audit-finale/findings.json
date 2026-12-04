@@ -1,7 +1,7 @@
 {
   "repo": "audit-finale",
   "commit": "b2d17d7e7a46486c75c47cd8ca1350858c561af0",
-  "generated_at": "2026-12-04T14:10:59+00:00",
+  "generated_at": "2026-12-04T14:45:04+00:00",
   "model": "qwen3.5:4b",
   "tools": [
     "beautifulsoup4",
@@ -9,7 +9,7 @@
     "ollama qwen3.5:4b",
     "python"
   ],
-  "total": 19,
+  "total": 21,
   "findings": [
     {
       "axis": "security",
@@ -36,6 +36,29 @@
     },
     {
       "axis": "security",
+      "title": "Mot de passe haché avec un algorithme rapide ou un coût trop faible",
+      "severity": "critical",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": "routes/compte.js",
+      "line_start": 8,
+      "line_end": 8,
+      "evidence": "return crypto.createHash(\"sha1\").update(mdp).digest(\"hex\");",
+      "description": "Mot de passe haché avec SHA1, algorithme rapide sans coût de calcul (sur la ligne même).",
+      "impact": "En cas de fuite de la base, les mots de passe sont retrouvés en quelques minutes par force brute ou tables précalculées.",
+      "reference": {
+        "id": "CWE-916",
+        "url": "https://cwe.mitre.org/data/definitions/916.html"
+      },
+      "recommendation": "Hacher les mots de passe avec Argon2id, scrypt ou bcrypt (coût d'au moins 10, sel automatique) ; ne jamais utiliser MD5, SHA-1 ou SHA-2 seuls pour un mot de passe.",
+      "suggested_fix": "const empreinte = await bcrypt.hash(motDePasse, 12);",
+      "detected_by": [
+        "python"
+      ],
+      "id": "SEC-02"
+    },
+    {
+      "axis": "security",
       "title": "Exécution dynamique de code (eval, exec, new Function)",
       "severity": "critical",
       "status": "confirmed",
@@ -55,7 +78,30 @@
       "detected_by": [
         "python"
       ],
-      "id": "SEC-02"
+      "id": "SEC-03"
+    },
+    {
+      "axis": "security",
+      "title": "Cookie sensible sans attribut Secure",
+      "severity": "major",
+      "status": "confirmed",
+      "confidence": "medium",
+      "file": "server.js",
+      "line_start": 17,
+      "line_end": 17,
+      "evidence": "cookie: { secure: false, httpOnly: false },",
+      "description": "Option secure explicitement désactivée sur un cookie.",
+      "impact": "Le cookie de session peut être envoyé en HTTP non chiffré et intercepté sur le réseau.",
+      "reference": {
+        "id": "CWE-614",
+        "url": "https://cwe.mitre.org/data/definitions/614.html"
+      },
+      "recommendation": "Poser secure: true sur les cookies de session en production (express-session : cookie: { secure: true }, avec app.set('trust proxy', 1) derrière un proxy).",
+      "suggested_fix": "cookie: { httpOnly: true, secure: true, sameSite: \"lax\" }",
+      "detected_by": [
+        "python"
+      ],
+      "id": "SEC-04"
     },
     {
       "axis": "accessibility",
@@ -427,7 +473,7 @@
       "detected_by": [
         "python"
       ],
-      "id": "SEC-03"
+      "id": "SEC-05"
     },
     {
       "axis": "accessibility",
