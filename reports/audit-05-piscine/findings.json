@@ -1,0 +1,62 @@
+{
+  "repo": "audit-05-piscine",
+  "commit": "27b258a3daf1f6840b40080934cf1983cc44e8e6",
+  "generated_at": "2026-12-04T14:11:36+00:00",
+  "model": "qwen3.5:4b",
+  "tools": [
+    "beautifulsoup4",
+    "llm",
+    "ollama qwen3.5:4b",
+    "python"
+  ],
+  "total": 2,
+  "findings": [
+    {
+      "axis": "security",
+      "title": "Secret écrit en clair dans le dépôt",
+      "severity": "critical",
+      "status": "confirmed",
+      "confidence": "medium",
+      "file": ".env.example",
+      "line_start": 4,
+      "line_end": 4,
+      "evidence": "JWT_SECRET=remp****",
+      "description": "Valeur littérale affectée à « JWT_SECRET », nom désignant un secret.",
+      "impact": "Toute personne ayant accès au dépôt (ou à son historique git) peut réutiliser ce secret pour accéder au service ou à la base de données concernés.",
+      "reference": {
+        "id": "CWE-798",
+        "url": "https://cwe.mitre.org/data/definitions/798.html"
+      },
+      "recommendation": "Retirer la valeur du code, la révoquer puis la régénérer (elle reste dans l'historique git), et la lire depuis une variable d'environnement ou un gestionnaire de secrets.",
+      "suggested_fix": null,
+      "detected_by": [
+        "python"
+      ],
+      "id": "SEC-01"
+    },
+    {
+      "axis": "accessibility",
+      "title": "Image sans alternative textuelle",
+      "severity": "major",
+      "status": "confirmed",
+      "confidence": "high",
+      "file": "public/index.html",
+      "line_start": 68,
+      "line_end": 68,
+      "evidence": "<img src=\"img/plan.svg\" width=\"480\" height=\"300\">",
+      "description": "La balise <img> n'a pas d'attribut alt : un lecteur d'écran ne peut pas restituer son contenu.",
+      "impact": "Les personnes aveugles ou malvoyantes perdent l'information portée par l'image.",
+      "reference": {
+        "id": "WCAG 2.2 - 1.1.1 Contenu non textuel (RGAA 1.1, 1.2)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html"
+      },
+      "recommendation": "Ajouter un alt qui décrit l'information portée par l'image, ou alt=\"\" si elle est purement décorative.",
+      "suggested_fix": "<img src=\"img/plan.svg\" width=\"480\" height=\"300\" alt=\"Plan du site montrant l'arrêt bus Piscine et la rue des Tilleuls\">",
+      "detected_by": [
+        "python",
+        "llm"
+      ],
+      "id": "A11Y-01"
+    }
+  ]
+}

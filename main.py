@@ -113,7 +113,9 @@ def main(argv: list[str] | None = None) -> int:
                 rejetes.append({"axis": axe, "file": f.get("file"), "line_start": f.get("line_start"),
                                 "title": f.get("title"), "reason": motif})
                 continue
-            cle = (f["axis"], f.get("file"), f.get("line_start"), f.get("title"))
+            # La description fait partie de la clé : deux problèmes distincts d'une même règle
+            # peuvent porter sur la même ligne (ex. placeholder seul et champ obligatoire sans required).
+            cle = (f["axis"], f.get("file"), f.get("line_start"), f.get("title"), f.get("description"))
             if cle in cle_vues:
                 continue
             cle_vues.add(cle)
