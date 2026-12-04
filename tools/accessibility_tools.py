@@ -25,6 +25,14 @@ from bs4 import BeautifulSoup
 # --- Constantes ---------------------------------------------------------------
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+# Lancé comme script (python tools/accessibility_tools.py), le paquet core n'est pas
+# trouvable sans la racine du projet dans sys.path.
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from core.masking import mask_secret  # noqa: E402
+from core.trace import log_llm_call  # noqa: E402
+
 CATALOGUE_PATH = PROJECT_ROOT / "knowledge" / "accessibility.json"
 
 HTML_EXTENSIONS = {".html", ".htm", ".ejs"}
@@ -125,9 +133,11 @@ def make_finding(ctx: dict, rule_id: str, line: int | None, description: str, im
     """Construit un finding conforme au schéma à partir d'une règle du catalogue.
 
     reference et recommendation sont recopiées du catalogue : jamais inventées.
-    evidence est par défaut la ligne réelle du fichier d'origine (avant strip_ejs).
+    evidence est par défaut la ligne réelle du fichier d'origine (avant strip_ejs),
+    toujours passée par mask_secret : aucun secret en clair dans le rapport (article 7).
     """
     regle = ctx["rules"][rule_id]
+    extrait = evidence if evidence is not None else line_text(ctx["lines"], line)
     return {
         "axis": "accessibility",
         "title": regle["title"],
@@ -137,7 +147,7 @@ def make_finding(ctx: dict, rule_id: str, line: int | None, description: str, im
         "file": ctx["path"],
         "line_start": line,
         "line_end": line_end if line_end is not None else line,
-        "evidence": evidence if evidence is not None else line_text(ctx["lines"], line),
+        "evidence": mask_secret(extrait),
         "description": description,
         "impact": impact,
         "reference": dict(regle["reference"]) if regle["reference"] else None,
@@ -577,13 +587,16 @@ def confirm_with_llm(finding: dict, repo: Path, model: str = LLM_MODEL,
     """Envoie UN constat (extrait de 20 lignes au plus) au modèle local via l'API Ollama.
 
     Paramètres d'appel : think=False, format json, num_ctx 8192, temperature 0.
-    Renvoie {"verdict", "justification", "suggested_fix", "duration_s", "error"}.
+    Renvoie {"verdict", "justification", "suggested_fix", "duration_s", "error", "trace_error"}.
     Le modèle ne fournit jamais de référence : celle du catalogue reste inchangée.
+    Chaque appel (réussi ou non) est tracé par log_llm_call, prompt et réponse masqués ;
+    justification et suggested_fix sont aussi masqués avant d'entrer dans le rapport.
     """
     import time
     import requests  # importé ici : l'outil reste utilisable et rapide sans --llm
 
-    avis = {"verdict": None, "justification": None, "suggested_fix": None, "duration_s": None, "error": None}
+    avis = {"verdict": None, "justification": None, "suggested_fix": None, "duration_s": None,
+            "error": None, "trace_error": None}
     extrait = code_window(repo, finding)
     if extrait is None:
         avis["error"] = "constat sans numéro de ligne : pas d'extrait à envoyer"
@@ -603,23 +616,36 @@ def confirm_with_llm(finding: dict, repo: Path, model: str = LLM_MODEL,
         "options": {"num_ctx": 8192, "temperature": 0},
     }
     debut = time.perf_counter()
+    brut = None  # texte renvoyé par le modèle, gardé pour la trace
     try:
         reponse = requests.post(url, json=requete, timeout=timeout)
         reponse.raise_for_status()
-        contenu = json.loads(reponse.json()["message"]["content"])
-    except (requests.RequestException, ValueError, KeyError) as exc:
+        brut = reponse.json()["message"]["content"]
+        contenu = json.loads(brut)
+    except (requests.RequestException, ValueError, KeyError, TypeError) as exc:
         avis["error"] = f"appel Ollama en échec ({exc.__class__.__name__})"
-        return avis
     finally:
         avis["duration_s"] = round(time.perf_counter() - debut, 1)
 
-    if contenu.get("verdict") not in LLM_VERDICTS:
-        avis["error"] = "réponse du modèle hors format (verdict invalide)"
-        return avis
-    avis["verdict"] = contenu["verdict"]
-    avis["justification"] = str(contenu.get("justification") or "")[:300]
-    correction = contenu.get("suggested_fix")
-    avis["suggested_fix"] = correction[:500] if isinstance(correction, str) and correction.strip() else None
+    if avis["error"] is None:
+        if not isinstance(contenu, dict) or contenu.get("verdict") not in LLM_VERDICTS:
+            avis["error"] = "réponse du modèle hors format (verdict invalide)"
+        else:
+            avis["verdict"] = contenu["verdict"]
+            avis["justification"] = mask_secret(str(contenu.get("justification") or "")[:300])
+            correction = contenu.get("suggested_fix")
+            if isinstance(correction, str) and correction.strip():
+                avis["suggested_fix"] = mask_secret(correction[:500])
+
+    # Trace de l'appel : une ligne JSONL dans traces/<dépôt>/accessibility-llm.jsonl.
+    try:
+        log_llm_call(
+            repo_name=Path(repo).resolve().name, axis="accessibility", model=model,
+            params={"think": requete["think"], "format": requete["format"], **requete["options"]},
+            prompt=requete["messages"], response=brut, verdict=avis["verdict"],
+            duration=avis["duration_s"], error=avis["error"])
+    except (OSError, ValueError) as exc:
+        avis["trace_error"] = f"trace de l'appel au modèle non écrite ({exc.__class__.__name__})"
     return avis
 
 
@@ -745,6 +771,8 @@ def analyze_repo(repo: Path, use_llm: bool = False, llm_max: int = 5) -> dict:
         soumis = response["findings"][:llm_max]
         for finding in soumis:
             avis = confirm_with_llm(finding, repo)
+            if avis["trace_error"]:
+                response["errors"].append(f"{finding['file']}:{finding['line_start']} : {avis['trace_error']}.")
             if avis["error"]:
                 response["errors"].append(f"{finding['file']}:{finding['line_start']} : {avis['error']}.")
             else:

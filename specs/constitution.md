@@ -74,6 +74,7 @@ Toute modification de ce fichier est décidée par les trois membres.
 - **Modèle local uniquement** : Ollama `qwen3.5:4b`. Aucun code ni secret n'est envoyé à un modèle ou à un service externe. Seule exception : la requête OSV, qui envoie le nom et la version d'un paquet public.
 - Les secrets sont **masqués** dans les extraits `evidence`, les rapports et les logs (par exemple Gitleaks avec `--redact`).
 - Ne sont jamais commités : secrets bruts, `.env`, credentials, logs bruts, clones de `targets/`, `.venv/`.
+- Les traces des appels au modèle (`traces/`), masquées par `core/masking.py`, sont commitées comme preuve de l'exécution des agents. Les logs bruts (`logs/`) ne le sont jamais. Avant chaque push, une recherche de motifs de secrets sur `traces/` doit être vide.
 
 > Pourquoi : le dépôt audité peut contenir de vrais secrets, et le rapport est public sur GitHub.
 
