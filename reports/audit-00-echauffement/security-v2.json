@@ -1,0 +1,75 @@
+[
+  {
+    "axis": "security",
+    "title": "URL-controlled greeting is rendered as HTML",
+    "severity": "major",
+    "confidence": "high",
+    "status": "confirmed",
+    "file": "script.js",
+    "line_start": 10,
+    "line_end": 15,
+    "evidence": "const params = new URLSearchParams(window.location.search);\nconst prenom = params.get(\"prenom\");\nif (prenom) {\n  document.getElementById(\"message-accueil\").innerHTML =\n    \"Bonjour \" + prenom + \", ravi de vous revoir !\";\n}",
+    "description": "The page reads the visitor-controlled prenom query parameter and assigns it to innerHTML without encoding or sanitization. The browser parses the value as markup instead of displaying it as text. The destination element is defined in index.html:25, and index.html:64 loads the affected script. README.md:5 identifies the site as an educational project that should not be deployed.",
+    "impact": "If a visitor opens a crafted link to a served copy, injected content can run JavaScript in the page's origin, alter the page, or intercept information the visitor enters. The repository does not show authenticated functionality.",
+    "reference": {
+      "id": "CWE-79",
+      "url": "https://cwe.mitre.org/data/definitions/79.html"
+    },
+    "recommendation": "Render the greeting with textContent. It does not need HTML.",
+    "suggested_fix": "if (prenom) {\n  document.getElementById(\"message-accueil\").textContent =\n    \"Bonjour \" + prenom + \", ravi de vous revoir !\";\n}"
+  },
+  {
+    "axis": "security",
+    "title": "Newsletter form places email addresses in the URL when JavaScript is unavailable",
+    "severity": "minor",
+    "confidence": "high",
+    "status": "confirmed",
+    "file": "index.html",
+    "line_start": 48,
+    "line_end": 51,
+    "evidence": "      <form id=\"form-newsletter\">\n        <input type=\"email\" name=\"email\" placeholder=\"Votre e-mail\">\n        <button type=\"submit\">S'inscrire</button>\n      </form>",
+    "description": "With no method or action, the form defaults to a GET submission to the current page and serializes the named email field into the query string. The handler at script.js:52–55 prevents this only after it has been registered. If JavaScript is disabled or jQuery fails to load, the native form submission remains available.",
+    "impact": "An entered email address can appear in the address bar, browser history, and any server or proxy logs that record request URLs. The normal JavaScript handler only displays a confirmation; it does not subscribe the visitor.",
+    "reference": {
+      "id": "CWE-598",
+      "url": "https://cwe.mitre.org/data/definitions/598.html"
+    },
+    "recommendation": "Remove the email field and submit handler until a real subscription service exists. If subscriptions are implemented, submit by POST to an HTTPS endpoint and keep the address out of redirects and URLs.",
+    "suggested_fix": "<p>L’inscription à la gazette n’est pas encore disponible.</p>"
+  },
+  {
+    "axis": "security",
+    "title": "Third-party JavaScript executes without browser integrity verification",
+    "severity": "minor",
+    "confidence": "high",
+    "status": "confirmed",
+    "file": "index.html",
+    "line_start": 9,
+    "line_end": 9,
+    "evidence": "  <script src=\"https://code.jquery.com/jquery-3.7.1.js\"></script>",
+    "description": "The page loads a fixed jQuery version from an external CDN over HTTPS without a Subresource Integrity hash. HTTPS protects the connection but does not verify that the response matches the intended release bytes. The Google Maps loader at script.js:39–43 likewise executes remote JavaScript without a pinned hash; its dynamically served response is not a suitable fixed SRI target unless the provider guarantees stable bytes.",
+    "impact": "If a third-party script delivery chain is compromised, modified JavaScript can run with the page's privileges and access its content and form inputs. The repository does not show evidence that either provider has been compromised.",
+    "reference": {
+      "id": "SRI",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity"
+    },
+    "recommendation": "Pin the jQuery CDN script with a verified release hash and crossorigin=\"anonymous\", or serve a vetted local copy. Replace the JavaScript map with a map link if interactivity is not required.",
+    "suggested_fix": null
+  },
+  {
+    "axis": "security",
+    "title": "Google Maps browser key restrictions are not verifiable from source",
+    "severity": "minor",
+    "confidence": "medium",
+    "status": "suspected",
+    "file": "script.js",
+    "line_start": 1,
+    "line_end": 1,
+    "evidence": "const MAPS_API_KEY = \"[REDACTED]\";",
+    "description": "The loader at script.js:39–43 uses this literal as the key for the Google Maps JavaScript API. Browser keys are intentionally visible; visibility alone is not a vulnerability. The repository does not establish whether the value is active or whether website and API restrictions are configured. The value was not tested.",
+    "impact": "If the key is active and insufficiently restricted, unauthorized use could consume quota or incur charges for the associated project.",
+    "reference": null,
+    "recommendation": "Verify in Google Cloud Console that any active key is restricted to the intended website referrers and the Maps JavaScript API. Disable unused keys, rotate an active key that was exposed without restrictions, and monitor quota and billing. Remove the literal if it is only a demo value.",
+    "suggested_fix": null
+  }
+]

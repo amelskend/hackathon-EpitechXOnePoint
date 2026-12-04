@@ -1,15 +1,20 @@
-# Environnement Python
-.venv/
-__pycache__/
-*.pyc
-.pytest_cache/
+# Clones des projets audites : contenu local uniquement.
+targets/
 
-# Secrets (constitution, article 7)
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Secrets
 .env
 .env.*
 
-# Clones des dépôts audités : jamais commités
-targets/
-
-# Logs bruts : peuvent contenir des secrets
+# Logs bruts pouvant contenir des secrets
 logs/
+
+# Editeurs et systemes
+.DS_Store
+Thumbs.db
