@@ -1,0 +1,10 @@
+[
+  {
+    "id": "CWE-89",
+    "condition": "Requête SQL construite avec une entrée non fiable",
+    "exceptions": "Requête paramétrée",
+    "verification": "Remonter à la provenance des valeurs",
+    "correction": "Utiliser des requêtes paramétrées",
+    "url": "https://cwe.mitre.org/data/definitions/89.html"
+  }
+]

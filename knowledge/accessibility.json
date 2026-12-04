@@ -1,0 +1,10 @@
+[
+  {
+    "id": "WCAG-1.1.1",
+    "condition": "Image informative sans alternative textuelle",
+    "exceptions": "Image décorative avec alt vide",
+    "verification": "Examiner le rôle de l'image dans la page",
+    "correction": "Ajouter un alt pertinent",
+    "url": "https://www.w3.org/TR/WCAG22/#non-text-content"
+  }
+]
