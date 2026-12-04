@@ -6,10 +6,20 @@ import json
 import os
 import urllib.request
 from pathlib import Path
+import subprocess
+import shutil
+import re
 
 ROOT = Path(__file__).resolve().parent.parent
 URL = "http://127.0.0.1:11434/api/chat"  # modèle local uniquement
 MODEL = "qwen3.5:4b"
+SECURITY_MODEL = "openai/gpt-6.2-sol-fast"
+
+MODELS = {
+    "security": SECURITY_MODEL,
+    "accessibility": SECURITY_MODEL,
+    "green-it": MODEL
+}
 TIMEOUT = int(os.environ.get("AUDITAI_TIMEOUT", "600"))  # secondes par appel
 MAX_CHARS = 12_000
 
@@ -33,6 +43,8 @@ TEXT_KEYS = ("title", "evidence", "description", "impact", "recommendation")
 
 def run_agent(axis: str, repo: Path, inventory: dict) -> dict:
     """Retourne {"findings", "analyzed_files", "limitations", "errors"}."""
+    if axis in ("security", "accessibility"):
+     return run_opencode_agent(axis, repo)
     result = {"findings": [], "analyzed_files": [], "limitations": [], "errors": []}
     try:
         system = _system_prompt(axis)
@@ -140,3 +152,107 @@ def _normalize(raw, axis: str, path: str, catalog: list):
         "file": path, "line_start": line(raw.get("line_start")), "line_end": line(raw.get("line_end")),
         "reference": reference, "suggested_fix": None, "detected_by": ["llm"],
     }
+
+
+def run_opencode_agent(axis: str, repo: Path) -> dict:
+    result = {
+        "findings": [],
+        "analyzed_files": [],
+        "limitations": [],
+        "errors": []
+    }
+
+    executable = shutil.which("opencode")
+
+    if not executable:
+        result["errors"].append("OpenCode not found in PATH")
+        return result
+
+    repo = repo.resolve()
+
+    if not repo.is_relative_to(ROOT / "targets"):
+        result["errors"].append("Invalid target repository")
+        return result
+
+    target = repo.relative_to(ROOT).as_posix()
+
+    prompt = (
+        f"Perform a complete {axis} audit of {target}. "
+        "Read the relevant knowledge catalog and "
+        "schemas/finding.schema.json. "
+        "Use the authorized scanners and follow "
+        "your complete investigation workflow. "
+        "Verify all findings against actual evidence. "
+        "Do not modify or execute target code. "
+        "Never transmit or expose raw secrets. "
+        "Return only valid JSON conforming to "
+        "$defs/agent_response."
+    )
+
+    command = [
+        executable,
+        "run",
+        "--agent", axis,
+        "--model", MODELS[axis],
+        "--format", "json",
+        prompt
+    ]
+
+    try:
+        process = subprocess.run(
+            command,
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=TIMEOUT
+        )
+
+        if process.returncode != 0:
+            raise RuntimeError(
+                f"OpenCode exit code: {process.returncode}"
+            )
+
+        chunks = []
+
+        for line in process.stdout.splitlines():
+            try:
+                event = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+
+            if event.get("type") == "text":
+                part = event.get("part", {})
+                if part.get("text"):
+                    chunks.append(part["text"])
+
+        raw = "\n".join(chunks).strip()
+
+        if not raw:
+            raw = process.stdout.strip()
+
+        decoder = json.JSONDecoder()
+
+        for match in re.finditer(r"\{", raw):
+            try:
+                data, _ = decoder.raw_decode(
+                    raw[match.start():]
+                )
+            except json.JSONDecodeError:
+                continue
+
+            if isinstance(data, dict) and all(
+                isinstance(data.get(key), list)
+                for key in result
+            ):
+                return data
+
+        raise ValueError("No valid agent response found")
+
+    except Exception as exc:
+        result["errors"].append(
+            f"{axis}: {type(exc).__name__}: {exc}"
+        )
+        return result
+

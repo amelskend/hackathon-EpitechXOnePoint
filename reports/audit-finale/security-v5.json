@@ -1,0 +1,306 @@
+[
+  {
+    "axis": "security",
+    "title": "Exécution de JavaScript côté serveur depuis le filtre de recherche",
+    "severity": "critical",
+    "confidence": "high",
+    "status": "confirmed",
+    "file": "routes/trajets.js",
+    "line_start": 22,
+    "line_end": 24,
+    "evidence": "    if (req.query.filtre) {\n      liste = lignes.filter(function (trajet) { return eval(req.query.filtre); });\n    }",
+    "description": "La route GET / est publique (routes/trajets.js:15, server.js:20-26). Dès que la requête SQL renvoie au moins un trajet, le serveur évalue directement le paramètre filtre. Les options proposées dans views/index.ejs:10-14 ne limitent pas les valeurs acceptées par le serveur.",
+    "impact": "Exécution de code avec les permissions du processus Node.js, pouvant compromettre les données et les secrets accessibles à l’application.",
+    "reference": null,
+    "recommendation": "Supprimer eval. Envoyer un identifiant par option du formulaire et n’accepter côté serveur qu’une liste fermée de filtres implémentés par des fonctions locales. Rejeter les valeurs inconnues avec un statut 400.",
+    "suggested_fix": "if (req.query.filtre === \"prix_max_3\") {\n  liste = lignes.filter(trajet => trajet.prix <= 3);\n} else if (req.query.filtre === \"places_min_2\") {\n  liste = lignes.filter(trajet => trajet.places >= 2);\n} else if (req.query.filtre !== undefined && req.query.filtre !== \"\") {\n  return res.sendStatus(400);\n}",
+    "detected_by": [
+      "llm"
+    ],
+    "id": "SEC-001"
+  },
+  {
+    "axis": "security",
+    "title": "Injection SQL dans la recherche par ville",
+    "severity": "major",
+    "confidence": "high",
+    "status": "confirmed",
+    "file": "routes/trajets.js",
+    "line_start": 15,
+    "line_end": 19,
+    "evidence": "router.get(\"/\", function (req, res, next) {\n  const ville = req.query.ville || \"\";\n  const sql = \"SELECT t.*, m.prenom, m.telephone, m.email, m.avatar FROM trajets t JOIN membres m ON m.id = t.conducteur_id \" +\n    \"WHERE t.depart LIKE '%\" + ville + \"%' ORDER BY t.date\";\n  db.all(sql, async function (err, lignes) {",
+    "description": "Le paramètre ville, fourni à une route publique, est concaténé au texte SQL avant l’appel à SQLite. Aucun paramètre lié ni contrôle du type ne protège cette requête. Les requêtes paramétrées des autres routes n’atténuent pas ce défaut.",
+    "impact": "Une requête non authentifiée peut modifier la logique de sélection et potentiellement lire des données SQLite que la recherche n’est pas censée renvoyer. Aucune capacité d’écriture n’a été établie.",
+    "reference": {
+      "id": "CWE-89",
+      "url": "https://cwe.mitre.org/data/definitions/89.html"
+    },
+    "recommendation": "Vérifier que ville est une chaîne de longueur bornée et transmettre le motif LIKE en paramètre lié.",
+    "suggested_fix": "const ville = req.query.ville === undefined ? \"\" : req.query.ville;\nif (typeof ville !== \"string\" || ville.length > 100) return res.sendStatus(400);\nconst sql = \"SELECT t.*, m.prenom, m.telephone, m.email, m.avatar FROM trajets t JOIN membres m ON m.id = t.conducteur_id WHERE t.depart LIKE ? ORDER BY t.date\";\n// Conserver le corps du callback existant et remplacer l’ouverture de l’appel par :\ndb.all(sql, [\"%\" + ville + \"%\"], async function (err, lignes) {",
+    "detected_by": [
+      "llm"
+    ],
+    "id": "SEC-002"
+  },
+  {
+    "axis": "security",
+    "title": "XSS persistante dans les commentaires de trajet",
+    "severity": "major",
+    "confidence": "high",
+    "status": "confirmed",
+    "file": "views/trajet.ejs",
+    "line_start": 22,
+    "line_end": 22,
+    "evidence": "      <p><%- c.texte %></p>",
+    "description": "La publication publique stocke req.body.texte sans nettoyage (routes/trajets.js:44-49). La page de détail recharge les commentaires depuis SQLite (routes/trajets.js:33-40), puis EJS insère le texte comme HTML brut. Le paramétrage SQL ne protège pas le rendu HTML.",
+    "impact": "Du JavaScript enregistré dans un commentaire peut s’exécuter dans le navigateur des visiteurs de la page, agir avec leur session et lire le cookie de session, que l’application ne marque pas HttpOnly.",
+    "reference": {
+      "id": "CWE-79",
+      "url": "https://cwe.mitre.org/data/definitions/79.html"
+    },
+    "recommendation": "Rendre les commentaires en texte échappé. Si du HTML enrichi est indispensable, appliquer un assainissement à liste blanche avant le rendu.",
+    "suggested_fix": "      <p><%= c.texte %></p>",
+    "detected_by": [
+      "llm"
+    ],
+    "id": "SEC-003"
+  },
+  {
+    "axis": "security",
+    "title": "Racine du projet servie publiquement comme répertoire statique",
+    "severity": "major",
+    "confidence": "high",
+    "status": "confirmed",
+    "file": "server.js",
+    "line_start": 12,
+    "line_end": 13,
+    "evidence": "app.use(express.static(__dirname));\napp.use(session({",
+    "description": "Express sert tous les fichiers ordinaires de la racine du projet avant le middleware de session, sans restriction au dossier public. Cette configuration concerne les sources et les modèles. Le fichier SQLite est créé à un chemin relatif au répertoire courant (db.js:3) : il entre aussi dans la racine statique lorsque le processus démarre depuis le dossier du projet. La présence de .env ne suffit pas à démontrer son exposition HTTP, les fichiers cachés étant ignorés par défaut.",
+    "impact": "Divulgation du code et de secrets codés en dur. Si le fichier SQLite est créé dans le dossier servi, téléchargement possible de la base contenant notamment des coordonnées et des empreintes de mots de passe.",
+    "reference": null,
+    "recommendation": "Ne servir que le dossier public sous le préfixe /public afin de conserver les URL d’actifs existantes. Stocker la base dans un répertoire non servi et traiter toute exposition avérée de la base comme un incident.",
+    "suggested_fix": "app.use(\"/public\", express.static(require(\"path\").join(__dirname, \"public\")));",
+    "detected_by": [
+      "llm"
+    ],
+    "id": "SEC-004"
+  },
+  {
+    "axis": "security",
+    "title": "Modification du profil d’un autre membre sans contrôle de propriété",
+    "severity": "major",
+    "confidence": "high",
+    "status": "confirmed",
+    "file": "routes/compte.js",
+    "line_start": 27,
+    "line_end": 30,
+    "evidence": "router.post(\"/:id/profil\", function (req, res, next) {\n  if (!req.session.membre) return res.redirect(\"/\");\n  db.run(\"UPDATE membres SET prenom = ?, telephone = ? WHERE id = ?\",\n    [req.body.prenom, req.body.telephone, req.params.id], function (err) {",
+    "description": "La route vérifie la présence d’une session, puis utilise l’identifiant fourni dans l’URL pour choisir le membre à modifier. Le middleware global ne vérifie ni la propriété du profil ni un rôle (server.js:20-26).",
+    "impact": "Un membre authentifié peut modifier le prénom et le numéro de téléphone d’autres membres, y compris les coordonnées affichées sur leurs trajets.",
+    "reference": {
+      "id": "CWE-639",
+      "url": "https://cwe.mitre.org/data/definitions/639.html"
+    },
+    "recommendation": "Vérifier que l’identifiant de l’URL correspond au membre authentifié, puis utiliser exclusivement l’identifiant issu de la session dans la requête SQL.",
+    "suggested_fix": "  if (!req.session.membre) return res.sendStatus(401);\n  if (req.params.id !== String(req.session.membre.id)) return res.sendStatus(403);\n  db.run(\"UPDATE membres SET prenom = ?, telephone = ? WHERE id = ?\",\n    [req.body.prenom, req.body.telephone, req.session.membre.id], function (err) {",
+    "detected_by": [
+      "llm"
+    ],
+    "id": "SEC-005"
+  },
+  {
+    "axis": "security",
+    "title": "Mots de passe vérifiés avec SHA-1 sans sel",
+    "severity": "major",
+    "confidence": "high",
+    "status": "confirmed",
+    "file": "routes/compte.js",
+    "line_start": 7,
+    "line_end": 12,
+    "evidence": "function hacher(mdp) {\n  return crypto.createHash(\"sha1\").update(mdp).digest(\"hex\");\n}\n\nrouter.post(\"/connexion\", function (req, res, next) {\n  db.get(\"SELECT * FROM membres WHERE email = ? AND mot_de_passe = ?\", [req.body.email, hacher(req.body.mdp)],",
+    "description": "La connexion compare directement à la valeur stockée une empreinte SHA-1 du mot de passe seul, sans sel ni coût de calcul ajustable. La requête est paramétrée ; le défaut réside dans le stockage des mots de passe.",
+    "impact": "En cas de fuite de la base, les mots de passe peuvent être devinés hors ligne à faible coût et des mots de passe identiques produisent la même empreinte.",
+    "reference": {
+      "id": "CWE-916",
+      "url": "https://cwe.mitre.org/data/definitions/916.html"
+    },
+    "recommendation": "Récupérer le membre par son adresse électronique, puis vérifier le mot de passe avec Argon2id ou scrypt et un sel aléatoire par compte. Migrer les empreintes existantes après une connexion réussie ou imposer une réinitialisation si la base a été exposée.",
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ],
+    "id": "SEC-006"
+  },
+  {
+    "axis": "security",
+    "title": "Cookie de session sans attributs Secure ni HttpOnly",
+    "severity": "major",
+    "confidence": "high",
+    "status": "confirmed",
+    "file": "server.js",
+    "line_start": 17,
+    "line_end": 17,
+    "evidence": "  cookie: { secure: false, httpOnly: false },",
+    "description": "Les deux attributs sont désactivés explicitement dans la configuration globale. Aucun réglage conditionnel lié à HTTPS ne les rétablit dans le dépôt.",
+    "impact": "Le cookie de session est lisible par JavaScript sur l’origine de l’application et peut transiter sur HTTP si le service y est accessible. La XSS persistante confirmée rend la désactivation de HttpOnly particulièrement problématique.",
+    "reference": {
+      "id": "CWE-614",
+      "url": "https://cwe.mitre.org/data/definitions/614.html"
+    },
+    "recommendation": "Activer HttpOnly et servir toute instance partagée en HTTPS avec Secure. Configurer précisément le proxy de confiance si celui-ci termine TLS. Définir SameSite explicitement, en complément des protections CSRF.",
+    "suggested_fix": "  cookie: { secure: true, httpOnly: true, sameSite: \"lax\" },",
+    "detected_by": [
+      "llm"
+    ],
+    "id": "SEC-007"
+  },
+  {
+    "axis": "security",
+    "title": "Secret de signature de session de secours codé en dur",
+    "severity": "minor",
+    "confidence": "high",
+    "status": "confirmed",
+    "file": "server.js",
+    "line_start": 14,
+    "line_end": 14,
+    "evidence": "  secret: proc**** || \"[REDACTED]\",",
+    "description": "Une valeur fixe est utilisée dès que SESSION_SECRET est absent ou vide. Elle est intégrée à la source, que le middleware statique rend par ailleurs publique. L’activation de cette valeur dans un environnement réel n’a pas été vérifiée.",
+    "impact": "Lorsque la valeur de secours est active, la signature ne garantit plus l’intégrité du cookie. Cela ne démontre pas à lui seul un accès à une session authentifiée, dont les données restent stockées côté serveur.",
+    "reference": {
+      "id": "CWE-798",
+      "url": "https://cwe.mitre.org/data/definitions/798.html"
+    },
+    "recommendation": "Supprimer la valeur de secours, refuser de démarrer sans un secret aléatoire fourni par la configuration et invalider les sessions si le secret connu a été utilisé.",
+    "suggested_fix": "Avant l’appel à session :\nif (!process.env.SESSION_SECRET) throw new Error(\"SESSION_SECRET est requis\");\nDans les options de session :\nsecret: proc****,",
+    "detected_by": [
+      "llm"
+    ],
+    "id": "SEC-008"
+  },
+  {
+    "axis": "security",
+    "title": "Absence de protection CSRF sur la connexion et la modification de profil",
+    "severity": "minor",
+    "confidence": "high",
+    "status": "confirmed",
+    "file": "routes/compte.js",
+    "line_start": 11,
+    "line_end": 17,
+    "evidence": "router.post(\"/connexion\", function (req, res, next) {\n  db.get(\"SELECT * FROM membres WHERE email = ? AND mot_de_passe = ?\", [req.body.email, hacher(req.body.mdp)],\n    function (err, membre) {\n      if (err) return next(err);\n      if (!membre) return res.status(401).render(\"index\", { trajets: [], ville: \"\", erreur: true });\n      req.session.membre = membre;\n      res.redirect(\"/\");",
+    "description": "La connexion crée une session à partir d’un formulaire POST sans contrôler l’origine ni exiger de jeton CSRF. La modification de profil exige une session, mais pas de preuve que la requête provient de l’application (routes/compte.js:27-34). Aucun contrôle global ne complète ces routes (server.js:10-26).",
+    "impact": "Une navigation déclenchée depuis un autre site peut connecter le navigateur de la victime à un compte choisi par un tiers, sans nécessiter un cookie préexistant. Une modification de profil est également possible dans les contextes où le navigateur joint le cookie à la requête forgée.",
+    "reference": {
+      "id": "CWE-352",
+      "url": "https://cwe.mitre.org/data/definitions/352.html"
+    },
+    "recommendation": "Exiger un jeton CSRF lié à la session, y compris une session anonyme pour le formulaire de connexion. Vérifier également l’origine de confiance des requêtes POST, puis régénérer la session après authentification.",
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ],
+    "id": "SEC-009"
+  },
+  {
+    "axis": "security",
+    "title": "Aucune limitation des tentatives de connexion dans l’application",
+    "severity": "minor",
+    "confidence": "high",
+    "status": "confirmed",
+    "file": "routes/compte.js",
+    "line_start": 11,
+    "line_end": 15,
+    "evidence": "router.post(\"/connexion\", function (req, res, next) {\n  db.get(\"SELECT * FROM membres WHERE email = ? AND mot_de_passe = ?\", [req.body.email, hacher(req.body.mdp)],\n    function (err, membre) {\n      if (err) return next(err);\n      if (!membre) return res.status(401).render(\"index\", { trajets: [], ville: \"\", erreur: true });",
+    "description": "Chaque POST déclenche une vérification d’identifiants. Ni le routeur ni les middlewares globaux (server.js:10-26) n’imposent de quota ou de délai progressif. Une éventuelle protection externe n’a pas été vérifiée.",
+    "impact": "Sans protection en amont, la route accepte des tentatives automatisées répétées contre les comptes, notamment avec des mots de passe réutilisés.",
+    "reference": null,
+    "recommendation": "Limiter les échecs par compte et par origine réseau, appliquer des délais progressifs et surveiller les volumes anormaux. Éviter les verrouillages durables qu’un tiers pourrait déclencher contre un compte.",
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ],
+    "id": "SEC-010"
+  },
+  {
+    "axis": "security",
+    "title": "Le géocodage externe peut bloquer la recherche ou laisser une erreur non gérée",
+    "severity": "major",
+    "confidence": "high",
+    "status": "confirmed",
+    "file": "routes/trajets.js",
+    "line_start": 25,
+    "line_end": 30,
+    "evidence": "    for (const trajet of liste) {\n      trajet.position = await coordonnees(trajet.depart);\n      trajet.dateLisible = moment(trajet.date).format(\"dddd D MMMM [à] HH[h]mm\");\n    }\n    res.render(\"index\", { trajets: liste, ville });\n  });",
+    "description": "Chaque recherche publique peut lancer un appel externe séquentiel par résultat, sans pagination. Le client Axios local ne fixe aucun délai (routes/trajets.js:8-13). Si l’appel échoue, le rejet sort du callback asynchrone SQLite sans être transmis à next(err). La position calculée n’est pas utilisée par le rendu de la liste ni par son script (views/index.ejs et public/js/carte.js).",
+    "impact": "Des recherches répétées peuvent épuiser le quota du fournisseur et maintenir de nombreuses requêtes ouvertes. Une panne du fournisseur peut empêcher l’affichage de la liste et, selon la politique Node.js relative aux rejets non gérés, arrêter le processus.",
+    "reference": null,
+    "recommendation": "Supprimer le géocodage du rendu de la liste tant que son résultat n’y est pas utilisé, et paginer les résultats SQLite. Si le géocodage devient nécessaire, le mettre en cache, imposer un délai et prévoir un rendu dégradé en cas d’erreur.",
+    "suggested_fix": "    for (const trajet of liste) {\n      trajet.dateLisible = moment(trajet.date).format(\"dddd D MMMM [à] HH[h]mm\");\n    }\n    res.render(\"index\", { trajets: liste, ville });",
+    "detected_by": [
+      "llm"
+    ],
+    "id": "SEC-011"
+  },
+  {
+    "axis": "security",
+    "title": "Jetons de réinitialisation générés avec Math.random",
+    "severity": "minor",
+    "confidence": "medium",
+    "status": "suspected",
+    "file": "routes/compte.js",
+    "line_start": 21,
+    "line_end": 24,
+    "evidence": "router.post(\"/mot-de-passe-oublie\", function (req, res) {\n  const jeton = Math.random().toString(36).slice(2, 10);\n  db.run(\"UPDATE membres SET jeton_reinit = ? WHERE email = ?\", [jeton, req.body.email]);\n  res.send(\"Si le compte existe, un lien a été envoyé.\");",
+    "description": "La route génère un jeton court avec un générateur non cryptographique, puis le stocke en clair. Le schéma ne prévoit pas d’expiration (db.js:6-7). Aucun envoi effectif ni endpoint validant ce jeton n’a été trouvé.",
+    "impact": "Un parcours de réinitialisation qui accepterait ces jetons pourrait exposer les comptes à leur prédiction, à leur réutilisation ou à leur divulgation depuis la base. Aucune prise de contrôle par cette voie n’est établie dans le code examiné.",
+    "reference": null,
+    "recommendation": "Désactiver la route tant que le parcours n’est pas complet, ou générer les jetons avec crypto.randomBytes(32), ne stocker qu’une empreinte, imposer une expiration et les invalider après usage.",
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ],
+    "id": "SEC-012"
+  },
+  {
+    "axis": "security",
+    "title": "Numéros de téléphone visibles dans la liste publique des trajets",
+    "severity": "minor",
+    "confidence": "medium",
+    "status": "suspected",
+    "file": "views/index.ejs",
+    "line_start": 28,
+    "line_end": 28,
+    "evidence": "          <p class=\"details\"><%= t.dateLisible %> · <%= t.prix %> € · <%= t.prenom %> · <%= t.telephone %></p>",
+    "description": "La requête de l’accueil sélectionne le numéro du conducteur et le modèle l’affiche sans condition d’authentification (routes/trajets.js:15-19 et 29). L’affichage public est établi ; le dépôt ne permet pas de confirmer que les membres ont choisi cette visibilité ou qu’elle est requise par le service.",
+    "impact": "Les coordonnées peuvent être collectées sans compte et rapprochées des dates et lieux de départ.",
+    "reference": null,
+    "recommendation": "Retirer le téléphone de la liste publique et de sa requête SQL, sauf choix explicite et documenté de publication. À défaut, ne communiquer ces coordonnées qu’aux membres autorisés ou utiliser une messagerie interne.",
+    "suggested_fix": "          <p class=\"details\"><%= t.dateLisible %> · <%= t.prix %> € · <%= t.prenom %></p>",
+    "detected_by": [
+      "llm"
+    ],
+    "id": "SEC-013"
+  },
+  {
+    "axis": "security",
+    "title": "Ressources CDN chargées sans vérification d’intégrité",
+    "severity": "minor",
+    "confidence": "high",
+    "status": "confirmed",
+    "file": "views/partials/entete.ejs",
+    "line_start": 7,
+    "line_end": 10,
+    "evidence": "  <link rel=\"stylesheet\" href=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.css\">\n  <link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.css\">\n  <link rel=\"stylesheet\" href=\"/public/css/style.css\">\n  <script src=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.js\"></script>",
+    "description": "Les URL du script Leaflet et des feuilles de style tierces ciblent des versions précises, mais le navigateur ne vérifie pas leur contenu par SRI. Le script est inclus dans l’en-tête partagé des pages.",
+    "impact": "Si le contenu du CDN est altéré, un script modifié peut s’exécuter sous l’origine de l’application. Aucun signe d’altération effective n’a été observé.",
+    "reference": {
+      "id": "SRI",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity"
+    },
+    "recommendation": "Héberger des copies vérifiées localement ou fournir des empreintes SRI vérifiées pour les ressources CDN fixes, avec l’attribut crossorigin adapté.",
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ],
+    "id": "SEC-014"
+  }
+]
