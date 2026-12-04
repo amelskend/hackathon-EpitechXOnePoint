@@ -134,7 +134,7 @@
   "errors": [],
   "repo": "audit-finale",
   "commit": "b2d17d7e7a46486c75c47cd8ca1350858c561af0",
-  "generated_at": "2026-12-04T14:45:04+00:00",
+  "generated_at": "2026-12-04T15:33:24+00:00",
   "risk": {
     "level": "critical",
     "label": "Élevé",
@@ -142,527 +142,402 @@
   },
   "improvement_plan": [
     {
-      "priority": "P1",
-      "priority_label": "Immédiat",
+      "horizon": "now",
       "severity": "critical",
       "axis": "security",
       "title": "Fichier .env versionné contenant des secrets",
       "count": 1,
       "confirmed": 1,
       "suspected": 0,
-      "files": [
-        ".env"
+      "label": "1 × Fichier .env versionné contenant des secrets",
+      "files": ".env",
+      "effort": "faible",
+      "pourquoi": "Le fichier .env contient les mots de passe de l'application : le publier revient à donner les clés.",
+      "etapes": [
+        "Révoquer et régénérer chaque secret du fichier.",
+        "Retirer le fichier du suivi (git rm --cached .env) et l'ajouter à .gitignore.",
+        "Fournir un .env.example avec des valeurs fictives."
       ],
-      "items": [
-        {
-          "id": "SEC-01",
-          "file": ".env",
-          "line_start": 2,
-          "line_end": 2,
-          "status": "confirmed",
-          "severity": "critical"
-        }
-      ],
-      "impact": "Les secrets de configuration sont publiés avec le code et restent dans l'historique git.",
-      "recommendation": "Retirer le fichier du suivi (git rm --cached), l'ajouter à .gitignore, fournir un .env.example sans valeurs et révoquer les secrets exposés.",
       "reference": {
         "id": "CWE-798",
         "url": "https://cwe.mitre.org/data/definitions/798.html"
       },
-      "suggested_fix": null
+      "ids": [
+        "SEC-01"
+      ]
     },
     {
-      "priority": "P1",
-      "priority_label": "Immédiat",
+      "horizon": "now",
       "severity": "critical",
       "axis": "security",
       "title": "Mot de passe haché avec un algorithme rapide ou un coût trop faible",
       "count": 1,
       "confirmed": 1,
       "suspected": 0,
-      "files": [
-        "routes/compte.js"
+      "label": "1 × Mot de passe haché avec un algorithme rapide ou un coût trop faible",
+      "files": "routes/compte.js",
+      "effort": "moyen",
+      "pourquoi": "Si la base fuite, des mots de passe hachés trop rapidement sont retrouvés en quelques minutes.",
+      "etapes": [
+        "Hacher avec bcrypt (coût 12) ou Argon2id.",
+        "Re-hacher chaque mot de passe à la prochaine connexion réussie.",
+        "Ne plus utiliser MD5 ou SHA seuls pour un mot de passe."
       ],
-      "items": [
-        {
-          "id": "SEC-02",
-          "file": "routes/compte.js",
-          "line_start": 8,
-          "line_end": 8,
-          "status": "confirmed",
-          "severity": "critical"
-        }
-      ],
-      "impact": "En cas de fuite de la base, les mots de passe sont retrouvés en quelques minutes par force brute ou tables précalculées.",
-      "recommendation": "Hacher les mots de passe avec Argon2id, scrypt ou bcrypt (coût d'au moins 10, sel automatique) ; ne jamais utiliser MD5, SHA-1 ou SHA-2 seuls pour un mot de passe.",
       "reference": {
         "id": "CWE-916",
         "url": "https://cwe.mitre.org/data/definitions/916.html"
       },
-      "suggested_fix": "const empreinte = await bcrypt.hash(motDePasse, 12);"
+      "ids": [
+        "SEC-02"
+      ]
     },
     {
-      "priority": "P1",
-      "priority_label": "Immédiat",
+      "horizon": "now",
       "severity": "critical",
       "axis": "security",
       "title": "Exécution dynamique de code (eval, exec, new Function)",
       "count": 1,
       "confirmed": 1,
       "suspected": 0,
-      "files": [
-        "routes/trajets.js"
+      "label": "1 × Exécution dynamique de code (eval, exec, new Function)",
+      "files": "routes/trajets.js",
+      "effort": "moyen",
+      "pourquoi": "eval exécute du texte comme du code : si ce texte vient d'un utilisateur, il peut faire exécuter ce qu'il veut au serveur.",
+      "etapes": [
+        "Supprimer eval et new Function.",
+        "Utiliser JSON.parse pour lire des données, ou une table des opérations autorisées."
       ],
-      "items": [
-        {
-          "id": "SEC-03",
-          "file": "routes/trajets.js",
-          "line_start": 23,
-          "line_end": 23,
-          "status": "confirmed",
-          "severity": "critical"
-        }
-      ],
-      "impact": "Si la chaîne évaluée contient une donnée externe, un attaquant peut exécuter du code arbitraire sur le serveur ou dans le navigateur.",
-      "recommendation": "Supprimer eval, exec et new Function ; utiliser JSON.parse, ast.literal_eval ou une table de correspondance explicite des opérations autorisées.",
       "reference": {
         "id": "CWE-95",
         "url": "https://cwe.mitre.org/data/definitions/95.html"
       },
-      "suggested_fix": null
+      "ids": [
+        "SEC-03"
+      ]
     },
     {
-      "priority": "P2",
-      "priority_label": "Court terme",
+      "horizon": "now",
       "severity": "major",
       "axis": "green-it",
       "title": "Image trop lourde",
       "count": 4,
       "confirmed": 4,
       "suspected": 0,
-      "files": [
-        "public/img/avatars/membre-1.png",
-        "public/img/avatars/membre-2.png",
-        "public/img/avatars/membre-3.png",
-        "public/img/campus.png"
+      "label": "4 × Image trop lourde",
+      "files": "public/img/campus.png, public/img/avatars/membre-1.png, public/img/avatars/membre-2.png, public/img/avatars/membre-3.png",
+      "effort": "faible",
+      "pourquoi": "Une image trop lourde ralentit la page et consomme des données et de l'énergie à chaque visite.",
+      "etapes": [
+        "Redimensionner l'image à sa taille d'affichage réelle.",
+        "La convertir en WebP ou AVIF et la compresser.",
+        "Ajouter loading=\"lazy\" si elle est hors du premier écran."
       ],
-      "items": [
-        {
-          "id": "GREEN-01",
-          "file": "public/img/campus.png",
-          "line_start": null,
-          "line_end": null,
-          "status": "confirmed",
-          "severity": "major"
-        },
-        {
-          "id": "GREEN-03",
-          "file": "public/img/avatars/membre-1.png",
-          "line_start": null,
-          "line_end": null,
-          "status": "confirmed",
-          "severity": "minor"
-        },
-        {
-          "id": "GREEN-04",
-          "file": "public/img/avatars/membre-2.png",
-          "line_start": null,
-          "line_end": null,
-          "status": "confirmed",
-          "severity": "minor"
-        },
-        {
-          "id": "GREEN-05",
-          "file": "public/img/avatars/membre-3.png",
-          "line_start": null,
-          "line_end": null,
-          "status": "confirmed",
-          "severity": "minor"
-        }
-      ],
-      "impact": "Chaque affichage transfère ce poids : temps de chargement, données mobiles et énergie consommée augmentent, surtout sur les réseaux lents.",
-      "recommendation": "Redimensionner l'image à sa taille d'affichage, la compresser et la servir en WebP ou AVIF, avec loading=\"lazy\" hors écran.",
       "reference": {
         "id": "RGESN (référentiel général d'écoconception de services numériques)",
         "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
       },
-      "suggested_fix": null
+      "ids": [
+        "GREEN-01",
+        "GREEN-03",
+        "GREEN-04",
+        "GREEN-05"
+      ]
     },
     {
-      "priority": "P2",
-      "priority_label": "Court terme",
+      "horizon": "now",
       "severity": "major",
       "axis": "accessibility",
       "title": "Champ de formulaire sans étiquette ni instruction",
       "count": 2,
       "confirmed": 2,
       "suspected": 0,
-      "files": [
-        "views/index.ejs"
+      "label": "2 × Champ de formulaire sans étiquette ni instruction",
+      "files": "views/index.ejs (2)",
+      "effort": "faible",
+      "pourquoi": "Sans étiquette, on ne sait pas quoi saisir dans le champ, ni s'il est obligatoire.",
+      "etapes": [
+        "Ajouter un <label> visible relié au champ (for = id).",
+        "Indiquer les champs obligatoires avec required ou aria-required=\"true\".",
+        "Garder le placeholder seulement comme exemple de saisie."
       ],
-      "items": [
-        {
-          "id": "A11Y-02",
-          "file": "views/index.ejs",
-          "line_start": 10,
-          "line_end": 10,
-          "status": "confirmed",
-          "severity": "major"
-        },
-        {
-          "id": "A11Y-05",
-          "file": "views/index.ejs",
-          "line_start": 9,
-          "line_end": 9,
-          "status": "confirmed",
-          "severity": "minor"
-        }
-      ],
-      "impact": "Une personne utilisant un lecteur d'écran ne sait pas quoi saisir dans ce champ.",
-      "recommendation": "Ajouter un <label> visible associé au champ ; garder le placeholder seulement comme exemple de saisie.",
       "reference": {
         "id": "WCAG 2.2 - 3.3.2 Étiquettes ou instructions (RGAA 11.1, 11.2)",
         "url": "https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html"
       },
-      "suggested_fix": "<select name=\"filtre\" id=\"filtre\">\n      <option value=\"\">Tous les trajets</option>\n      <option value=\"trajet.prix <= 3\">3 € ou moins</option>\n      <option value=\"trajet.places >= 2\">Au moins 2 places</option>\n    </select>\n    <label for=\"filtre\">Filtre de recherche</label>"
+      "ids": [
+        "A11Y-02",
+        "A11Y-05"
+      ]
     },
     {
-      "priority": "P2",
-      "priority_label": "Court terme",
+      "horizon": "now",
       "severity": "major",
       "axis": "security",
       "title": "Cookie sensible sans attribut Secure",
       "count": 1,
       "confirmed": 1,
       "suspected": 0,
-      "files": [
-        "server.js"
+      "label": "1 × Cookie sensible sans attribut Secure",
+      "files": "server.js",
+      "effort": "faible",
+      "pourquoi": "Sans Secure, le cookie de session peut circuler en clair et être intercepté (wifi public).",
+      "etapes": [
+        "Ajouter secure: true au cookie de session en production.",
+        "Derrière un proxy, ajouter app.set(\"trust proxy\", 1)."
       ],
-      "items": [
-        {
-          "id": "SEC-04",
-          "file": "server.js",
-          "line_start": 17,
-          "line_end": 17,
-          "status": "confirmed",
-          "severity": "major"
-        }
-      ],
-      "impact": "Le cookie de session peut être envoyé en HTTP non chiffré et intercepté sur le réseau.",
-      "recommendation": "Poser secure: true sur les cookies de session en production (express-session : cookie: { secure: true }, avec app.set('trust proxy', 1) derrière un proxy).",
       "reference": {
         "id": "CWE-614",
         "url": "https://cwe.mitre.org/data/definitions/614.html"
       },
-      "suggested_fix": "cookie: { httpOnly: true, secure: true, sameSite: \"lax\" }"
+      "ids": [
+        "SEC-04"
+      ]
     },
     {
-      "priority": "P2",
-      "priority_label": "Court terme",
+      "horizon": "now",
       "severity": "major",
       "axis": "accessibility",
       "title": "Contraste du texte insuffisant",
       "count": 1,
       "confirmed": 1,
       "suspected": 0,
-      "files": [
-        "public/css/style.css"
+      "label": "1 × Contraste du texte insuffisant",
+      "files": "public/css/style.css",
+      "effort": "faible",
+      "pourquoi": "Un texte trop pâle sur son fond est difficile, voire impossible, à lire.",
+      "etapes": [
+        "Mesurer le contraste texte/fond : 4,5:1 minimum (3:1 pour le grand texte).",
+        "Foncer la couleur du texte ou éclaircir le fond.",
+        "Vérifier à nouveau avec un outil de contraste."
       ],
-      "items": [
-        {
-          "id": "A11Y-01",
-          "file": "public/css/style.css",
-          "line_start": 65,
-          "line_end": 70,
-          "status": "confirmed",
-          "severity": "major"
-        }
-      ],
-      "impact": "Le texte est difficile à lire pour les personnes malvoyantes ou en plein soleil.",
-      "recommendation": "Choisir des couleurs de texte et de fond qui atteignent au moins 4.5:1 (3:1 pour un grand texte).",
       "reference": {
         "id": "WCAG 2.2 - 1.4.3 Contraste minimum (RGAA 3.2)",
         "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
       },
-      "suggested_fix": ".bouton {\n  display: inline-block;\n  padding: 0.6rem 1.2rem;\n  background: #8bc34a;\n  color: #000;\n  text-decoration: none;\n}"
+      "ids": [
+        "A11Y-01"
+      ]
     },
     {
-      "priority": "P2",
-      "priority_label": "Court terme",
+      "horizon": "now",
       "severity": "major",
       "axis": "accessibility",
       "title": "Image sans alternative textuelle",
       "count": 1,
       "confirmed": 1,
       "suspected": 0,
-      "files": [
-        "views/index.ejs"
+      "label": "1 × Image sans alternative textuelle",
+      "files": "views/index.ejs",
+      "effort": "faible",
+      "pourquoi": "Une personne aveugle n'entend rien à la place de l'image : l'information qu'elle porte est perdue.",
+      "etapes": [
+        "Repérer chaque image signalée.",
+        "Ajouter un attribut alt qui dit ce que l'image apporte (pas « image de… »).",
+        "Mettre alt=\"\" si l'image est purement décorative."
       ],
-      "items": [
-        {
-          "id": "A11Y-03",
-          "file": "views/index.ejs",
-          "line_start": 25,
-          "line_end": 25,
-          "status": "confirmed",
-          "severity": "major"
-        }
-      ],
-      "impact": "Les personnes aveugles ou malvoyantes perdent l'information portée par l'image.",
-      "recommendation": "Ajouter un alt qui décrit l'information portée par l'image, ou alt=\"\" si elle est purement décorative.",
       "reference": {
         "id": "WCAG 2.2 - 1.1.1 Contenu non textuel (RGAA 1.1, 1.2)",
         "url": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html"
       },
-      "suggested_fix": "<img src=\"/public/img/avatars/<%= t.avatar %>\" class=\"avatar\" alt=\"Photo de <%= t.prenom %>\">"
+      "ids": [
+        "A11Y-03"
+      ]
     },
     {
-      "priority": "P2",
-      "priority_label": "Court terme",
+      "horizon": "now",
       "severity": "major",
       "axis": "accessibility",
       "title": "Composant sans nom accessible ou sans rôle",
       "count": 1,
       "confirmed": 1,
       "suspected": 0,
-      "files": [
-        "views/trajet.ejs"
+      "label": "1 × Composant sans nom accessible ou sans rôle",
+      "files": "views/trajet.ejs",
+      "effort": "faible",
+      "pourquoi": "Un bouton sans nom (ou avec un simple symbole) est annoncé « bouton », sans dire à quoi il sert.",
+      "etapes": [
+        "Donner un nom à l'élément : texte visible ou aria-label.",
+        "Utiliser un élément natif <button> plutôt qu'un <div> cliquable.",
+        "Donner un attribut title à chaque iframe."
       ],
-      "items": [
-        {
-          "id": "A11Y-04",
-          "file": "views/trajet.ejs",
-          "line_start": 16,
-          "line_end": 16,
-          "status": "confirmed",
-          "severity": "major"
-        }
-      ],
-      "impact": "Une personne utilisant un lecteur d'écran ne sait pas ce que contient le cadre.",
-      "recommendation": "Donner un texte visible ou un aria-label au bouton, un title à l'iframe, et un role et des états ARIA aux composants personnalisés (ou utiliser l'élément HTML natif).",
       "reference": {
         "id": "WCAG 2.2 - 4.1.2 Nom, rôle et valeur (RGAA 7.1, 11.9)",
         "url": "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html"
       },
-      "suggested_fix": null
+      "ids": [
+        "A11Y-04"
+      ]
     },
     {
-      "priority": "P2",
-      "priority_label": "Court terme",
+      "horizon": "now",
       "severity": "major",
       "axis": "security",
       "title": "Requête SQL construite avec une variable",
       "count": 1,
       "confirmed": 0,
       "suspected": 1,
-      "files": [
-        "routes/trajets.js"
+      "label": "1 × Requête SQL construite avec une variable",
+      "files": "routes/trajets.js",
+      "effort": "faible",
+      "pourquoi": "Un attaquant peut modifier la requête en tapant du SQL dans un champ : lire, modifier ou effacer la base.",
+      "etapes": [
+        "Remplacer la concaténation par une requête paramétrée (? ou $1).",
+        "Passer les valeurs dans un tableau séparé.",
+        "Tester avec une valeur contenant une apostrophe."
       ],
-      "items": [
-        {
-          "id": "SEC-05",
-          "file": "routes/trajets.js",
-          "line_start": 17,
-          "line_end": 17,
-          "status": "suspected",
-          "severity": "major"
-        }
-      ],
-      "impact": "Une valeur contrôlée par l'utilisateur peut modifier la requête : lecture, modification ou suppression de données (injection SQL).",
-      "recommendation": "Utiliser des requêtes paramétrées (placeholders ? ou $1, requêtes préparées de l'ORM) au lieu de la concaténation, des templates ou du formatage de chaîne.",
       "reference": {
         "id": "CWE-89",
         "url": "https://cwe.mitre.org/data/definitions/89.html"
       },
-      "suggested_fix": "db.query(\"SELECT ... WHERE id = ?\", [valeur]);"
+      "ids": [
+        "SEC-05"
+      ]
     },
     {
-      "priority": "P3",
-      "priority_label": "À planifier",
+      "horizon": "later",
       "severity": "minor",
       "axis": "accessibility",
       "title": "Lien sans texte explicite",
       "count": 2,
       "confirmed": 2,
       "suspected": 0,
-      "files": [
-        "views/partials/entete.ejs"
+      "label": "2 × Lien sans texte explicite",
+      "files": "views/partials/entete.ejs (2)",
+      "effort": "faible",
+      "pourquoi": "« Cliquez ici » ou un lien vide ne dit pas où il mène quand on le lit hors de son contexte.",
+      "etapes": [
+        "Réécrire le texte du lien pour qu'il décrive sa destination.",
+        "Pour un lien en icône, ajouter un aria-label explicite."
       ],
-      "items": [
-        {
-          "id": "A11Y-07",
-          "file": "views/partials/entete.ejs",
-          "line_start": 16,
-          "line_end": 16,
-          "status": "confirmed",
-          "severity": "minor"
-        },
-        {
-          "id": "A11Y-08",
-          "file": "views/partials/entete.ejs",
-          "line_start": 17,
-          "line_end": 17,
-          "status": "confirmed",
-          "severity": "minor"
-        }
-      ],
-      "impact": "Un lecteur d'écran annonce seulement « lien », sans indiquer sa destination.",
-      "recommendation": "Donner à chaque lien un intitulé qui décrit sa destination, ou compléter un texte court avec aria-label.",
       "reference": {
         "id": "WCAG 2.2 - 2.4.4 Fonction du lien (selon le contexte) (RGAA 6.1, 6.2)",
         "url": "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html"
       },
-      "suggested_fix": null
+      "ids": [
+        "A11Y-07",
+        "A11Y-08"
+      ]
     },
     {
-      "priority": "P3",
-      "priority_label": "À planifier",
+      "horizon": "later",
       "severity": "minor",
       "axis": "accessibility",
       "title": "Langue de la page absente",
       "count": 1,
       "confirmed": 1,
       "suspected": 0,
-      "files": [
-        "views/partials/entete.ejs"
+      "label": "1 × Langue de la page absente",
+      "files": "views/partials/entete.ejs",
+      "effort": "faible",
+      "pourquoi": "Sans langue déclarée, la synthèse vocale lit le français avec une prononciation étrangère.",
+      "etapes": [
+        "Ajouter l'attribut lang sur la balise <html>.",
+        "Vérifier que chaque page l'a (gabarit commun)."
       ],
-      "items": [
-        {
-          "id": "A11Y-06",
-          "file": "views/partials/entete.ejs",
-          "line_start": 2,
-          "line_end": 2,
-          "status": "confirmed",
-          "severity": "minor"
-        }
-      ],
-      "impact": "Les synthèses vocales risquent de lire le contenu avec une mauvaise prononciation.",
-      "recommendation": "Ajouter la langue principale du contenu sur la balise html, par exemple <html lang=\"fr\">.",
       "reference": {
         "id": "WCAG 2.2 - 3.1.1 Langue de la page (RGAA 8.3, 8.4)",
         "url": "https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html"
       },
-      "suggested_fix": null
+      "ids": [
+        "A11Y-06"
+      ]
     },
     {
-      "priority": "P3",
-      "priority_label": "À planifier",
+      "horizon": "later",
       "severity": "minor",
       "axis": "green-it",
       "title": "Dépendance lourde connue",
       "count": 1,
       "confirmed": 1,
       "suspected": 0,
-      "files": [
-        "package.json"
+      "label": "1 × Dépendance lourde connue",
+      "files": "package.json",
+      "effort": "moyen",
+      "pourquoi": "Une bibliothèque volumineuse alourdit le code envoyé à chaque utilisateur alors qu'une alternative légère existe.",
+      "etapes": [
+        "Identifier les fonctions réellement utilisées.",
+        "Les remplacer par des API natives (Intl, fetch, querySelector) ou une bibliothèque légère.",
+        "Retirer la dépendance de package.json."
       ],
-      "items": [
-        {
-          "id": "GREEN-02",
-          "file": "package.json",
-          "line_start": 15,
-          "line_end": 15,
-          "status": "confirmed",
-          "severity": "minor"
-        }
-      ],
-      "impact": "Le code de la dépendance alourdit le bundle livré à chaque utilisateur alors que des alternatives natives ou plus légères existent.",
-      "recommendation": "Remplacer moment par Intl, date-fns ou Day.js ; lodash par des fonctions natives ou des imports unitaires (lodash-es) ; jquery par les API DOM natives.",
       "reference": {
         "id": "RGESN (référentiel général d'écoconception de services numériques)",
         "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
       },
-      "suggested_fix": null
+      "ids": [
+        "GREEN-02"
+      ]
     },
     {
-      "priority": "P3",
-      "priority_label": "À planifier",
+      "horizon": "later",
       "severity": "minor",
       "axis": "green-it",
       "title": "Police externe chargée par la page",
       "count": 1,
       "confirmed": 1,
       "suspected": 0,
-      "files": [
-        "views/partials/entete.ejs"
+      "label": "1 × Police externe chargée par la page",
+      "files": "views/partials/entete.ejs",
+      "effort": "faible",
+      "pourquoi": "Une police chargée depuis un autre site ajoute des requêtes et retarde l'affichage du texte.",
+      "etapes": [
+        "Préférer une police système (system-ui).",
+        "Sinon, héberger une seule police en WOFF2, limitée aux graisses utilisées."
       ],
-      "items": [
-        {
-          "id": "GREEN-06",
-          "file": "views/partials/entete.ejs",
-          "line_start": 8,
-          "line_end": 8,
-          "status": "confirmed",
-          "severity": "minor"
-        }
-      ],
-      "impact": "Requêtes supplémentaires vers un tiers à chaque visite, poids des fichiers de police et affichage retardé du texte.",
-      "recommendation": "Privilégier les polices système, sinon auto-héberger une seule police en WOFF2, réduite aux caractères et graisses utilisés.",
       "reference": {
         "id": "RGESN (référentiel général d'écoconception de services numériques)",
         "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
       },
-      "suggested_fix": null
+      "ids": [
+        "GREEN-06"
+      ]
     },
     {
-      "priority": "P3",
-      "priority_label": "À planifier",
+      "horizon": "later",
       "severity": "minor",
       "axis": "green-it",
       "title": "Script externe chargé par la page",
       "count": 1,
       "confirmed": 1,
       "suspected": 0,
-      "files": [
-        "views/partials/entete.ejs"
+      "label": "1 × Script externe chargé par la page",
+      "files": "views/partials/entete.ejs",
+      "effort": "moyen",
+      "pourquoi": "Un script tiers est téléchargé et exécuté à chaque visite, même s'il sert peu.",
+      "etapes": [
+        "Vérifier si le script est vraiment nécessaire ; sinon le supprimer.",
+        "Sinon, l'héberger localement en version minifiée, chargé avec defer."
       ],
-      "items": [
-        {
-          "id": "GREEN-07",
-          "file": "views/partials/entete.ejs",
-          "line_start": 10,
-          "line_end": 10,
-          "status": "confirmed",
-          "severity": "minor"
-        }
-      ],
-      "impact": "Requête et exécution d'un script tiers à chaque visite : poids transféré, temps CPU et dépendance à un domaine externe.",
-      "recommendation": "Supprimer les scripts tiers non indispensables ; sinon les héberger localement, minifiés, chargés avec defer.",
       "reference": {
         "id": "RGESN (référentiel général d'écoconception de services numériques)",
         "url": "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
       },
-      "suggested_fix": null
+      "ids": [
+        "GREEN-07"
+      ]
     },
     {
-      "priority": "P3",
-      "priority_label": "À planifier",
+      "horizon": "later",
       "severity": "minor",
       "axis": "accessibility",
       "title": "Structure non restituée : saut de niveau de titre ou étiquette non associée",
       "count": 1,
       "confirmed": 0,
       "suspected": 1,
-      "files": [
-        "views/index.ejs"
+      "label": "1 × Structure non restituée : saut de niveau de titre ou étiquette non associée",
+      "files": "views/index.ejs",
+      "effort": "faible",
+      "pourquoi": "Les lecteurs d'écran s'appuient sur les titres et les étiquettes pour parcourir la page : une structure incohérente désoriente.",
+      "etapes": [
+        "Respecter l'ordre des niveaux de titre (h1, puis h2, puis h3).",
+        "Relier chaque label à son champ avec for et id identiques."
       ],
-      "items": [
-        {
-          "id": "A11Y-09",
-          "file": "views/index.ejs",
-          "line_start": 27,
-          "line_end": 27,
-          "status": "suspected",
-          "severity": "minor"
-        }
-      ],
-      "impact": "La navigation par titres d'un lecteur d'écran donne une structure incohérente.",
-      "recommendation": "Respecter une hiérarchie de titres sans saut ; associer chaque étiquette à son champ avec for/id ou en englobant le champ dans <label>.",
       "reference": {
         "id": "WCAG 2.2 - 1.3.1 Information et relations (RGAA 9.1, 11.1)",
         "url": "https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html"
       },
-      "suggested_fix": "<h2><%= t.depart %> → <%= t.arrivee %></h2>"
+      "ids": [
+        "A11Y-09"
+      ]
     }
   ],
   "counts": {

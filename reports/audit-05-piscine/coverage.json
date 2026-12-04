@@ -124,7 +124,7 @@
   "errors": [],
   "repo": "audit-05-piscine",
   "commit": "27b258a3daf1f6840b40080934cf1983cc44e8e6",
-  "generated_at": "2026-12-04T14:45:34+00:00",
+  "generated_at": "2026-12-04T15:34:33+00:00",
   "risk": {
     "level": "major",
     "label": "Modéré",
@@ -132,34 +132,29 @@
   },
   "improvement_plan": [
     {
-      "priority": "P2",
-      "priority_label": "Court terme",
+      "horizon": "now",
       "severity": "major",
       "axis": "accessibility",
       "title": "Image sans alternative textuelle",
       "count": 1,
       "confirmed": 1,
       "suspected": 0,
-      "files": [
-        "public/index.html"
+      "label": "1 × Image sans alternative textuelle",
+      "files": "public/index.html",
+      "effort": "faible",
+      "pourquoi": "Une personne aveugle n'entend rien à la place de l'image : l'information qu'elle porte est perdue.",
+      "etapes": [
+        "Repérer chaque image signalée.",
+        "Ajouter un attribut alt qui dit ce que l'image apporte (pas « image de… »).",
+        "Mettre alt=\"\" si l'image est purement décorative."
       ],
-      "items": [
-        {
-          "id": "A11Y-01",
-          "file": "public/index.html",
-          "line_start": 68,
-          "line_end": 68,
-          "status": "confirmed",
-          "severity": "major"
-        }
-      ],
-      "impact": "Les personnes aveugles ou malvoyantes perdent l'information portée par l'image.",
-      "recommendation": "Ajouter un alt qui décrit l'information portée par l'image, ou alt=\"\" si elle est purement décorative.",
       "reference": {
         "id": "WCAG 2.2 - 1.1.1 Contenu non textuel (RGAA 1.1, 1.2)",
         "url": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html"
       },
-      "suggested_fix": "<img src=\"img/plan.svg\" width=\"480\" height=\"300\" alt=\"Plan du site montrant l'arrêt bus Piscine et la rue des Tilleuls\">"
+      "ids": [
+        "A11Y-01"
+      ]
     }
   ],
   "counts": {
