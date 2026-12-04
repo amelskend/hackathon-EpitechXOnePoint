@@ -1,6 +1,7 @@
 """Point d'entrée CLI d'AuditAI.
 
 Usage : python main.py --repo targets/<depot> [--axis <axe>] [--llm] [--llm-max N]
+Entraînement (agent Ollama, branche dev) : python main.py --repo targets/<depot> --axis <axe> --version N
 
 Enchaînement : outils déterministes des trois axes (tools/*_tools.py), contrôle
 structurel des findings (fichier et lignes existants), puis write_report vers
@@ -121,6 +122,74 @@ def check_finding(repo: Path, finding: dict, cache: dict) -> str | None:
     return None
 
 
+# --- Mode entraînement (branche dev) : agent Ollama via core.runner, versions <axe>-vN ---------
+
+def training_messages(coverage: dict) -> tuple[list, list]:
+    """Toutes les erreurs et limites, globales puis par axe."""
+    blocs = [coverage, *coverage["axes"].values()]
+    return ([m for b in blocs for m in b["errors"]], [m for b in blocs for m in b["limitations"]])
+
+
+def training_render(titre: str, findings: list, coverage: dict) -> str:
+    lignes = [f"# {titre}", "", "Rapport provisoire : findings non vérifiés.", ""]
+    for f in findings:
+        lignes += [f"## [{f['axis']}] [{f['severity']}] {f['title']}",
+                   f"- Fichier : {f['file']}, ligne {f['line_start']}",
+                   f"- Problème : {f['description']}",
+                   f"- Correction : {f['recommendation']}", ""]
+    lignes += ["## Erreurs et limites", ""]
+    erreurs, limites = training_messages(coverage)
+    lignes += [f"- {m}" for m in erreurs + limites]
+    return "\n".join(lignes) + "\n"
+
+
+def version_paths(repo_name: str, axis: str, version: int) -> tuple[Path, Path]:
+    nom = f"{axis}-v{version}"
+    return (REPORTS_ROOT / repo_name / f"{nom}.json",
+            PROJECT_ROOT / "traces" / "training" / repo_name / f"{nom}.md")
+
+
+def run_training_version(repo: Path, axis: str, version: int) -> int:
+    """Lance l'agent d'un axe (core.runner) et écrit <axe>-vN.json et sa trace, sans jamais écraser."""
+    import json
+    from core import validator
+    from core.explorer import explore
+    from core.masking import mask_data
+    from core.runner import MODEL, run_agent
+
+    chemins = version_paths(repo.name, axis, version)
+    existants = [str(p) for p in chemins if p.exists()]
+    if existants:  # vérifié avant l'audit pour ne pas perdre de temps
+        print("Erreur : version déjà existante : " + ", ".join(existants), file=sys.stderr)
+        return 2
+    inventaire = explore(repo)
+    coverage = {"model": MODEL, "tools": ["python"], "axes": {},
+                "excluded": [{"file": s["path"], "reason": s["reason"]} for s in inventaire["skipped"]],
+                "limitations": ["OpenCode non utilisé (trop lent) : appel direct à Ollama en local"],
+                "errors": list(inventaire["errors"])}
+    resultat = run_agent(axis, repo, inventaire)
+    findings = resultat["findings"]
+    if axis == "security":
+        for finding in findings:
+            finding["evidence"] = "(masquée)"
+    coverage["axes"][axis] = {k: resultat[k] for k in ("analyzed_files", "limitations", "errors")}
+    try:
+        findings = validator.validate(repo, findings)
+    except (AttributeError, NotImplementedError):
+        coverage["limitations"].append("Validation des preuves non disponible : findings non vérifiés")
+
+    findings, coverage = mask_data(findings), mask_data(coverage)
+    titre = f"Audit de {repo.name} : {axis} v{version}"
+    contenus = (json.dumps(findings, indent=2, ensure_ascii=False), training_render(titre, findings, coverage))
+    for chemin, texte in zip(chemins, contenus):
+        chemin.parent.mkdir(parents=True, exist_ok=True)
+        with chemin.open("x", encoding="utf-8") as flux:  # "x" : n'écrase jamais
+            flux.write(texte)
+    print(f"Terminé : {chemins[0]} et {chemins[1]} "
+          f"({len(findings)} findings, {len(training_messages(coverage)[0])} erreurs)")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """Lance l'audit du dépôt passé avec --repo et écrit reports/<depot>/. Retourne le code de sortie."""
     parser = argparse.ArgumentParser(description="AuditAI : audit sécurité, accessibilité et Green IT d'un dépôt.")
@@ -130,7 +199,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--llm", action="store_true",
                         help=f"faire confirmer les constats d'accessibilité par {LLM_MODEL} (Ollama local)")
     parser.add_argument("--llm-max", type=int, default=5, help="nombre maximal de constats soumis au modèle")
+    parser.add_argument("--version", type=int,
+                        help="entraînement : agent Ollama sur un seul axe, écrit <axe>-vN (demande un seul --axis)")
     args = parser.parse_args(argv)
+    if args.version is not None and (args.version < 1 or not args.axis or len(args.axis) != 1):
+        parser.error("--version demande un numéro >= 1 et un seul --axis")
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
 
@@ -138,6 +211,8 @@ def main(argv: list[str] | None = None) -> int:
     if not repo.is_dir():
         print(f"Erreur : dépôt introuvable : {args.repo}", file=sys.stderr)
         return 2
+    if args.version is not None:
+        return run_training_version(repo, args.axis[0], args.version)
 
     axes = args.axis or list(AXES)
     reponses = {}

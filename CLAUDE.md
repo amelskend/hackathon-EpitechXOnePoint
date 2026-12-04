@@ -11,7 +11,10 @@ En cas de conflit, la constitution prévaut.
 
 ## Stack
 - Python (venv `.venv/`) pour l'orchestration et les vérifications déterministes.
-- Ollama `qwen3.5:4b` en local : c'est le seul modèle autorisé.
+- Modèles configurables par agent :
+  - Ollama `qwen3.5:4b` pour les audits locaux.
+  - OpenAI GPT via OpenCode pour les audits distants autorisés.
+- Les agents peuvent utiliser des modèles différents tout en respectant le même contrat JSON.
 - OpenCode comme harness (agents dans `.opencode/agents/`, configuration dans `opencode.json`).
 - Scanners optionnels : Gitleaks, OSV-Scanner, Semgrep.
 

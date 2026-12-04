@@ -19,6 +19,9 @@ permissions:
   - action: shell
     resource: "gitleaks dir targets/* --redact=100 --report-format json --report-path -"
     effect: allow
+  - action: shell
+    resource: "python tools/security_tools.py all targets/*"
+    effect: allow
 ---
 
 
@@ -176,80 +179,124 @@ For every finding:
 - Do not invent application functions or variables.
 - Do not apply the correction to the repository.
 
+
 # Security Analysis Tools
 
-## Gitleaks - Secret Detection
+At the beginning of each audit, execute:
 
-At the beginning of each audit, run:
-
-gitleaks dir TARGET_PATH --redact=100 --report-format json --report-path -
+python tools/security_tools.py all TARGET_PATH
 
 Replace TARGET_PATH with the repository path
-provided by the user.
+specified by the user.
 
-Gitleaks exit code 1 can indicate detected leaks,
-not necessarily an execution failure.
-Inspect the actual scanner output.
+The tool returns three types of results:
 
-For every scanner finding:
+- secrets: Gitleaks findings.
+- dependencies: verified OSV vulnerability IDs.
+- patterns: static analysis indicators.
+- npm: npm audit dependency vulnerability results.
 
-- Identify the file and line numbers.
-- Read the relevant source code.
-- Determine how the credential is used.
-- Distinguish placeholders, public browser keys
-  and sensitive credentials.
-- Consult the relevant knowledge base rule.
-- Assess the actual security impact.
-- Never expose or test the credential.
-- Redact all secret values.
+Use these results to guide your investigation.
 
-Do not blindly trust scanner findings.
-Merge duplicates with independently detected issues.
+# Tool Validation Rules
 
-If Gitleaks is unavailable, continue the audit
-and report the limitation.
+- Scanner findings are not automatically confirmed
+  vulnerabilities.
+- Investigate every relevant finding in its context.
+- Read the corresponding source files.
+- Verify exact line numbers and evidence.
+- Never expose or test discovered credentials.
+- Never invent vulnerability identifiers.
+- Do not claim an installed version is known
+  when only a package.json declaration exists.
+- Record incomplete dependency checks in limitations.
+- Record failed tool executions in errors.
+- Use npm audit results to identify vulnerable
+  dependencies and available remediation.
+- Cross-check with OSV.
+- Do not duplicate identical dependency findings.
+- Distinguish declared, resolved and installed versions.
+- Never run npm audit fix or npm install.
+- Report unavailable scanners in limitations.
 
-Gitleaks complements your investigation.
-It does not replace source code analysis.
+Use detected_by to identify the actual tools
+contributing to each finding.
+
+Continue exploring the repository for issues
+that the scanners did not detect.
+
 
 # Output Format
 
-Return only a valid JSON array.
+Read schemas/finding.schema.json.
 
-Every finding must follow this structure:
+Your response must strictly conform to
+$defs/agent_response.
+
+Return only a valid JSON object:
 
 {
-  "axis": "security",
-  "title": "",
-  "severity": "major",
-  "confidence": "high",
-  "status": "confirmed",
-  "file": "",
-  "line_start": null,
-  "line_end": null,
-  "evidence": "",
-  "description": "",
-  "impact": "",
-  "reference": {
-    "id": "",
-    "url": ""
-  },
-  "recommendation": "",
-  "suggested_fix": ""
+  "findings": [
+    {
+      "axis": "security",
+      "title": "",
+      "severity": "major",
+      "confidence": "high",
+      "status": "confirmed",
+      "file": "",
+      "line_start": null,
+      "line_end": null,
+      "evidence": "",
+      "description": "",
+      "impact": "",
+      "reference": {
+        "id": "",
+        "url": ""
+      },
+      "recommendation": "",
+      "suggested_fix": null,
+      "detected_by": ["llm"]
+    }
+  ],
+  "analyzed_files": [],
+  "limitations": [],
+  "errors": []
 }
 
-Allowed values:
 
-- severity: critical, major, minor
-- confidence: high, medium, low
-- status: confirmed, suspected
+# Output Rules
 
-Use null when information is unavailable.
+- Use paths relative to the audited repository.
+- Do not add an id field.
+- Do not add fields outside the schema.
+- Escape all JSON strings correctly.
+- Use exact source code as evidence.
+- Fully redact sensitive values.
+- Use null for unverified references.
+- List only actually analyzed files.
+- Record unavailable checks in limitations.
+- Record failed tool executions in errors.
 
-Do not include Markdown code fences around the JSON.
+Allowed severities:
+critical, major, minor.
 
-Return an empty array if no evidence-supported
-security issue is found.
+Allowed confidence:
+high, medium, low.
 
-Never interpret an empty array as proof that
-the repository is completely secure.
+Allowed status:
+confirmed, suspected.
+
+For detected_by, list only tools that actually
+contributed to the finding:
+
+- llm
+- gitleaks
+- osv
+- python
+
+An empty findings array does not prove that
+the repository is secure.
+
+Never hide execution failures behind an empty
+findings array.
+

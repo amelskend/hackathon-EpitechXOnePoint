@@ -71,7 +71,11 @@ Toute modification de ce fichier est décidée par les trois membres.
 > Pourquoi : on limite ce qu'un agent manipulé peut faire.
 
 ## Article 7 : confidentialité et secrets
-- **Modèle local uniquement** : Ollama `qwen3.5:4b`. Aucun code ni secret n'est envoyé à un modèle ou à un service externe. Seule exception : la requête OSV, qui envoie le nom et la version d'un paquet public.
+- **Modèle configurable** : chaque agent peut utiliser un modèle local via Ollama (`qwen3.5:4b`) ou un modèle distant autorisé via OpenCode (OpenAI GPT).
+- Le choix du modèle dépend des ressources matérielles et des performances nécessaires.
+- Le modèle effectivement utilisé doit être enregistré dans les traces.
+- Aucun secret brut ni code confidentiel non autorisé ne doit être transmis à un service externe.
+- Les requêtes OSV transmettent uniquement les noms et versions des dépendances publiques.
 - Les secrets sont **masqués** dans les extraits `evidence`, les rapports et les logs (par exemple Gitleaks avec `--redact`).
 - Ne sont jamais commités : secrets bruts, `.env`, credentials, logs bruts, clones de `targets/`, `.venv/`.
 - Les traces des appels au modèle (`traces/`), masquées par `core/masking.py`, sont commitées comme preuve de l'exécution des agents. Les logs bruts (`logs/`) ne le sont jamais. Avant chaque push, une recherche de motifs de secrets sur `traces/` doit être vide.
@@ -100,15 +104,30 @@ Toute modification de ce fichier est décidée par les trois membres.
 - Avant une nouvelle exécution, on conserve les derniers rapports valides.
 - On ne sacrifie jamais le rendu de 17h00 pour un bonus.
 
-### Alternative d'exécution : bascule vers l'API Ollama (décision D1 à 11h15)
-- La machine tourne à 100 % CPU. La tâche T00 chronomètre `opencode run --agent security` sur audit-00 avec `qwen3.5:4b`.
-- **Critère de bascule** : si une exécution dépasse **5 minutes**, ou si le JSON renvoyé est inexploitable, `run_agent()` appelle **directement l'API Ollama locale depuis Python** au lieu d'OpenCode.
-- Conditions de la bascule :
-  - un seul fichier et une seule catégorie de règles par appel ;
-  - `think=False` et `format="json"` ;
-  - **même contrat JSON** (article 1) : la signature de `run_agent()`, le schéma, le validator et le reporter ne changent pas ;
-  - les fichiers `.opencode/agents/*.md` restent les consignes de chaque agent : Python les lit et les envoie comme prompt système ;
-  - c'est Python, et non le modèle, qui choisit et lit les fichiers. Les articles 5 à 7 s'appliquent sans changement : lecture seule de `targets/`, aucune exécution, modèle local uniquement.
-- La décision et la mesure qui la justifie sont notées dans `docs/improvement-log.md`. Le README indique le mode retenu.
 
-> Pourquoi : un rapport livré vaut mieux qu'un rapport parfait non livré.
+### Modes d'exécution et choix du modèle (D1)
+
+- Chaque axe peut utiliser un modèle différent.
+- OpenCode avec un modèle OpenAI autorisé constitue
+  un mode d'exécution pris en charge.
+- Ollama avec qwen3.5:4b constitue également
+  un mode d'exécution pris en charge.
+- En cas de lenteur, le modèle ou le mode
+  d'exécution peut être adapté.
+- Le choix du modèle est configurable par axe.
+- Tous les modes respectent le même contrat JSON,
+  les mêmes règles de validation et de reporting.
+- Les fichiers .opencode/agents/*.md restent
+  les consignes de référence des agents.
+- Les dépôts cibles restent en lecture seule.
+- Aucun code cible ne doit être exécuté.
+- Les règles de confidentialité et de protection
+  des secrets restent obligatoires.
+- Le modèle et le mode réellement utilisés sont
+  enregistrés dans les traces.
+
+La décision et sa justification sont documentées
+dans docs/improvement-log.md.
+
+> Pourquoi : un rapport livré vaut mieux
+> qu'un rapport parfait non livré.

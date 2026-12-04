@@ -2,7 +2,7 @@
 
 - **Dépôt audité** : audit-00-echauffement
 - **Commit audité** : 21e195e820821ffeaf26a27a31693b718ba310be
-- **Date du rapport** : 2026-12-04T14:59:01+00:00
+- **Date du rapport** : 2026-12-04T15:08:50+00:00
 - **Modèle** : qwen3.5:4b, non sollicité pendant cet audit (option --llm absente) (local, via Ollama)
 - **Outils** : beautifulsoup4, python
 - **Tableau de bord** : `dashboard.html` (même dossier)
