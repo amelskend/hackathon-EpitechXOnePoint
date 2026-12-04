@@ -25,3 +25,8 @@ Retourne uniquement un objet JSON :
 {"findings": [], "analyzed_files": [], "limitations": [], "errors": []}
 Chaque finding respecte `schemas/finding.schema.json`, avec `"axis": "green-it"`.
 Si une vérification échoue, indique-le dans `errors` ou `limitations`.
+
+Ne signale qu'une fois un même problème.
+Un chargement différé ou à la demande est une bonne pratique, pas un défaut.
+N'affirme que des effets certains. En cas de doute, utilise "confidence": "low".
+Avant de dire qu'une bibliothèque est inutile, précise que son usage reste à vérifier.
