@@ -1,1 +1,1 @@
-"""Shared audit orchestration package."""
+"""AuditAI core package."""

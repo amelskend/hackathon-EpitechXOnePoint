@@ -1,0 +1,9 @@
+{
+  "axis": "green-it",
+  "description": "Catalogue local des règles Green IT. Squelette : règles à remplir en T11 (Membre 3).",
+  "rule_fields": ["id", "title", "condition", "exceptions", "verification", "correction", "url"],
+  "sources": [
+    "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+  ],
+  "rules": []
+}
