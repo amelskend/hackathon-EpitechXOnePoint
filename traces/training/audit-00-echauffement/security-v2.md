@@ -386,7 +386,7 @@ Read file targets/audit-00-echauffement/index.html, lines 1-66
 ```
 
 Read file targets/audit-00-echauffement/script.js, lines 1-60
-1: const MAPS_API_KEY = "AIzaSyD4f8Kq2Lr7Xw0bN3mJt9Vh1cPzE6uYsQo";
+1: const MAPS_API_KEY = "[REDACTED]";
 2: 
 3: const HORAIRES = [
 4:   { jour: "Mardi au samedi", heures: "7h00 – 20h00" },

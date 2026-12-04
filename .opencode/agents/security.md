@@ -16,6 +16,9 @@ permissions:
   - action: grep
     resource: "*"
     effect: allow
+  - action: shell
+    resource: "gitleaks dir targets/* --redact=100 --report-format json --report-path -"
+    effect: allow
 ---
 
 
@@ -172,6 +175,42 @@ For every finding:
 - Provide a corrected code example when possible.
 - Do not invent application functions or variables.
 - Do not apply the correction to the repository.
+
+# Security Analysis Tools
+
+## Gitleaks - Secret Detection
+
+At the beginning of each audit, run:
+
+gitleaks dir TARGET_PATH --redact=100 --report-format json --report-path -
+
+Replace TARGET_PATH with the repository path
+provided by the user.
+
+Gitleaks exit code 1 can indicate detected leaks,
+not necessarily an execution failure.
+Inspect the actual scanner output.
+
+For every scanner finding:
+
+- Identify the file and line numbers.
+- Read the relevant source code.
+- Determine how the credential is used.
+- Distinguish placeholders, public browser keys
+  and sensitive credentials.
+- Consult the relevant knowledge base rule.
+- Assess the actual security impact.
+- Never expose or test the credential.
+- Redact all secret values.
+
+Do not blindly trust scanner findings.
+Merge duplicates with independently detected issues.
+
+If Gitleaks is unavailable, continue the audit
+and report the limitation.
+
+Gitleaks complements your investigation.
+It does not replace source code analysis.
 
 # Output Format
 

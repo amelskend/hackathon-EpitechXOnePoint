@@ -1,0 +1,230 @@
+[
+  {
+    "axis": "security",
+    "title": "Search query is rendered as HTML on the home page",
+    "severity": "major",
+    "confidence": "high",
+    "status": "confirmed",
+    "file": "js/main.js",
+    "line_start": 21,
+    "line_end": 28,
+    "evidence": "  var q = new URLSearchParams(location.search).get(\"q\");\n  if (!q) return;\n  document.getElementById(\"champ-recherche\").value = q;\n  var trouvees = _.filter(actualites, function (a) {\n    return a.titre.toLowerCase().indexOf(q.toLowerCase()) !== -1;\n  });\n  document.getElementById(\"resultat-recherche\").innerHTML =\n    trouvees.length + \" résultat(s) pour <strong>\" + q + \"</strong>\";",
+    "description": "The browser reads the caller-controlled q parameter from the URL and inserts it into innerHTML without escaping. Assigning q to the search field's value is safe, but that does not protect the separate HTML sink. js/main.js:40–45 calls this function after the news-loading and rendering steps complete, so a failed load can prevent the vulnerable code from running.",
+    "impact": "When the home page finishes loading its news, a crafted link can cause attacker-controlled script to run in the site's origin.",
+    "reference": {
+      "id": "CWE-79",
+      "url": "https://cwe.mitre.org/data/definitions/79.html"
+    },
+    "recommendation": "Build the result with text nodes and a strong element. Do not pass the query to an HTML parser.",
+    "suggested_fix": "var resultat = document.getElementById(\"resultat-recherche\");\nvar terme = document.createElement(\"strong\");\nterme.textContent = q;\nresultat.replaceChildren(document.createTextNode(trouvees.length + \" résultat(s) pour \"), terme);"
+  },
+  {
+    "axis": "security",
+    "title": "Carousel renders API-supplied titles and image URLs as HTML",
+    "severity": "major",
+    "confidence": "high",
+    "status": "confirmed",
+    "file": "js/main.js",
+    "line_start": 64,
+    "line_end": 71,
+    "evidence": "function afficherCarrousel() {\n  var a = actualites[indexCarrousel];\n  if (!a) return;\n  $(\"#carrousel-contenu\").html(\n    '<img src=\"' + a.image + '\" alt=\"\">' +\n    \"<p>\" + a.titre + \" — \" + formaterDate(a.date) + \"</p>\"\n  );\n}",
+    "description": "js/main.js:32–44 reads news records from the API, filters by category, and passes those records to the carousel. The category filter does not validate or encode the title or image URL. The carousel interpolates those fields into HTML text and attribute contexts respectively. The regular news list uses textContent at js/main.js:48–61, but that protection does not apply to the carousel.",
+    "impact": "Anyone able to influence a displayed news record can run script in the home page's origin. The repository does not show who can publish news. The HTTP API configuration also allows response tampering if deployed as shown.",
+    "reference": {
+      "id": "CWE-79",
+      "url": "https://cwe.mitre.org/data/definitions/79.html"
+    },
+    "recommendation": "Construct DOM nodes directly, assign the title via textContent, and accept only HTTPS image URLs from explicitly approved origins. The example allows same-origin images only.",
+    "suggested_fix": "var conteneur = document.getElementById(\"carrousel-contenu\");\nvar legende = document.createElement(\"p\");\nlegende.textContent = a.titre + \" — \" + formaterDate(a.date);\nconteneur.replaceChildren(legende);\nif (typeof a.image === \"string\" && a.image.trim()) {\n  try {\n    var url = new URL(a.image, location.href);\n    if (url.protocol === \"https:\" && url.origin === location.origin) {\n      var image = document.createElement(\"img\");\n      image.alt = \"\";\n      image.src = url.href;\n      conteneur.prepend(image);\n    }\n  } catch (e) {\n    // Ignore invalid image URLs and retain the caption.\n  }\n}"
+  },
+  {
+    "axis": "security",
+    "title": "Volunteer dashboard is gated by a public password and browser storage",
+    "severity": "major",
+    "confidence": "high",
+    "status": "confirmed",
+    "file": "js/admin.js",
+    "line_start": 3,
+    "line_end": 16,
+    "evidence": "document.getElementById(\"form-connexion\").addEventListener(\"submit\", function (e) {\n  e.preventDefault();\n  var saisie = document.getElementById(\"mot-de-passe\").value;\n  if (saisie === CONFIG.motDePasseBenevoles) {\n    localStorage.setItem(\"benevole\", \"oui\");\n    document.getElementById(\"tableau-bord\").hidden = false;\n  } else {\n    alert(\"Mot de passe incorrect\");\n  }\n});\n\nif (localStorage.getItem(\"benevole\") === \"oui\") {\n  document.getElementById(\"tableau-bord\").hidden = false;\n}",
+    "description": "The shared password is hardcoded in js/config.js:9 (`  motDePasseBenevoles: \"[REDACTED]\",`). The login changes only browser-controlled state and element visibility. admin.html:19–23 already sends both export links in the initial response, and nginx.conf:11–14 serves the page without an access check. The export endpoints belong to a separate API whose global and route-level authorization controls are not in the repository.",
+    "impact": "The dashboard and its export links are visible without effective authentication. Access to the member CSV or medical-certificate archive is not established by this audit; that depends on whether the API independently authorizes each download.",
+    "reference": {
+      "id": "CWE-862",
+      "url": "https://cwe.mitre.org/data/definitions/862.html"
+    },
+    "recommendation": "Remove the shared password and localStorage login gate. Authenticate volunteers on the server and require the volunteer role on every dashboard and export request. Use individual accounts and server-managed sessions, and rotate the exposed password wherever it was reused.",
+    "suggested_fix": null
+  },
+  {
+    "axis": "security",
+    "title": "Site and form endpoints are configured for cleartext HTTP",
+    "severity": "major",
+    "confidence": "high",
+    "status": "confirmed",
+    "file": "js/config.js",
+    "line_start": 3,
+    "line_end": 3,
+    "evidence": "  apiUrl: \"http://api.club-tilleuls.example\",",
+    "description": "js/inscription.js:13 and 25–28 sends the collected FormData to this HTTP API, including contact details and the health fields and medical certificate defined in inscription.html:45–58. contact.html:37 independently posts names, email addresses, and messages to an HTTP endpoint. nginx.conf:1–6 configures only port 80 for the site, with no HTTPS redirect in the supplied server block. An external TLS proxy is not shown and would not by itself correct the frontend's HTTP API URLs.",
+    "impact": "If deployed as written and the browser permits submission, a network intermediary can read or alter personal and medical data. If the site is served over HTTPS while the API references remain HTTP, browsers can block registration requests or warn on contact submission.",
+    "reference": {
+      "id": "CWE-319",
+      "url": "https://cwe.mitre.org/data/definitions/319.html"
+    },
+    "recommendation": "Serve the site and API over HTTPS, redirect public HTTP site requests to HTTPS, and update both the shared API base and the contact form action. Enable HSTS once HTTPS is working on the intended hosts.",
+    "suggested_fix": "In js/config.js: `  apiUrl: \"https://api.club-tilleuls.example\",`\nIn contact.html: `    <form id=\"form-contact\" action=\"https://api.club-tilleuls.example/contact\" method=\"post\">`"
+  },
+  {
+    "axis": "security",
+    "title": "Registration falls back to GET and puts personal fields in the URL",
+    "severity": "major",
+    "confidence": "high",
+    "status": "confirmed",
+    "file": "inscription.html",
+    "line_start": 30,
+    "line_end": 35,
+    "evidence": "    <form id=\"form-inscription\">\n      <fieldset>\n        <legend>L'adhérent</legend>\n        <input type=\"text\" name=\"nom\" placeholder=\"Nom\" class=\"obligatoire\">\n        <input type=\"text\" name=\"prenom\" placeholder=\"Prénom\" class=\"obligatoire\">\n        <input type=\"text\" name=\"naissance\" placeholder=\"Date de naissance (JJ/MM/AAAA)\" class=\"obligatoire\">",
+    "description": "The form has no method or action, so native submission is a GET to the current page. js/inscription.js:10–11 prevents this only after its jQuery-dependent handler attaches. If JavaScript is disabled or jQuery fails to load, the browser can serialize the named text fields, including the contact and health fields at inscription.html:45–57, into the URL. The actual medical file contents are not serialized into the query.",
+    "impact": "The URL can expose personal details and health notes through browser history, request logs, and systems that record full URLs. Users may also believe they submitted a registration when no registration was sent.",
+    "reference": {
+      "id": "CWE-598",
+      "url": "https://cwe.mitre.org/data/definitions/598.html"
+    },
+    "recommendation": "Set an explicit HTTPS POST action and multipart encoding. Ensure the API handles native form submissions as well as JavaScript submissions; have the enhanced handler use the form's configured action rather than a separate URL.",
+    "suggested_fix": "<form id=\"form-inscription\" action=\"https://api.club-tilleuls.example/inscriptions\" method=\"post\" enctype=\"multipart/form-data\">"
+  },
+  {
+    "axis": "security",
+    "title": "Registration logs personal and health data to the browser console",
+    "severity": "minor",
+    "confidence": "high",
+    "status": "confirmed",
+    "file": "js/inscription.js",
+    "line_start": 23,
+    "line_end": 23,
+    "evidence": "  console.log(\"Inscription :\", Object.fromEntries(donnees));",
+    "description": "donnees is built from the full registration form at js/inscription.js:13. When the presence check passes, the console receives names, date of birth, contact information, health notes, and the uploaded File object before submission succeeds or fails.",
+    "impact": "Anyone with access to the browser's console, or any tooling configured to capture console output, may see sensitive entries. The repository does not show remote console collection.",
+    "reference": {
+      "id": "CWE-532",
+      "url": "https://cwe.mitre.org/data/definitions/532.html"
+    },
+    "recommendation": "Do not log form values, filenames, or File objects. If diagnostics are required, record only a non-sensitive event or outcome.",
+    "suggested_fix": "Delete the console.log statement at js/inscription.js:23."
+  },
+  {
+    "axis": "security",
+    "title": "Brevo-shaped credential is present in public JavaScript",
+    "severity": "major",
+    "confidence": "medium",
+    "status": "suspected",
+    "file": "js/config.js",
+    "line_start": 5,
+    "line_end": 5,
+    "evidence": "  brevoApiKey: \"[REDACTED]\",",
+    "description": "Gitleaks flagged this value and a Google Maps key. Independent review confirmed that js/config.js is publicly loaded, including at index.html:96, and found no code that uses the Brevo value. In this educational repository it may be synthetic; no active credential or scope was verified. The other scanner hit matches the key used in the Maps Embed iframe at contact.html:32–34. Browser visibility is expected for that integration, and the repository does not establish that the key is unrestricted, so it is not a separate finding.",
+    "impact": "If the Brevo value is active, anyone who obtains the script can use the credential within its assigned permissions, potentially to send unauthorized mail, consume quota, or access provider data.",
+    "reference": {
+      "id": "CWE-798",
+      "url": "https://cwe.mitre.org/data/definitions/798.html"
+    },
+    "recommendation": "Delete the unused Brevo setting from browser assets. If the owner recognizes it as a real key, revoke or rotate it and review provider activity. Keep any future Brevo credential in server-side secret storage. Separately, verify in Google Cloud that the Maps key is restricted to the intended sites and Maps Embed API.",
+    "suggested_fix": "Remove the brevoApiKey property from js/config.js."
+  },
+  {
+    "axis": "security",
+    "title": "Browser pages load library versions affected by published advisories",
+    "severity": "minor",
+    "confidence": "high",
+    "status": "confirmed",
+    "file": "index.html",
+    "line_start": 11,
+    "line_end": 14,
+    "evidence": "  <script src=\"https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.js\"></script>\n  <script src=\"https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.js\"></script>\n  <script src=\"https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.15/lodash.js\"></script>\n  <script src=\"https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment-with-locales.js\"></script>",
+    "description": "The actual browser imports pin jQuery 3.4.1 (CVE-2020-11022, fixed in 3.5.0), Bootstrap 3.3.7 (CVE-2019-8331, fixed for the 3.x line in 3.4.1), Lodash 4.17.15 (CVE-2020-8203, fixed in 4.17.19), and Moment 2.29.1 (CVE-2022-31129, fixed in 2.29.4). package.json:8–13 pins the same versions; inscription.html:10–11 also loads the affected jQuery and Moment versions. API-driven HTML insertion and date parsing are present in js/main.js:56 and 64–70. No use of the affected Bootstrap tooltip or popover templates, or of Lodash zipObjectDeep, was found.",
+    "impact": "Affected code is shipped to browsers, but its presence is not proof that every advisory is exploitable here. The underlying unsafe carousel rendering is reported separately and is not fixed solely by upgrading jQuery.",
+    "reference": {
+      "id": "CWE-1395",
+      "url": "https://cwe.mitre.org/data/definitions/1395.html"
+    },
+    "recommendation": "Remove the unused Bootstrap JavaScript, replace the small Lodash uses with native array methods, and upgrade or replace the remaining libraries. Update both the browser imports and package manifest; changing the manifest alone leaves the CDN imports unchanged. Commit a lockfile if npm is retained and verify the replacement versions against current advisories.",
+    "suggested_fix": "Replace `_.filter(actualites, ...)` with `actualites.filter(...)` and `_.flatten(parCategorie)` with `parCategorie.flat()` before removing Lodash; replace the remaining `_.sortBy` call with a native sort of a copy."
+  },
+  {
+    "axis": "security",
+    "title": "Third-party scripts load without Subresource Integrity",
+    "severity": "minor",
+    "confidence": "high",
+    "status": "confirmed",
+    "file": "index.html",
+    "line_start": 11,
+    "line_end": 14,
+    "evidence": "  <script src=\"https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.js\"></script>\n  <script src=\"https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.js\"></script>\n  <script src=\"https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.15/lodash.js\"></script>\n  <script src=\"https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment-with-locales.js\"></script>",
+    "description": "These fixed-version CDN scripts lack integrity attributes. The same applies to the jQuery and Moment scripts on the registration page at inscription.html:10–11 and to the fixed Bootstrap stylesheets at index.html:9 and inscription.html:8. HTTPS authenticates the connection to the CDN but does not pin the expected bytes.",
+    "impact": "If a CDN script is replaced upstream, it can run with the page's privileges. On the registration page, such a script could read personal or medical form data before submission. No CDN compromise was observed.",
+    "reference": {
+      "id": "SRI",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity"
+    },
+    "recommendation": "After removing or updating the affected libraries, self-host reviewed copies or add verified SHA-384 integrity values and crossorigin=\"anonymous\" to each retained fixed CDN resource. Generate the hashes from the exact vetted files rather than reusing hashes from a different build.",
+    "suggested_fix": null
+  },
+  {
+    "axis": "security",
+    "title": "nginx enables directory listings and serves directly from the deployment directory",
+    "severity": "minor",
+    "confidence": "high",
+    "status": "confirmed",
+    "file": "nginx.conf",
+    "line_start": 5,
+    "line_end": 14,
+    "evidence": "    root /var/www/club-tilleuls;\n    index index.html;\n\n    server_tokens on;\n    autoindex on;\n\n    location / {\n        add_header Access-Control-Allow-Origin *;\n        try_files $uri $uri/ =404;\n    }",
+    "description": "autoindex is enabled for directories without an index file, including the image directory under the supplied configuration. README.md:26–28 instructs copying the folder to the server. If deployed that way, the generic static location also serves non-site files such as README.md, package.json, nginx.conf, and dotfiles that are copied into the document root. The wildcard CORS header allows other origins to read matching public responses, but the repository does not establish a separate credentialed CORS vulnerability.",
+    "impact": "Visitors can enumerate assets and retrieve deployment metadata. Additional backups, configuration, or development files would also be exposed if copied into the document root; no such sensitive files were confirmed beyond the separately reported browser configuration.",
+    "reference": {
+      "id": "CWE-548",
+      "url": "https://cwe.mitre.org/data/definitions/548.html"
+    },
+    "recommendation": "Build a public directory containing only intended static assets, point nginx at it, and disable autoindex. Keep the nginx config, manifests, documentation, and dotfiles out of the web root. Remove wildcard CORS unless a specific asset needs cross-origin access.",
+    "suggested_fix": "root /var/www/club-tilleuls/public;\nautoindex off;\nlocation / {\n    try_files $uri $uri/ =404;\n}"
+  },
+  {
+    "axis": "security",
+    "title": "nginx is configured to disclose its version",
+    "severity": "minor",
+    "confidence": "high",
+    "status": "confirmed",
+    "file": "nginx.conf",
+    "line_start": 8,
+    "line_end": 8,
+    "evidence": "    server_tokens on;",
+    "description": "This directive enables nginx version disclosure in the Server header and nginx-generated error pages. An upstream proxy could override the header seen by clients, but no such configuration is supplied.",
+    "impact": "Version disclosure makes the server easier to fingerprint. It does not show that the deployed nginx version is vulnerable.",
+    "reference": {
+      "id": "nginx server_tokens",
+      "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#server_tokens"
+    },
+    "recommendation": "Disable version tokens on public responses and keep nginx patched. The directive hides the version, not necessarily the product name.",
+    "suggested_fix": "server_tokens off;"
+  },
+  {
+    "axis": "security",
+    "title": "nginx supplies no Content Security Policy for the HTML pages",
+    "severity": "minor",
+    "confidence": "high",
+    "status": "confirmed",
+    "file": "nginx.conf",
+    "line_start": 11,
+    "line_end": 18,
+    "evidence": "    location / {\n        add_header Access-Control-Allow-Origin *;\n        try_files $uri $uri/ =404;\n    }\n\n    location /img/ {\n        add_header Cache-Control \"no-store\";\n    }",
+    "description": "The supplied nginx server block has no CSP header, and the HTML pages have no CSP meta policy. The home page also uses inline event handlers at index.html:19, 50, and 52. This is a missing layer of defense, not the cause of the two HTML-injection findings.",
+    "impact": "As configured, browsers receive no site-defined restrictions on script execution or who may frame the HTML pages. An injection or compromised script therefore has fewer browser-enforced constraints.",
+    "reference": {
+      "id": "CSP",
+      "url": "https://www.w3.org/TR/CSP3/"
+    },
+    "recommendation": "Fix the unsafe DOM sinks first, move the inline handlers to addEventListener, and serve vetted scripts, styles, and fonts locally. Check a policy in report-only mode before enforcing it. Place the enforcement header in the HTML-serving location and check nginx header inheritance in any other location that serves HTML.",
+    "suggested_fix": "After those changes, add inside `location /`: `add_header Content-Security-Policy \"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; connect-src 'self' https://api.club-tilleuls.example; form-action 'self' https://api.club-tilleuls.example; frame-src https://www.google.com; media-src 'self' https://media.club-tilleuls.example\" always;`"
+  }
+]
