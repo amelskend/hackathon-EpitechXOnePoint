@@ -1,0 +1,268 @@
+[
+  {
+    "axis": "green-it",
+    "title": "Rechargement des images à chaque passage",
+    "evidence": "courant = (courant + 1) % images.length;\nafficher(conteneur);",
+    "description": "L'image est rechargée et réinjectée dans le DOM à chaque itération du minuteur.",
+    "impact": "Surcharge inutile des requêtes réseau et création de nœuds DOM inutiles.",
+    "recommendation": "Utiliser l'attribut src sur la balise image existante au lieu de créer un nouvel élément.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "js/ancien-carrousel.js",
+    "line_start": 29,
+    "line_end": 30,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Requête réseau non optimisée",
+    "evidence": "fetch(CONFIG.apiUrl + \"/inscriptions\", {\n  method: \"POST\",\n  body: donnees,\n})",
+    "description": "La requête POST est envoyée sans pagination ni limite de traitement, ce qui peut entraîner un traitement coûteux si le volume de données est élevé.",
+    "impact": "Surcharge potentielle du serveur et temps de réponse augmentés pour les gros volumes.",
+    "recommendation": "Vérifier si une pagination ou une limitation de taille des données est nécessaire avant l'envoi.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "js/inscription.js",
+    "line_start": 25,
+    "line_end": 28,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Rafraîchissement des scores en boucle",
+    "evidence": "setInterval(rafraichirScores, CONFIG.rafraichissementScores);",
+    "description": "Le rafraîchissement des scores est exécuté périodiquement via setInterval, générant des requêtes réseau répétées inutiles.",
+    "impact": "Augmente la consommation de bande passante et le traitement serveur sans valeur ajoutée utilisateur directe.",
+    "recommendation": "Remplacer l'intervalle par un chargement à la demande ou une mise à jour différée.",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "js/main.js",
+    "line_start": 104,
+    "line_end": 105,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Polices de caractères tierces non optimisées",
+    "evidence": "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&family=Open+Sans:wght@300..800&family=Bebas+Neue&family=Pacifico&display=swap\">",
+    "description": "Le chargement de multiples familles de polices avec une large gamme de graisses via Google Fonts augmente le poids des ressources et le temps de rendu.",
+    "impact": "Augmentation du volume de données téléchargées et ralentissement initial du navigateur.",
+    "recommendation": "Réduire le nombre de polices et limiter les variations de graisses aux seules nécessaires au design.",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "contact.html",
+    "line_start": 7,
+    "line_end": 7,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Image logo sans dimensions prédéfinies",
+    "evidence": "<a href=\"index.html\"><img src=\"img/logo.png\" alt=\"Club Omnisport des Tilleuls, accueil\" class=\"logo\"></a>",
+    "description": "L'absence d'attributs width et height dans l'image logo empêche le navigateur de précharger la taille exacte.",
+    "impact": "Le navigateur doit calculer les dimensions à l'affichage, ce qui peut causer un clignotement ou un reflow inutile.",
+    "recommendation": "Ajouter les attributs width et height pour faciliter le rendu initial.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "medium",
+    "file": "contact.html",
+    "line_start": 12,
+    "line_end": 12,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Format d'image potentiellement lourd",
+    "evidence": "<a href=\"index.html\"><img src=\"img/logo.png\" alt=\"Club Omnisport des Tilleuls, accueil\" class=\"logo\"></a>",
+    "description": "L'utilisation du format PNG pour le logo n'est pas optimale si l'image contient peu de couleurs ou de transparence.",
+    "impact": "Le fichier PNG peut être plus volumineux que des formats comme WebP ou SVG pour ce type d'usage.",
+    "recommendation": "Vérifier le format réel et envisager un format plus léger adapté au contenu visuel.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "low",
+    "file": "contact.html",
+    "line_start": 12,
+    "line_end": 12,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Polices de caractères tierces non optimisées",
+    "evidence": "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&family=Open+Sans:wght@300..800&family=Bebas+Neue&family=Pacifico&display=swap\">",
+    "description": "Le fichier charge quatre familles de polices avec un large éventail de graisses, ce qui génère un poids de ressources inutilement élevé.",
+    "impact": "Augmentation du temps de chargement et consommation excessive de bande passante pour des polices potentiellement non utilisées.",
+    "recommendation": "Réduire le nombre de polices et limiter les variations de graisses aux seules nécessaires au design.",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "galerie.html",
+    "line_start": 7,
+    "line_end": 7,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Images au format PNG sans dimensions",
+    "evidence": "<img src=\"img/galerie-1.png\">\\n<img src=\"img/galerie-2.png\">\\n<img src=\"img/galerie-3.png\">\\n<img src=\"img/galerie-4.png\">",
+    "description": "Les images sont au format PNG (souvent lourd) et n'ont pas de dimensions prédéfinies, ce qui peut entraîner un chargement inefficace.",
+    "impact": "Poids d'image potentiellement élevé et risque de reflow lors du chargement si les dimensions ne sont pas connues.",
+    "recommendation": "Convertir en WebP/AVIF et ajouter des attributs width/height pour optimiser le rendu.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "medium",
+    "file": "galerie.html",
+    "line_start": 28,
+    "line_end": 31,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Chargement de jQuery non nécessaire",
+    "evidence": "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.js",
+    "description": "jQuery est inclus dans le code mais n'est pas utilisé par les scripts locaux ni par Bootstrap 3.",
+    "impact": "Augmente le temps de chargement initial et la consommation de bande passante inutilement.",
+    "recommendation": "Supprimer l'inclusion de jQuery si aucune fonctionnalité ne dépend de lui.",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "index.html",
+    "line_start": 11,
+    "line_end": 11,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Polices Google Fonts trop lourdes",
+    "evidence": "https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&family=Open+Sans:wght@300..800&family=Bebas+Neue&family=Pacifico&display=swap",
+    "description": "La requête charge des gammes de poids très larges (ex: 100..900) pour plusieurs polices, générant un fichier CSS volumineux.",
+    "impact": "Surcharge du réseau et blocage potentiel du rendu initial par le téléchargement excessif de polices inutiles.",
+    "recommendation": "Réduire les gammes de poids aux seules valeurs utilisées dans le projet.",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "index.html",
+    "line_start": 8,
+    "line_end": 8,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Script Bootstrap 3 non optimisé",
+    "evidence": "https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.js",
+    "description": "Bootstrap 3 est une version très ancienne et non maintenue, souvent remplacée par des versions plus légères.",
+    "impact": "Le script peut contenir du code obsolète ou lourd comparé aux alternatives modernes.",
+    "recommendation": "Vérifier si le projet peut migrer vers Bootstrap 4/5 ou une version compatible avec jQuery supprimé.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "medium",
+    "file": "index.html",
+    "line_start": 12,
+    "line_end": 12,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Chargement de jQuery et Moment.js non essentiels",
+    "evidence": "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.js; https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment-with-locales.js",
+    "description": "Les scripts jQuery et Moment.js sont chargés globalement sans indication d'utilisation critique dans le code visible.",
+    "impact": "Augmentation du poids initial de la page et latence d'exécution inutile.",
+    "recommendation": "Vérifier si ces bibliothèques sont réellement utilisées par inscription.js avant de les supprimer ou charger à la demande.",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "inscription.html",
+    "line_start": 10,
+    "line_end": 11,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Chargement de Bootstrap 3.3.7 obsolète",
+    "evidence": "https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.css",
+    "description": "Bootstrap 3.3.7 est une version très ancienne (2014) qui ne supporte plus les dernières fonctionnalités modernes.",
+    "impact": "Poids CSS inutile et maintenance technique obsolète.",
+    "recommendation": "Remplacer par une version récente de Bootstrap ou un framework alternatif léger si le design le permet.",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "inscription.html",
+    "line_start": 8,
+    "line_end": 8,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Polices Google Fonts multiples potentiellement lourdes",
+    "evidence": "https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&family=Open+Sans:wght@300..800&family=Bebas+Neue&family=Pacifico&display=swap",
+    "description": "Le chargement de 4 familles avec une large plage de graisses (ex: 100..900) peut générer un volume de données important.",
+    "impact": "Surcharge du réseau et temps de chargement des polices.",
+    "recommendation": "Réduire le nombre de familles ou limiter les plages de poids aux seules graisses utilisées dans le CSS local.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "medium",
+    "file": "inscription.html",
+    "line_start": 7,
+    "line_end": 7,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  }
+]
