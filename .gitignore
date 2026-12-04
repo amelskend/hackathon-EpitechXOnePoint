@@ -1,0 +1,15 @@
+# Environnement Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets (constitution, article 7)
+.env
+.env.*
+
+# Clones des dépôts audités : jamais commités
+targets/
+
+# Logs bruts : peuvent contenir des secrets
+logs/
