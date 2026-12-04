@@ -15,10 +15,12 @@ Aucun code audité n'est envoyé à un service d'IA externe par l'outil.
 
 ## 2. Résultats
 
-| Dépôt | Rapport | Sécurité | Accessibilité | Green IT | Total | Confirmés | Suspectés |
-|---|---|---:|---:|---:|---:|---:|---:|
-| **audit-finale** (prioritaire) | [audit.md](reports/audit-finale/audit.md) | 5 | 9 | 7 | **21** | 19 | 2 |
-| **audit-05-piscine** | [audit.md](reports/audit-05-piscine/audit.md) | 0 | 1 | 0 | **1** | 1 | 0 |
+| Dépôt | Rapport | Dashboard | Sécurité | Accessibilité | Green IT | Total | Confirmés | Suspectés |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| **audit-finale** (prioritaire) | [audit.md](reports/audit-finale/audit.md) | [dashboard.html](reports/audit-finale/dashboard.html) | 5 | 9 | 7 | **21** | 19 | 2 |
+| **audit-05-piscine** | [audit.md](reports/audit-05-piscine/audit.md) | [dashboard.html](reports/audit-05-piscine/dashboard.html) | 0 | 1 | 0 | **1** | 1 | 0 |
+
+Le dashboard est une page HTML autonome (sans CDN) à ouvrir dans un navigateur : chiffres clés, tableau axe × sévérité, top 5 des priorités, plan d'amélioration et liste filtrable des constats.
 
 Sévérités sur audit-finale : 3 critiques, 7 majeures, 11 mineures. Sur audit-05-piscine : 1 majeure. Les trois axes ont été exécutés sur les deux dépôts, sans erreur déclarée.
 
@@ -85,6 +87,7 @@ Le détail, avec les résultats avant et après, est dans le [journal des améli
 | Sécurité : moins de faux positifs sur les valeurs d'exemple | api-node : 1 faux positif critique supprimé |
 | Sécurité : XSS, hachage faible et cookies | api-node : mot de passe en MD5 désormais détecté |
 | Rapport : liste des fichiers non analysés | Les exclusions sont devenues visibles |
+| Rapport détaillé et dashboard (retour du jury) | Chaque constat expliqué (pourquoi, qui est touché, étapes, avant/après, effort) à partir des catalogues `knowledge/`, sans appel au modèle ; plan d'amélioration regroupé par règle ; `dashboard.html` généré avec chaque rapport |
 | Green IT : mesure du poids des fichiers en mode agent | audit-finale : 4 images lourdes mesurées |
 | Green IT : 5 règles ajoutées aux consignes de l'agent | **Non concluant** : sur piscine, 6 constats avant, 1 après, sans vérification des 5 disparus |
 
@@ -135,7 +138,8 @@ python main.py --repo targets/audit-finale --axis green-it --version 1   # mode 
 
 | Fichier produit | Contenu |
 |---|---|
-| `audit.md` | Rapport lisible : synthèse, couverture, constats, limites, erreurs |
+| `audit.md` | Rapport lisible : résumé exécutif, plan d'amélioration en 3 colonnes (Tout de suite, Cette semaine, Plus tard), une fiche par constat (problème, pourquoi, qui est touché, où, étapes de correction, avant/après, référence, effort, statut), puis couverture, limites et erreurs |
+| `dashboard.html` | Tableau de bord autonome et accessible, avec les fiches complètes à déplier |
 | `findings.json` | Les constats retenus |
 | `coverage.json` | Fichiers analysés et exclus, constats rejetés |
 
