@@ -46,7 +46,7 @@
   {
     "axis": "green-it",
     "title": "Configuration d'API non sécurisée",
-    "evidence": "googleMapsKey: \"AIzaSyB7c2Wq9Kd0Lm4Np8Rt1Xv6Yz3Hj5Fg2Ds\", brevoApiKey: \"xkeysib-4f1c8e2a9b7d6035e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f-Qm7Tz2Lp9Vx4Rk8N\"",
+    "evidence": "googleMapsKey: \"[REDACTED]\", brevoApiKey: \"[REDACTED]\"",
     "description": "Les clés API (Google Maps, Brevo) sont exposées en clair dans le code source.",
     "impact": "Compromission des services tiers et fuites de données sensibles.",
     "recommendation": "Utiliser des variables d'environnement ou un service de gestion de secrets.",
@@ -172,7 +172,7 @@
   {
     "axis": "green-it",
     "title": "Images sans dimensions prédéfinies",
-    "evidence": "<iframe class=\"carte\" src=\"https://www.google.com/maps/embed/v1/place?key=AIzaSyB7c2Wq9Kd0Lm4Np8Rt1Xv6Yz3Hj5Fg2Ds&q=Montreuil\" width=\"600\" height=\"400\"></iframe>",
+    "evidence": "<iframe class=\"carte\" src=\"https://www.google.com/maps/embed/v1/place?key=[REDACTED]&q=Montreuil\" width=\"600\" height=\"400\"></iframe>",
     "description": "Bien que des dimensions soient présentes, l'absence de balises width/height dans les attributs src ou meta pour le rendu initial peut entraîner un reflow inefficace et une requête réseau supplémentaire.",
     "impact": "Le navigateur doit effectuer une requête réseau supplémentaire pour déterminer la taille réelle de l'image affichée par l'iframe.",
     "recommendation": "Vérifier si des balises width/height supplémentaires sont nécessaires ou si le rendu initial peut être optimisé.",

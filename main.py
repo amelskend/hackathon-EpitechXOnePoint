@@ -6,6 +6,7 @@ from core import reporter, validator
 from core.explorer import explore
 from core.masking import mask_data
 from core.runner import AXES, MODEL, run_agent
+from tools.green_tools import measure
 
 ROOT = Path(__file__).resolve().parent
 
@@ -79,6 +80,8 @@ def main():
 
     for axis in ([args.axis] if args.axis else AXES):
         result = run_agent(axis, repo, inventory)
+        if axis == "green-it":
+            result["findings"] = measure(repo, inventory) + result["findings"]  # mesures réelles
         if axis == "security":
             for finding in result["findings"]:
                 finding["evidence"] = "(masquée)"
