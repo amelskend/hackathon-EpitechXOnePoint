@@ -36,8 +36,8 @@ def run_agent(axis: str, repo: Path, inventory: dict) -> dict:
     result = {"findings": [], "analyzed_files": [], "limitations": [], "errors": []}
     try:
         system = _system_prompt(axis)
-        catalog = json.loads((ROOT / "knowledge" / f"{axis}.json").read_text(encoding="utf-8") or "[]")
-    except (OSError, ValueError) as exc:
+        catalog = _load_catalog(axis)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
         result["errors"].append(f"{axis} : consignes ou catalogue illisibles ({exc})")
         return result
 
@@ -77,6 +77,20 @@ def run_agent(axis: str, repo: Path, inventory: dict) -> dict:
     if not result["analyzed_files"] and not result["errors"]:
         result["limitations"].append(f"{axis} : non applicable, aucun fichier concerné")
     return result
+
+
+def _load_catalog(axis: str) -> list:
+    """Règles [{"id", "url"}], quel que soit le format du catalogue de l'axe."""
+    data = json.loads((ROOT / "knowledge" / f"{axis}.json").read_text(encoding="utf-8-sig") or "[]")
+    rules = data.get("rules", []) if isinstance(data, dict) else data
+    catalog = []
+    for rule in rules:
+        url = rule.get("url") or rule.get("source") or rule.get("reference")
+        if isinstance(url, dict):
+            url = url.get("url")
+        if rule.get("id") and isinstance(url, str) and url.startswith("http"):
+            catalog.append({"id": rule["id"], "url": url})
+    return catalog
 
 
 def _system_prompt(axis: str) -> str:

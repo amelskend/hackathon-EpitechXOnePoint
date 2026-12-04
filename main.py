@@ -4,7 +4,8 @@ from pathlib import Path
 
 from core import reporter, validator
 from core.explorer import explore
-from core.runner import AXES, run_agent
+from core.masking import mask_data
+from core.runner import AXES, MODEL, run_agent
 
 ROOT = Path(__file__).resolve().parent
 
@@ -12,7 +13,15 @@ ROOT = Path(__file__).resolve().parent
 def save(output, findings, coverage):
     output.mkdir(parents=True, exist_ok=True)
     for name, data in (("findings.json", findings), ("coverage.json", coverage)):
-        (output / name).write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+        text = json.dumps(mask_data(data), indent=2, ensure_ascii=False)
+        (output / name).write_text(text, encoding="utf-8")
+
+
+def messages(coverage):
+    """Toutes les erreurs et limites, globales puis par axe."""
+    blocks = [coverage, *coverage["axes"].values()]
+    return ([m for b in blocks for m in b["errors"]],
+            [m for b in blocks for m in b["limitations"]])
 
 
 def render(title, findings, coverage):
@@ -23,14 +32,9 @@ def render(title, findings, coverage):
                   f"- Problème : {f['description']}",
                   f"- Correction : {f['recommendation']}", ""]
     lines += ["## Erreurs et limites", ""]
-    lines += [f"- {m}" for m in coverage["errors"] + coverage["limitations"]]
+    errors, limitations = messages(coverage)
+    lines += [f"- {m}" for m in errors + limitations]
     return "\n".join(lines) + "\n"
-
-
-def provisional_report(repo, findings, coverage, output):
-    """Utilisé tant que reporter.py n'est pas écrit."""
-    text = render(f"Audit de {repo.name}", findings, coverage)
-    (output / "audit.md").write_text(text, encoding="utf-8")
 
 
 def version_paths(repo_name, axis, version):
@@ -40,6 +44,7 @@ def version_paths(repo_name, axis, version):
 
 
 def save_version(paths, title, findings, coverage):
+    findings, coverage = mask_data(findings), mask_data(coverage)
     contents = (json.dumps(findings, indent=2, ensure_ascii=False), render(title, findings, coverage))
     for path, text in zip(paths, contents):
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -67,8 +72,10 @@ def main():
 
     inventory = explore(repo)
     findings = []
-    coverage = {"analyzed": {}, "skipped": inventory["skipped"],
-                "limitations": [], "errors": list(inventory["errors"])}
+    coverage = {"model": MODEL, "tools": ["python"], "axes": {},
+                "excluded": [{"file": s["path"], "reason": s["reason"]} for s in inventory["skipped"]],
+                "limitations": ["OpenCode non utilisé (trop lent) : appel direct à Ollama en local"],
+                "errors": list(inventory["errors"])}
 
     for axis in ([args.axis] if args.axis else AXES):
         result = run_agent(axis, repo, inventory)
@@ -76,29 +83,25 @@ def main():
             for finding in result["findings"]:
                 finding["evidence"] = "(masquée)"
         findings += result["findings"]
-        coverage["analyzed"][axis] = result["analyzed_files"]
-        coverage["limitations"] += result["limitations"]
-        coverage["errors"] += result["errors"]
+        coverage["axes"][axis] = {key: result[key] for key in ("analyzed_files", "limitations", "errors")}
         if not args.version:
             save(output, findings, coverage)  # sauvegarde après chaque axe
 
-    validate = getattr(validator, "validate", None)
-    if validate:
-        findings = validate(repo, findings)
-    else:
-        coverage["limitations"].append("Validation des preuves non disponible")
+    try:
+        findings = validator.validate(repo, findings)
+    except (AttributeError, NotImplementedError):
+        coverage["limitations"].append("Validation des preuves non disponible : findings non vérifiés")
 
     if args.version:
         title = f"Audit de {repo.name} : {args.axis} v{args.version}"
         save_version(paths, title, findings, coverage)
         print(f"Terminé : {paths[0]} et {paths[1]} "
-              f"({len(findings)} findings, {len(coverage['errors'])} erreurs)")
+              f"({len(findings)} findings, {len(messages(coverage)[0])} erreurs)")
         return
     save(output, findings, coverage)
 
-    write = getattr(reporter, "write_report", provisional_report)
-    write(repo, findings, coverage, output)
-    print(f"Terminé : {output} ({len(findings)} findings, {len(coverage['errors'])} erreurs)")
+    reporter.write_report(repo, findings, coverage, output)
+    print(f"Terminé : {output} ({len(findings)} findings, {len(messages(coverage)[0])} erreurs)")
 
 
 if __name__ == "__main__":
