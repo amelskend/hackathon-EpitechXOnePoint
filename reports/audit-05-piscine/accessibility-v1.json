@@ -1,0 +1,25 @@
+[
+  {
+    "axis": "accessibility",
+    "title": "Plan d’accès sans alternative textuelle",
+    "severity": "major",
+    "status": "confirmed",
+    "confidence": "high",
+    "file": "public/index.html",
+    "line_start": 68,
+    "line_end": 68,
+    "evidence": "      <img src=\"img/plan.svg\" width=\"480\" height=\"300\">",
+    "description": "L’image n’a pas d’attribut alt. Le SVG représente la piscine et l’arrêt de bus de part et d’autre d’un carrefour. Le texte voisin donne l’adresse et les lignes de bus, mais ne décrit pas cette disposition.",
+    "impact": "Les personnes qui utilisent un lecteur d’écran disposent de l’adresse et des lignes de bus, mais pas du repère spatial donné par le plan.",
+    "reference": {
+      "id": "WCAG 2.2 - 1.1.1 Contenu non textuel (RGAA 1.1, 1.2)",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html"
+    },
+    "recommendation": "Ajouter un attribut alt qui décrit la position relative de la piscine et de l’arrêt telle qu’elle apparaît sur le plan.",
+    "suggested_fix": "<img src=\"img/plan.svg\" width=\"480\" height=\"300\" alt=\"Sur le plan, la piscine est en haut à droite du carrefour et l’arrêt Piscine en bas à gauche.\">",
+    "detected_by": [
+      "llm"
+    ],
+    "id": "A11Y-001"
+  }
+]

@@ -1,0 +1,171 @@
+[
+  {
+    "axis": "security",
+    "title": "Un compte peut réserver plusieurs fois le même créneau",
+    "severity": "major",
+    "status": "confirmed",
+    "confidence": "high",
+    "file": "src/routes/creneaux.js",
+    "line_start": 26,
+    "line_end": 32,
+    "evidence": "const reserver = db.transaction(function (creneauId, nageurId) {\n  const maj = db.prepare(\"UPDATE creneaux SET places_restantes = places_restantes - 1 WHERE id = ? AND places_restantes > 0\")\n    .run(creneauId);\n  if (maj.changes === 0) return false;\n  db.prepare(\"INSERT INTO reservations (creneau_id, nageur_id) VALUES (?, ?)\").run(creneauId, nageurId);\n  return true;\n});",
+    "description": "L'identité du nageur provient bien du JWT vérifié par le middleware de la route (lignes 34–37 et src/middleware/authentification.js:3–12). Toutefois, la transaction vérifie seulement qu'il reste des places. Le schéma de scripts/initialiser.js:7 n'impose aucune unicité au couple créneau–nageur. La transaction empêche un décompte partiel, mais n'interdit pas les réservations répétées.",
+    "impact": "Un seul compte authentifié peut épuiser la capacité d'un créneau et empêcher les autres nageurs de réserver.",
+    "reference": null,
+    "recommendation": "Après avoir dédupliqué les réservations existantes et réconcilié les places restantes, imposer l'unicité en SQLite. Convertir ce conflit précis en HTTP 409 après l'annulation de la transaction pour préserver le compteur.",
+    "suggested_fix": "CREATE UNIQUE INDEX reservations_creneau_nageur_unique\nON reservations (creneau_id, nageur_id);",
+    "detected_by": [
+      "llm"
+    ],
+    "id": "SEC-001"
+  },
+  {
+    "axis": "security",
+    "title": "Le démarrage accepte une clé JWT non vide sans vérifier sa qualité",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "medium",
+    "file": "src/server.js",
+    "line_start": 9,
+    "line_end": 12,
+    "evidence": "if (!process.env.JWT_SECRET) {\n  console.error(\"JWT_SECRET manquant : voir .env.example\");\n  process.exit(1);\n}",
+    "description": "Le contrôle de démarrage vérifie uniquement la présence de la clé. La même valeur sert à signer les JWT avec HS256 dans src/routes/auth.js:20 et à vérifier leur signature dans src/middleware/authentification.js:8. Le contrôle ne garantit pas que la clé a été générée avec suffisamment d'aléa. La qualité de la clé réellement utilisée n'a pas été vérifiée.",
+    "impact": "Si une clé prévisible est utilisée, l'intégrité de l'authentification peut être compromise et des réservations peuvent être attribuées à un autre compte.",
+    "reference": null,
+    "recommendation": "Générer la clé avec un générateur cryptographique, utiliser au moins 32 octets aléatoires, la stocker dans un gestionnaire de secrets et refuser au démarrage une valeur absente, mal formée ou trop courte. Renouveler toute clé déjà utilisée dont la provenance ne peut pas être établie.",
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ],
+    "id": "SEC-002"
+  },
+  {
+    "axis": "security",
+    "title": "Les erreurs de décodage JSON peuvent journaliser des données de connexion",
+    "severity": "minor",
+    "status": "confirmed",
+    "confidence": "high",
+    "file": "src/server.js",
+    "line_start": 33,
+    "line_end": 36,
+    "evidence": "app.use(function (err, req, res, next) {\n  console.error(err);\n  res.status(500).json({ erreur: \"Erreur interne\" });\n});",
+    "description": "Le parseur JSON global (src/server.js:19) traite le corps avant la route de connexion, qui attend un champ motDePasse (src/routes/auth.js:11–18). Lors d'une erreur de décodage, l'objet d'erreur du parseur Express peut contenir le corps reçu. Le gestionnaire journalise l'objet entier, même si sa réponse HTTP ne divulgue pas son contenu.",
+    "impact": "Une requête de connexion mal formée peut laisser une adresse électronique ou un mot de passe dans les journaux accessibles aux opérateurs ou au système de collecte.",
+    "reference": null,
+    "recommendation": "Ne jamais journaliser l'objet d'erreur du parseur ni son message brut. Pour un JSON invalide, produire un événement fixe sans données de requête et renvoyer HTTP 400. Pour les autres erreurs, ne journaliser que des champs explicitement autorisés.",
+    "suggested_fix": "app.use(function (err, req, res, next) {\n  if (res.headersSent) return next(err);\n  if (err.type === \"entity.parse.failed\") {\n    console.warn(\"Corps JSON invalide\");\n    return res.status(400).json({ erreur: \"JSON invalide\" });\n  }\n  console.error(\"Erreur interne lors du traitement de la requête\");\n  return res.status(500).json({ erreur: \"Erreur interne\" });\n});",
+    "detected_by": [
+      "llm"
+    ],
+    "id": "SEC-003"
+  },
+  {
+    "axis": "security",
+    "title": "Un créneau passé reste réservable s'il lui reste des places",
+    "severity": "minor",
+    "status": "confirmed",
+    "confidence": "high",
+    "file": "src/routes/creneaux.js",
+    "line_start": 26,
+    "line_end": 30,
+    "evidence": "const reserver = db.transaction(function (creneauId, nageurId) {\n  const maj = db.prepare(\"UPDATE creneaux SET places_restantes = places_restantes - 1 WHERE id = ? AND places_restantes > 0\")\n    .run(creneauId);\n  if (maj.changes === 0) return false;\n  db.prepare(\"INSERT INTO reservations (creneau_id, nageur_id) VALUES (?, ?)\").run(creneauId, nageurId);",
+    "description": "La liste publique exclut les créneaux passés (src/routes/creneaux.js:12–15), mais la route d'écriture accepte un identifiant entier fourni par le client (lignes 34–37) et ne vérifie pas la date du créneau. Le middleware vérifie l'identité, pas l'éligibilité du créneau.",
+    "impact": "Un compte authentifié peut créer une réservation pour un créneau déjà passé et fausser les historiques de réservation.",
+    "reference": {
+      "id": "CWE-20",
+      "url": "https://cwe.mitre.org/data/definitions/20.html"
+    },
+    "recommendation": "Appliquer la règle temporelle dans la mise à jour SQL atomique, comme dans la liste publique. Adapter le message HTTP 409 pour couvrir les créneaux expirés autant que les créneaux complets.",
+    "suggested_fix": "const maj = db.prepare(\"UPDATE creneaux SET places_restantes = places_restantes - 1 WHERE id = ? AND places_restantes > 0 AND debut >= datetime('now')\")\n  .run(creneauId);",
+    "detected_by": [
+      "llm"
+    ],
+    "id": "SEC-004"
+  },
+  {
+    "axis": "security",
+    "title": "Le script d'initialisation crée systématiquement un compte de démonstration",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "medium",
+    "file": "scripts/initialiser.js",
+    "line_start": 12,
+    "line_end": 13,
+    "evidence": "db.prepare(\"INSERT OR IGNORE INTO nageurs (email, mot_de_passe) VALUES (?, ?)\")\n  .run(\"demo@tilleuls.example\", \"[REDACTED]\");",
+    "description": "L'initialisation documentée dans README.md:9–13 ajoute le compte sans option explicite ni garde d'environnement. Le commentaire de scripts/initialiser.js:1 documente un mot de passe de démonstration, et src/routes/auth.js:17–21 utilise le même stockage pour authentifier les comptes et délivrer les JWT. La correspondance du mot de passe documenté avec le hachage n'a pas été vérifiée. Le README indique que ce projet pédagogique ne doit pas être déployé.",
+    "impact": "Si le mot de passe documenté correspond au hachage et que l'instance est partagée, un utilisateur non autorisé pourrait accéder aux fonctions de réservation via le compte de démonstration.",
+    "reference": {
+      "id": "CWE-798",
+      "url": "https://cwe.mitre.org/data/definitions/798.html"
+    },
+    "recommendation": "Retirer la création du compte du script de schéma. Réserver les fixtures à un amorçage de test explicite, sur une base isolée. Supprimer le compte des instances partagées déjà initialisées.",
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ],
+    "id": "SEC-005"
+  },
+  {
+    "axis": "security",
+    "title": "Un jeton de réservation reste valide 30 jours et est lu depuis sessionStorage",
+    "severity": "minor",
+    "status": "confirmed",
+    "confidence": "high",
+    "file": "src/routes/auth.js",
+    "line_start": 20,
+    "line_end": 21,
+    "evidence": "    const jeton = jwt.sign({ id: nageur.id }, process.env.JWT_SECRET, { algorithm: \"HS256\", expiresIn: \"30d\" });\n    res.json({ jeton });",
+    "description": "Le client lit le JWT depuis sessionStorage et l'envoie comme jeton porteur (public/js/app.js:39–49). Le middleware vérifie sa signature et son expiration, mais ne consulte ni état de session ni mécanisme de révocation individuel (src/middleware/authentification.js:3–12). La fermeture de l'onglet ne rend pas un jeton déjà copié invalide. Aucune XSS permettant de lire ce stockage n'a été confirmée.",
+    "impact": "Un jeton divulgué peut être réutilisé pour réserver au nom du compte jusqu'à son expiration, soit jusqu'à 30 jours après son émission.",
+    "reference": null,
+    "recommendation": "Réduire la durée des jetons d'accès. Si une connexion persistante est nécessaire, utiliser un renouvellement révocable côté serveur. Si l'authentification passe par un cookie, le rendre HttpOnly, Secure et SameSite et vérifier la protection CSRF des routes d'écriture.",
+    "suggested_fix": "const jeton = jwt.sign({ id: nageur.id }, process.env.JWT_SECRET, { algorithm: \"HS256\", expiresIn: \"15m\" });",
+    "detected_by": [
+      "llm"
+    ],
+    "id": "SEC-006"
+  },
+  {
+    "axis": "security",
+    "title": "Le paramètre de tri peut provoquer une erreur SQL sur une route publique",
+    "severity": "minor",
+    "status": "confirmed",
+    "confidence": "high",
+    "file": "src/routes/creneaux.js",
+    "line_start": 6,
+    "line_end": 15,
+    "evidence": "const TRI = { date: \"debut\", bassin: \"bassin\", places: \"places_restantes\" };\nconst PAR_PAGE = 20;\n\nrouter.get(\"/\", function (req, res) {\n  const colonne = TRI[req.query.tri] || \"debut\";\n  const page = Math.max(0, parseInt(req.query.page, 10) || 0);\n  const creneaux = db\n    .prepare(`SELECT id, bassin, debut, fin, places_restantes FROM creneaux\n              WHERE debut >= datetime('now') ORDER BY ${colonne} LIMIT ? OFFSET ?`)\n    .all(PAR_PAGE, page * PAR_PAGE);",
+    "description": "La route est montée sans authentification dans src/server.js:29–31. La recherche du tri lit un objet JavaScript ordinaire sans vérifier que la propriété lui appartient. Une propriété héritée peut donc être retenue à la place d'un nom de colonne valide, ce qui fait échouer la préparation SQL. La vérification statique n'a pas établi que le client pouvait insérer du SQL arbitraire.",
+    "impact": "Une entrée invalide peut faire échouer une requête publique avec HTTP 500 et générer des erreurs évitables dans les journaux. Aucun impact sur l'ensemble du service n'est établi.",
+    "reference": {
+      "id": "CWE-20",
+      "url": "https://cwe.mitre.org/data/definitions/20.html"
+    },
+    "recommendation": "Vérifier que le paramètre est une chaîne et correspond à une propriété propre de la liste des tris autorisés avant de construire la requête.",
+    "suggested_fix": "const colonne = typeof req.query.tri === \"string\" && Object.hasOwn(TRI, req.query.tri)\n  ? TRI[req.query.tri]\n  : \"debut\";",
+    "detected_by": [
+      "llm"
+    ],
+    "id": "SEC-007"
+  },
+  {
+    "axis": "security",
+    "title": "Le temps de réponse de la connexion diffère selon l'existence du compte",
+    "severity": "minor",
+    "status": "confirmed",
+    "confidence": "high",
+    "file": "src/routes/auth.js",
+    "line_start": 17,
+    "line_end": 19,
+    "evidence": "    const nageur = parEmail.get(email.trim().toLowerCase());\n    const valide = nageur && (await bcrypt.compare(motDePasse, nageur.mot_de_passe));\n    if (!valide) return res.status(401).json({ erreur: \"Identifiants incorrects\" });",
+    "description": "Un compte absent et un mot de passe incorrect produisent le même statut et le même message, mais seul un compte existant déclenche la comparaison bcrypt. Le limiteur des lignes 8 et 11 réduit le nombre d'essais sans supprimer cette différence de traitement. La différence de latence observable n'a pas été mesurée.",
+    "impact": "Selon la latence et les conditions d'accès, des mesures répétées pourraient révéler si une adresse électronique possède un compte.",
+    "reference": null,
+    "recommendation": "Effectuer une comparaison bcrypt même quand le compte n'existe pas, contre un hachage factice valide de coût comparable, généré une seule fois. Conserver la réponse uniforme et le limiteur existant.",
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ],
+    "id": "SEC-008"
+  }
+]

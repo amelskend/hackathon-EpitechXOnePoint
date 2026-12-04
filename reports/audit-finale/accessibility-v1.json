@@ -1,0 +1,186 @@
+[
+  {
+    "axis": "accessibility",
+    "title": "Le champ de recherche n’a qu’un placeholder pour étiquette",
+    "severity": "minor",
+    "status": "confirmed",
+    "confidence": "high",
+    "file": "views/index.ejs",
+    "line_start": 9,
+    "line_end": 9,
+    "evidence": "    <input type=\"text\" name=\"ville\" value=\"<%= ville %>\" placeholder=\"Ville de départ\">",
+    "description": "L’indication « Ville de départ » figure uniquement dans le placeholder. Aucun libellé persistant n’est associé au champ.",
+    "impact": "Les personnes qui saisissent une ville ou retrouvent une valeur déjà renseignée ne voient plus l’indication sur le rôle du champ.",
+    "reference": {
+      "id": "WCAG 2.2 - 3.3.2 Étiquettes ou instructions (RGAA 11.1, 11.2)",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html"
+    },
+    "recommendation": "Associer au champ une étiquette visible « Ville de départ ».",
+    "suggested_fix": "<label for=\"ville\">Ville de départ</label>\n<input type=\"text\" id=\"ville\" name=\"ville\" value=\"<%= ville %>\">",
+    "detected_by": [
+      "llm"
+    ],
+    "id": "A11Y-001"
+  },
+  {
+    "axis": "accessibility",
+    "title": "La liste de filtres n’a pas d’étiquette",
+    "severity": "major",
+    "status": "confirmed",
+    "confidence": "high",
+    "file": "views/index.ejs",
+    "line_start": 10,
+    "line_end": 10,
+    "evidence": "    <select name=\"filtre\">",
+    "description": "Le menu de sélection n’a ni label associé, ni aria-label, ni aria-labelledby, ni title. Les options décrivent les choix, mais ne nomment pas le champ.",
+    "impact": "Une personne utilisant un lecteur d’écran peut entendre l’option sélectionnée sans savoir quel réglage elle modifie.",
+    "reference": {
+      "id": "WCAG 2.2 - 3.3.2 Étiquettes ou instructions (RGAA 11.1, 11.2)",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html"
+    },
+    "recommendation": "Ajouter une étiquette visible « Filtrer les trajets » et l’associer à la liste.",
+    "suggested_fix": "<label for=\"filtre\">Filtrer les trajets</label>\n<select id=\"filtre\" name=\"filtre\">",
+    "detected_by": [
+      "llm"
+    ],
+    "id": "A11Y-002"
+  },
+  {
+    "axis": "accessibility",
+    "title": "Les avatars de la liste de trajets n’ont pas d’attribut alt",
+    "severity": "major",
+    "status": "confirmed",
+    "confidence": "high",
+    "file": "views/index.ejs",
+    "line_start": 25,
+    "line_end": 25,
+    "evidence": "        <img src=\"/public/img/avatars/<%= t.avatar %>\" class=\"avatar\">",
+    "description": "L’image est générée sans attribut alt ni indication explicite qu’elle doit être ignorée. Le prénom du conducteur figure déjà dans les détails du trajet.",
+    "impact": "Le lecteur d’écran peut annoncer un nom de fichier ou une image sans fournir d’information utile.",
+    "reference": {
+      "id": "WCAG 2.2 - 1.1.1 Contenu non textuel (RGAA 1.1, 1.2)",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html"
+    },
+    "recommendation": "Ajouter alt=\"\" si l’avatar est décoratif. S’il apporte une information absente du texte adjacent, fournir une alternative qui restitue cette information.",
+    "suggested_fix": "<img src=\"/public/img/avatars/<%= t.avatar %>\" class=\"avatar\" alt=\"\">",
+    "detected_by": [
+      "llm"
+    ],
+    "id": "A11Y-003"
+  },
+  {
+    "axis": "accessibility",
+    "title": "La liste des trajets saute du niveau de titre h1 à h3",
+    "severity": "minor",
+    "status": "confirmed",
+    "confidence": "high",
+    "file": "views/index.ejs",
+    "line_start": 27,
+    "line_end": 27,
+    "evidence": "          <h3><%= t.depart %> → <%= t.arrivee %></h3>",
+    "description": "Lorsqu’au moins un trajet est affiché, son titre h3 succède au titre h1 de la page sans titre h2 intermédiaire. Le h2 « Se connecter » arrive après la liste.",
+    "impact": "La navigation par titres présente les trajets comme des sous-sections sans section parente de niveau 2.",
+    "reference": {
+      "id": "WCAG 2.2 - 1.3.1 Information et relations (RGAA 9.1, 11.1)",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html"
+    },
+    "recommendation": "Ajouter un h2 avant la liste, puis conserver les h3 pour les titres des trajets.",
+    "suggested_fix": "<h2>Trajets disponibles</h2>\n<ul class=\"trajets\">",
+    "detected_by": [
+      "llm"
+    ],
+    "id": "A11Y-004"
+  },
+  {
+    "axis": "accessibility",
+    "title": "La langue du document n’est pas déclarée",
+    "severity": "minor",
+    "status": "confirmed",
+    "confidence": "high",
+    "file": "views/partials/entete.ejs",
+    "line_start": 2,
+    "line_end": 2,
+    "evidence": "<html>",
+    "description": "La balise html de l’en-tête partagé par les deux vues ne porte pas d’attribut lang, alors que le contenu principal est en français.",
+    "impact": "Un lecteur d’écran peut prononcer le contenu avec les règles d’une autre langue.",
+    "reference": {
+      "id": "WCAG 2.2 - 3.1.1 Langue de la page (RGAA 8.3, 8.4)",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html"
+    },
+    "recommendation": "Déclarer le français sur la balise html de l’en-tête partagé.",
+    "suggested_fix": "<html lang=\"fr\">",
+    "detected_by": [
+      "llm"
+    ],
+    "id": "A11Y-005"
+  },
+  {
+    "axis": "accessibility",
+    "title": "Le lien de navigation vers l’accueil n’a pas d’intitulé",
+    "severity": "minor",
+    "status": "confirmed",
+    "confidence": "high",
+    "file": "views/partials/entete.ejs",
+    "line_start": 16,
+    "line_end": 16,
+    "evidence": "      <a href=\"/\"><i class=\"fa-solid fa-car\"></i></a>",
+    "description": "Le lien ne contient qu’une icône de voiture fournie par une police. Le balisage ne fournit aucun texte ni attribut donnant le nom de la destination.",
+    "impact": "Dans une liste de liens, une personne utilisant un lecteur d’écran ne peut pas identifier ce lien comme un accès à l’accueil.",
+    "reference": {
+      "id": "WCAG 2.2 - 2.4.4 Fonction du lien (selon le contexte) (RGAA 6.1, 6.2)",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html"
+    },
+    "recommendation": "Nommer le lien « Accueil » et masquer l’icône décorative aux technologies d’assistance.",
+    "suggested_fix": "<a href=\"/\" aria-label=\"Accueil\"><i class=\"fa-solid fa-car\" aria-hidden=\"true\"></i></a>",
+    "detected_by": [
+      "llm"
+    ],
+    "id": "A11Y-006"
+  },
+  {
+    "axis": "accessibility",
+    "title": "Le lien de navigation vers le compte n’a pas d’intitulé",
+    "severity": "minor",
+    "status": "confirmed",
+    "confidence": "high",
+    "file": "views/partials/entete.ejs",
+    "line_start": 17,
+    "line_end": 17,
+    "evidence": "      <a href=\"/compte\"><i class=\"fa-solid fa-user\"></i></a>",
+    "description": "Le lien ne contient qu’une icône de profil fournie par une police. Aucun texte ni attribut ne nomme la destination.",
+    "impact": "Une personne utilisant un lecteur d’écran ne peut pas identifier ce lien comme un accès à son compte.",
+    "reference": {
+      "id": "WCAG 2.2 - 2.4.4 Fonction du lien (selon le contexte) (RGAA 6.1, 6.2)",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html"
+    },
+    "recommendation": "Nommer le lien « Mon compte » et masquer l’icône décorative aux technologies d’assistance.",
+    "suggested_fix": "<a href=\"/compte\" aria-label=\"Mon compte\"><i class=\"fa-solid fa-user\" aria-hidden=\"true\"></i></a>",
+    "detected_by": [
+      "llm"
+    ],
+    "id": "A11Y-007"
+  },
+  {
+    "axis": "accessibility",
+    "title": "La carte intégrée n’a pas de titre",
+    "severity": "major",
+    "status": "confirmed",
+    "confidence": "high",
+    "file": "views/trajet.ejs",
+    "line_start": 16,
+    "line_end": 16,
+    "evidence": "  <iframe src=\"https://www.openstreetmap.org/export/embed.html?bbox=-1.66,48.10,-1.62,48.13\" width=\"100%\" height=\"300\"></iframe>",
+    "description": "L’iframe OpenStreetMap ne comporte pas d’attribut title pour identifier son contenu.",
+    "impact": "Une personne utilisant un lecteur d’écran peut rencontrer un cadre sans savoir qu’il contient une carte.",
+    "reference": {
+      "id": "WCAG 2.2 - 4.1.2 Nom, rôle et valeur (RGAA 7.1, 11.9)",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html"
+    },
+    "recommendation": "Ajouter à l’iframe un titre qui décrit la zone représentée.",
+    "suggested_fix": "<iframe title=\"Carte du secteur du campus de Beaulieu\" src=\"https://www.openstreetmap.org/export/embed.html?bbox=-1.66,48.10,-1.62,48.13\" width=\"100%\" height=\"300\"></iframe>",
+    "detected_by": [
+      "llm"
+    ],
+    "id": "A11Y-008"
+  }
+]
