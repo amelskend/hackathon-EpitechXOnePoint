@@ -24,7 +24,7 @@ Le jury du hackathon Onepoint × Epitech veut un **workflow autonome, génériqu
 | audit-05-piscine | Node/Express | **Évalué** |
 | audit-finale | Node/Express/EJS | **Évalué, prioritaire** |
 
-**Contraintes** : modèle local Ollama `qwen3.5:4b` via OpenCode, orchestration Python, rendu sur GitHub avant 17h00 le 04/12/2026.
+**Contraintes** : modèle configurable par axe (Ollama local ou OpenAI via OpenCode), analyse statique uniquement, lecture seule des dépôts cibles, protection des secrets et validation déterministe des résultats.
 
 ## 2. User stories et critères d'acceptation
 
@@ -112,7 +112,7 @@ Le jury du hackathon Onepoint × Epitech veut un **workflow autonome, génériqu
 - Audit manuel des dépôts évalués à la place des agents.
 - Estimations CO2 ou chiffres environnementaux non mesurés.
 - Preuve d'exploitabilité réelle d'une vulnérabilité.
-- Utilisation d'un modèle externe (GPT, Claude, etc.) : modèle local uniquement.
+- Utilisation de modèles ou services externes non autorisés.
 - Dépôt « 03 » (absent de l'annonce).
 - Rapport HTML ou tout autre bonus avant la livraison des deux rapports évalués.
 
