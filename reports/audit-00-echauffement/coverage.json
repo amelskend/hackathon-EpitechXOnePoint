@@ -1,0 +1,27 @@
+{
+  "analyzed": {
+    "green-it": [
+      "script.js",
+      "index.html",
+      "style.css"
+    ]
+  },
+  "skipped": [
+    {
+      "path": "img/devanture.png",
+      "ext": ".png",
+      "size": 4014138,
+      "reason": "binaire"
+    },
+    {
+      "path": "img/logo.png",
+      "ext": ".png",
+      "size": 793827,
+      "reason": "binaire"
+    }
+  ],
+  "limitations": [
+    "Validation des preuves non disponible"
+  ],
+  "errors": []
+}

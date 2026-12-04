@@ -1,0 +1,116 @@
+[
+  {
+    "axis": "green-it",
+    "title": "Boucle d'appel réseau répétée",
+    "evidence": "setInterval(rafraichirStatut, 1000);",
+    "description": "La fonction rafraichirStatut effectue un appel réseau (fetch) à chaque seconde via une boucle setInterval.",
+    "impact": "Génération excessive de requêtes HTTP inutiles et consommation inutile de bande passante.",
+    "recommendation": "Supprimer la boucle setInterval et charger les horaires uniquement au besoin ou lors du chargement initial.",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "script.js",
+    "line_start": 59,
+    "line_end": 60,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Redondance de traitement côté serveur",
+    "evidence": "function afficherHoraires() { const liste = document.getElementById(\"liste-horaires\"); liste.textContent = \"\"; HORAIRES.forEach(function (h) { const li = document.createElement(\"li\"); li.textContent = h.jour + \" : \" + h.heures; liste.appendChild(li); }); }",
+    "description": "La fonction afficherHoraires est appelée immédiatement à la ligne 57, créant une redondance avec le chargement initial de rafraichirStatut.",
+    "impact": "Traitement JavaScript inutile exécuté dès le chargement de la page sans valeur ajoutée immédiate.",
+    "recommendation": "Supprimer l'appel afficherHoraires() si les horaires sont déjà disponibles via JSON, ou inverser l'ordre d'exécution.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "script.js",
+    "line_start": 17,
+    "line_end": 25,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Injection potentielle dans l'URL",
+    "evidence": "// Message personnalisé : index.html?prenom=Camille const params = new URLSearchParams(window.location.search); const prenom = params.get(\"prenom\"); if (prenom) { document.getElementById(\"message-accueil\").innerHTML = \"Bonjour \" + prenom + \", ravi de vous revoir !\"; }",
+    "description": "L'utilisation directe de la valeur récupérée depuis l'URL dans le contenu HTML peut entraîner des injections XSS si le paramètre n'est pas validé.",
+    "impact": "Risque de sécurité accru en cas d'utilisateur malveillant fournissant un paramètre préjudiciable.",
+    "recommendation": "Valider et échapper les caractères spéciaux avant d'insérer la valeur dans le HTML.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "medium",
+    "file": "script.js",
+    "line_start": 9,
+    "line_end": 15,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Importation de jQuery via CDN",
+    "evidence": "<script src=\"https://code.jquery.com/jquery-3.7.1.js\"></script>",
+    "description": "L'utilisation de jQuery via un CDN ajoute une dépendance externe non nécessaire si le projet ne l'utilise pas explicitement, augmentant le poids des ressources et la surface d'attaque.",
+    "impact": "Augmentation du temps de chargement initial et exposition à des vulnérabilités tierces.",
+    "recommendation": "Supprimer jQuery si son utilisation n'est pas vérifiée dans script.js. Si nécessaire, utiliser une version minifiée ou locale.",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "index.html",
+    "line_start": 9,
+    "line_end": 10,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Importation de polices Google Fonts",
+    "evidence": "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Playfair+Display:wght@100..900&family=Lobster&family=Roboto:wght@100;300;400;500;700;900&display=swap\">",
+    "description": "L'importation de multiples polices avec une large gamme de poids (100 à 900) via Google Fonts génère un volume important de données à télécharger.",
+    "impact": "Augmentation significative du poids des ressources et du temps de chargement, surtout sur les connexions lentes.",
+    "recommendation": "Réduire le nombre de polices et limiter les poids utilisés pour ne garder que ceux essentiels au design.",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "index.html",
+    "line_start": 7,
+    "line_end": 8,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Script JavaScript externe non optimisé",
+    "evidence": "<script src=\"script.js\"></script>",
+    "description": "L'importation d'un fichier JavaScript externe peut entraîner un blocage du rendu initial (render-blocking) si le script n'est pas marqué comme asynchrone ou différé.",
+    "impact": "Retard dans l'affichage du contenu visible par l'utilisateur au chargement de la page.",
+    "recommendation": "Ajouter async ou defer à la balise <script> pour éviter le blocage du rendu.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "medium",
+    "file": "index.html",
+    "line_start": 64,
+    "line_end": 65,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  }
+]
