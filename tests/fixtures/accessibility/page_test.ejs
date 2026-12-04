@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!-- Fixture synthétique T08 : défauts volontaires, résultat attendu indiqué en fin de ligne. -->
+<html>                                                    <!-- 3.1.1 : pas de lang -->
+<head>
+  <meta charset="utf-8">
+  <title>   </title>                                      <!-- 2.4.2 : titre vide -->
+</head>
+<body>
+  <h1>Titre principal</h1>
+  <h3>Saut de niveau</h3>                                 <!-- 1.3.1 : h1 puis h3 -->
+  <img src="photo.jpg">                                   <!-- 1.1.1 : pas d'alt -->
+  <img src="deco.png" alt="">                             <!-- valide : image décorative -->
+  <img src="<%= user.avatar %>" alt="<%= user.name %>">   <!-- valide : alt dynamique EJS -->
+  <img src="banniere.png" alt="banniere.png">             <!-- 1.1.1 suspect : alt = nom de fichier -->
+  <% if (user) { %>
+  <label for="email">Email</label>                        <!-- 1.3.1 : for sans id correspondant -->
+  <input id="mail" type="email">                          <!-- pas de 3.3.2 : couvert par 1.3.1 -->
+  <% } %>
+  <input type="text" name="nom">                          <!-- 3.3.2 : sans étiquette -->
+  <input type="text" placeholder="Ville">                 <!-- 3.3.2 mineur : placeholder seul -->
+  <label>Code <input type="text" name="code"></label>     <!-- valide : label englobant -->
+  <input type="hidden" name="jeton">                      <!-- valide : champ caché -->
+  <button></button>                                       <!-- 4.1.2 : bouton vide -->
+  <button aria-label="Fermer"><svg></svg></button>        <!-- valide -->
+  <iframe src="carte.html"></iframe>                      <!-- 4.1.2 : iframe sans title -->
+  <div onclick="ouvrir()">Ouvrir</div>                    <!-- 2.1.1 : div cliquable -->
+  <a onclick="aller()">Aller</a>                          <!-- 2.1.1 : a sans href -->
+  <a href="/contact"></a>                                 <!-- 2.4.4 : lien vide -->
+  <a href="/promo">Cliquez ici</a>                        <!-- 2.4.4 suspect : texte vague -->
+  <a href="/aide" aria-label="Aide en ligne">ici</a>      <!-- valide : aria-label -->
+  <a href="/tarifs">Voir les tarifs</a>                   <!-- valide -->
+  <p class="faible">Texte peu contrasté</p>
+  <style>
+    .faible { color: #999999; background-color: #ffffff; }   /* 1.4.3 : 2.85:1 */
+    .ok { color: #000; background-color: #fff; }             /* valide : 21:1 */
+    .var { color: var(--texte); background: #fff; }          /* limitation : variable CSS */
+  </style>
+</body>
+</html>

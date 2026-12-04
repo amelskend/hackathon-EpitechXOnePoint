@@ -135,10 +135,10 @@
       "title": "Lien sans texte explicite",
       "wcag_level": "A",
       "rgaa_criteria": ["6.1", "6.2"],
-      "severity": "major",
+      "severity": "minor",
       "condition": [
-        "Lien <a href> sans aucun intitulé : pas de texte, pas d'aria-label, pas d'aria-labelledby, pas d'image avec alt non vide à l'intérieur. severity major.",
-        "Lien dont le seul texte est vague hors contexte (\"cliquez ici\", \"ici\", \"en savoir plus\", \"lire la suite\", \"lien\") sans aria-label ni title complémentaire. severity minor, status suspected."
+        "Lien <a href> sans aucun intitulé : pas de texte, pas d'aria-label, pas d'aria-labelledby, pas d'image avec alt non vide à l'intérieur. severity minor, status confirmed.",
+        "Lien dont le seul texte est exactement \"cliquez ici\", \"ici\", \"lire la suite\" ou \"en savoir plus\", sans aria-label ni title complémentaire. severity minor, status suspected. Liste volontairement courte pour limiter les faux positifs."
       ],
       "exceptions": [
         "Texte vague complété par aria-label, aria-labelledby ou un texte masqué visuellement : ce n'est pas un problème.",
