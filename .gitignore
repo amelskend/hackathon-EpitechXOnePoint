@@ -1,0 +1,13 @@
+# Clones des projets audites : contenu local uniquement.
+targets/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Editeurs et systemes
+.DS_Store
+Thumbs.db
