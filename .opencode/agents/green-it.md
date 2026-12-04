@@ -30,3 +30,8 @@ Ne signale qu'une fois un même problème.
 Un chargement différé ou à la demande est une bonne pratique, pas un défaut.
 N'affirme que des effets certains. En cas de doute, utilise "confidence": "low".
 Avant de dire qu'une bibliothèque est inutile, précise que son usage reste à vérifier.
+N'affirme que ce que les lignes citées montrent, et copie la preuve à l'identique.
+Si l'effet n'est pas observable ou si aucune action n'est nécessaire, ne crée aucun finding.
+Ignore la sécurité et les secrets. Ne recopie jamais une clé ou un jeton.
+La recommandation doit correspondre au type de ressource concerné.
+Regroupe en un seul finding les symptômes d'une même cause dans un fichier.

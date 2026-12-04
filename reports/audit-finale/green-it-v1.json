@@ -1,0 +1,326 @@
+[
+  {
+    "axis": "green-it",
+    "title": "Image trop lourd(e) : 1104 Ko",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "public/img/avatars/membre-1.png",
+    "line_start": null,
+    "line_end": null,
+    "evidence": "size_bytes: 1104901",
+    "description": "Taille mesurée : 1104901 octets, seuil retenu : 200000 octets. L'usage réel du fichier reste à vérifier.",
+    "impact": "Données transférées et temps de chargement plus élevés.",
+    "reference": {
+      "id": "RGESN-2024-poids-ressources",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "recommendation": "Redimensionner, compresser et utiliser WebP ou AVIF.",
+    "suggested_fix": null,
+    "detected_by": [
+      "python"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Image trop lourd(e) : 1278 Ko",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "public/img/avatars/membre-2.png",
+    "line_start": null,
+    "line_end": null,
+    "evidence": "size_bytes: 1278621",
+    "description": "Taille mesurée : 1278621 octets, seuil retenu : 200000 octets. L'usage réel du fichier reste à vérifier.",
+    "impact": "Données transférées et temps de chargement plus élevés.",
+    "reference": {
+      "id": "RGESN-2024-poids-ressources",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "recommendation": "Redimensionner, compresser et utiliser WebP ou AVIF.",
+    "suggested_fix": null,
+    "detected_by": [
+      "python"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Image trop lourd(e) : 860 Ko",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "public/img/avatars/membre-3.png",
+    "line_start": null,
+    "line_end": null,
+    "evidence": "size_bytes: 860522",
+    "description": "Taille mesurée : 860522 octets, seuil retenu : 200000 octets. L'usage réel du fichier reste à vérifier.",
+    "impact": "Données transférées et temps de chargement plus élevés.",
+    "reference": {
+      "id": "RGESN-2024-poids-ressources",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "recommendation": "Redimensionner, compresser et utiliser WebP ou AVIF.",
+    "suggested_fix": null,
+    "detected_by": [
+      "python"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Image trop lourd(e) : 3408 Ko",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "public/img/campus.png",
+    "line_start": null,
+    "line_end": null,
+    "evidence": "size_bytes: 3408485",
+    "description": "Taille mesurée : 3408485 octets, seuil retenu : 200000 octets. L'usage réel du fichier reste à vérifier.",
+    "impact": "Données transférées et temps de chargement plus élevés.",
+    "reference": {
+      "id": "RGESN-2024-poids-ressources",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "recommendation": "Redimensionner, compresser et utiliser WebP ou AVIF.",
+    "suggested_fix": null,
+    "detected_by": [
+      "python"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Boucle de rafraîchissement inutiles",
+    "evidence": "setInterval(function () { fetch(\"/api/places/\" + zonePlaces.dataset.trajet) .then(function (r) { return r.json(); }) .then(function (d) { var points = zonePlaces.querySelectorAll(\".place\"); points.forEach(function (p, i) { p.className = i < d.places ? \"place libre\" : \"place prise\"; }); }); }, 2000);",
+    "description": "La fonction setInterval déclenche une requête réseau toutes les 2 secondes pour rafraîchir l'état des places.",
+    "impact": "Génération excessive de trafic réseau et consommation inutile de ressources serveur.",
+    "recommendation": "Remplacer la boucle par un chargement à la demande ou mettre en place du polling asynchrone.",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "public/js/carte.js",
+    "line_start": 7,
+    "line_end": 14,
+    "reference": {
+      "id": "RGESN-2024-requetes",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Hachage du mot de passe avec SHA-1",
+    "evidence": "return crypto.createHash(\"sha1\").update(mdp).digest(\"hex\");",
+    "description": "Utilisation d'un algorithme de hachage obsolète et cryptographiquement faible (SHA-1) pour le stockage des mots de passe.",
+    "impact": "Exposition critique aux attaques par force brute et collision, compromettant la sécurité des utilisateurs.",
+    "recommendation": "Remplacer SHA-1 par un algorithme adapté au hachage de mot de passe comme bcrypt, scrypt ou Argon2.",
+    "severity": "critical",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "routes/compte.js",
+    "line_start": 8,
+    "line_end": 9,
+    "reference": {
+      "id": "RGESN-2024-poids-ressources",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Requête réseau par trajet dans une boucle",
+    "evidence": "for (const trajet of liste) { trajet.position = await coordonnees(trajet.depart); trajet.dateLisible = moment(trajet.date).format(\"dddd D MMMM [à] HH[h]mm\"); }",
+    "description": "Chaque trajet récupère des coordonnées via une requête réseau externe, multipliant le coût de latence par le nombre d'éléments.",
+    "impact": "Latence accrue et consommation excessive de bande passante pour chaque utilisateur.",
+    "recommendation": "Implémenter un appel unique aux API de géocodage ou utiliser des données pré-calculées.",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "routes/trajets.js",
+    "line_start": 25,
+    "line_end": 28,
+    "reference": {
+      "id": "RGESN-2024-requetes",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Évaluation dynamique du filtre",
+    "evidence": "liste = lignes.filter(function (trajet) { return eval(req.query.filtre); });",
+    "description": "L'utilisation de l'évaluation dynamique (`eval`) sur les requêtes utilisateur introduit des risques et une complexité de traitement inutile.",
+    "impact": "Risque de sécurité potentiel et traitement CPU non optimisé pour un filtrage simple.",
+    "recommendation": "Remplacer `eval` par une validation stricte ou une expression régulière sécurisée.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "medium",
+    "file": "routes/trajets.js",
+    "line_start": 23,
+    "line_end": 24,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Traitement côté serveur des commentaires",
+    "evidence": "db.all(\"SELECT * FROM commentaires WHERE trajet_id = ?\", [trajet.id], function (err2, commentaires) { res.render(\"trajet\", { trajet, commentaires: commentaires || [] }); });",
+    "description": "La récupération des commentaires est effectuée à chaque rendu de la page, même si le contenu ne change pas souvent.",
+    "impact": "Surcharge inutile du serveur et des bases de données lors de visites répétées.",
+    "recommendation": "Mettre en place un cache pour les données statiques comme les commentaires.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "routes/trajets.js",
+    "line_start": 38,
+    "line_end": 40,
+    "reference": {
+      "id": "RGESN-2024-requetes",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Image sans dimensions ni format optimisé",
+    "evidence": "<img src=\"/public/img/campus.png\" alt=\"Parking du campus de Beaulieu au petit matin\">",
+    "description": "L'image est chargée en PNG sans attributs width/height définis.",
+    "impact": "Le navigateur doit calculer les dimensions et le format lourd peut augmenter le poids initial.",
+    "recommendation": "Ajouter des dimensions (width/height) et convertir vers WebP ou AVIF.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "views/index.ejs",
+    "line_start": 4,
+    "line_end": 5,
+    "reference": {
+      "id": "RGESN-2024-poids-ressources",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Images sans dimensions ni format optimisé",
+    "evidence": "<img src=\"/public/img/avatars/<%= t.avatar %>\" class=\"avatar\">",
+    "description": "Les avatars sont chargés sans dimensions ni format optimisé.",
+    "impact": "Le navigateur doit calculer les dimensions et le format peut être lourd.",
+    "recommendation": "Ajouter des dimensions (width/height) et convertir vers WebP ou AVIF.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "views/index.ejs",
+    "line_start": 25,
+    "line_end": 26,
+    "reference": {
+      "id": "RGESN-2024-poids-ressources",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Polices tierces non vérifiées",
+    "evidence": "<link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.css\">",
+    "description": "Le chargement de la bibliothèque Font Awesome est présent mais son utilité réelle dans le projet n'a pas été vérifiée.",
+    "impact": "Charge potentiellement inutile des polices si les icônes ne sont pas utilisées.",
+    "recommendation": "Vérifier l'utilisation des classes FontAwesome avant d'ajouter un finding.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "low",
+    "file": "views/partials/entete.ejs",
+    "line_start": 8,
+    "line_end": 8,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Images sans dimensions définies",
+    "evidence": "<img src=\"/public/img/logo.svg\" alt=\"Covoit'Campus, accueil\"",
+    "description": "L'image logo manque des attributs width et height, ce qui peut entraîner un rendu incorrect ou une surcharge de calcul.",
+    "impact": "Le navigateur doit estimer les dimensions, potentiellement inefficace pour le rendu initial.",
+    "recommendation": "Ajouter les attributs width=\"150\" height=\"36\" comme dans la ligne suivante.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "medium",
+    "file": "views/partials/entete.ejs",
+    "line_start": 14,
+    "line_end": 14,
+    "reference": {
+      "id": "RGESN-2024-poids-ressources",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Script tiers potentiellement superflu",
+    "evidence": "<script src=\"/public/js/carte.js\"></script>",
+    "description": "Le script carte.js est chargé dans le pied de page sans indication d'usage spécifique sur cette section.",
+    "impact": "Charge inutile si la carte n'est pas nécessaire au bas de page.",
+    "recommendation": "Vérifier l'utilité du script sur ce contexte avant de le charger.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "medium",
+    "file": "views/partials/pied.ejs",
+    "line_start": 4,
+    "line_end": 4,
+    "reference": {
+      "id": "RGESN-2024-ressources-tierces",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Image sans dimensions définies",
+    "evidence": "<iframe src=\"https://www.openstreetmap.org/export/embed.html?bbox=-1.66,48.10,-1.62,48.13\" width=\"100%\" height=\"300\"></iframe>",
+    "description": "L'image dans l'iframe n'a pas de dimensions explicites (width/height) définies dans le code source.",
+    "impact": "Le navigateur doit calculer les dimensions dynamiquement, ce qui peut entraîner un reflow et une perte d'énergie.",
+    "recommendation": "Ajouter des attributs width et height explicites pour éviter le recalcul dynamique.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "views/trajet.ejs",
+    "line_start": 16,
+    "line_end": 16,
+    "reference": {
+      "id": "RGESN-2024-poids-ressources",
+      "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf"
+    },
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  }
+]

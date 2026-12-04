@@ -1,0 +1,113 @@
+{
+  "model": "qwen3.5:4b",
+  "tools": [
+    "llm",
+    "python"
+  ],
+  "axes": {
+    "security": {
+      "status": "not_run",
+      "analyzed_files": [],
+      "limitations": [],
+      "errors": [
+        "Axe Sécurité non lancé : aucun résultat transmis au reporter."
+      ],
+      "not_applicable": null,
+      "findings": {
+        "confirmed": 0,
+        "suspected": 0
+      }
+    },
+    "accessibility": {
+      "status": "not_run",
+      "analyzed_files": [],
+      "limitations": [],
+      "errors": [
+        "Axe Accessibilité non lancé : aucun résultat transmis au reporter."
+      ],
+      "not_applicable": null,
+      "findings": {
+        "confirmed": 0,
+        "suspected": 0
+      }
+    },
+    "green-it": {
+      "status": "analyzed",
+      "analyzed_files": [
+        "public/js/app.js",
+        "scripts/initialiser.js",
+        "src/db.js",
+        "src/middleware/authentification.js",
+        "src/routes/auth.js",
+        "src/routes/creneaux.js",
+        "src/server.js",
+        "tests/creneaux.test.js",
+        "public/index.html",
+        "public/mentions.html",
+        "public/css/style.css"
+      ],
+      "limitations": [],
+      "errors": [],
+      "not_applicable": null,
+      "findings": {
+        "confirmed": 0,
+        "suspected": 6
+      }
+    }
+  },
+  "excluded": [],
+  "limitations": [
+    "OpenCode non utilisé (trop lent) : appel direct à Ollama en local",
+    "Validation des preuves non disponible : findings non vérifiés"
+  ],
+  "errors": [],
+  "repo": "audit-05-piscine",
+  "commit": "27b258a3daf1f6840b40080934cf1983cc44e8e6",
+  "generated_at": "2026-12-04T14:20:15+00:00",
+  "counts": {
+    "critical": {
+      "security": {
+        "confirmed": 0,
+        "suspected": 0
+      },
+      "accessibility": {
+        "confirmed": 0,
+        "suspected": 0
+      },
+      "green-it": {
+        "confirmed": 0,
+        "suspected": 0
+      }
+    },
+    "major": {
+      "security": {
+        "confirmed": 0,
+        "suspected": 0
+      },
+      "accessibility": {
+        "confirmed": 0,
+        "suspected": 0
+      },
+      "green-it": {
+        "confirmed": 0,
+        "suspected": 2
+      }
+    },
+    "minor": {
+      "security": {
+        "confirmed": 0,
+        "suspected": 0
+      },
+      "accessibility": {
+        "confirmed": 0,
+        "suspected": 0
+      },
+      "green-it": {
+        "confirmed": 0,
+        "suspected": 4
+      }
+    }
+  },
+  "rejected": null,
+  "rejected_by_reason": {}
+}
