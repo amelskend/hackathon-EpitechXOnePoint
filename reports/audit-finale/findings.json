@@ -1,0 +1,306 @@
+[
+  {
+    "axis": "green-it",
+    "title": "Boucle d'appel réseau répétitive",
+    "evidence": "setInterval(function () { fetch(\"/api/places/\" + zonePlaces.dataset.trajet).then(function (r) { return r.json(); }).then(function (d) { var points = zonePlaces.querySelectorAll(\".place\"); points.forEach(function (p, i) { p.className = i < d.places ? \"place libre\" : \"place prise\"; }); }); });",
+    "description": "Le script appelle l'API toutes les 2 secondes pour mettre à jour l'état des places, générant un trafic réseau inutile et une surcharge serveur.",
+    "impact": "Augmentation de la consommation énergétique due aux requêtes réseau inutiles et latence accrue pour l'utilisateur.",
+    "recommendation": "Remplacer l'intervalle par un événement au clic ou une mise à jour déclenchée uniquement lors d'une modification détectée côté serveur.",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "public/js/carte.js",
+    "line_start": 7,
+    "line_end": 14,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Redondance de traitement client",
+    "evidence": "var points = zonePlaces.querySelectorAll(\".place\"); points.forEach(function (p, i) { p.className = i < d.places ? \"place libre\" : \"place prise\"; });",
+    "description": "Le code récupère et trie les éléments manuellement en fonction de l'index pour appliquer des classes CSS, ce qui est inefficace par rapport à une mise à jour directe via un framework.",
+    "impact": "Traitement CPU inutile côté client lors de chaque rafraîchissement.",
+    "recommendation": "Utiliser le DOM API natif ou un framework pour mapper directement les données aux éléments sans tri manuel.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "public/js/carte.js",
+    "line_start": 11,
+    "line_end": 13,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Rechargement complet après réservation",
+    "evidence": "fetch(\"/api/reserver/\" + id, { method: \"POST\" }).then(function () { location.reload(); });",
+    "description": "Le rechargement de la page après une réservation est coûteux en ressources et perturbe l'expérience utilisateur.",
+    "impact": "Consommation énergétique élevée lors d'une action ponctuelle et risque de perte de contexte pour l'utilisateur.",
+    "recommendation": "Mettre à jour uniquement les éléments concernés (DOM) ou afficher un message de confirmation sans recharger la page.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "public/js/carte.js",
+    "line_start": 18,
+    "line_end": 19,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Utilisation d'un algorithme de hachage cryptographique obsolète",
+    "evidence": "return crypto.createHash(\"sha1\").update(mdp).digest(\"hex\");",
+    "description": "Le code utilise SHA-1 pour hacher les mots de passe, un algorithme considéré comme cryptographiquement obsolète et vulnérable aux attaques par collision.",
+    "impact": "Exposition des mots de passe utilisateurs à des risques de compromission et violation de la confidentialité.",
+    "recommendation": "Remplacer immédiatement SHA-1 par bcrypt, scrypt ou Argon2 pour le hachage des mots de passe.",
+    "severity": "critical",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "routes/compte.js",
+    "line_start": 8,
+    "line_end": 9,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Évaluation dynamique de code dangereuse",
+    "evidence": "liste = lignes.filter(function (trajet) { return eval(req.query.filtre); });",
+    "description": "L'utilisation de l'évaluation dynamique (`eval`) sur les entrées utilisateur permet l'exécution arbitraire de code.",
+    "impact": "Vulnérabilité critique aux attaques par injection de code, potentiellement exploitable pour accéder ou modifier des données sensibles.",
+    "recommendation": "Remplacer `eval` par une validation stricte des expressions SQL ou une logique de filtrage sécurisée sans exécution dynamique.",
+    "severity": "critical",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "routes/trajets.js",
+    "line_start": 23,
+    "line_end": 24,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Boucle d'appels réseau non optimisée",
+    "evidence": "for (const trajet of liste) { trajet.position = await coordonnees(trajet.depart); ... }",
+    "description": "La fonction `coordonnees` est appelée séquentiellement dans une boucle pour chaque trajet, créant des appels réseau imbriqués.",
+    "impact": "Latence accrue et consommation excessive de ressources serveur lors du traitement d'une liste de trajets.",
+    "recommendation": "Utiliser un appel asynchrone parallèle (ex: `Promise.all`) pour récupérer les coordonnées simultanément.",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "routes/trajets.js",
+    "line_start": 25,
+    "line_end": 28,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Image statique non optimisée",
+    "evidence": "<img src=\"/public/img/campus.png\" alt=\"Parking du campus de Beaulieu au petit matin\">",
+    "description": "L'image 'campus.png' est chargée en format PNG sans indication d'optimisation (WebP/AVIF) ni de compression explicite.",
+    "impact": "Augmentation du poids des ressources et temps de chargement.",
+    "recommendation": "Convertir l'image en format WebP ou AVIF et utiliser les attributs width/height.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "views/index.ejs",
+    "line_start": 4,
+    "line_end": 4,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Image dynamique non optimisée",
+    "evidence": "<img src=\"/public/img/avatars/<%= t.avatar %>\" class=\"avatar\">",
+    "description": "Les images d'avatar sont chargées sans format optimisé ni dimensions prédéfinies.",
+    "impact": "Poids inutile des ressources et risque de rechargement si les dimensions ne correspondent pas à l'affichage.",
+    "recommendation": "Utiliser le format WebP et définir les attributs width/height pour chaque avatar.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "views/index.ejs",
+    "line_start": 25,
+    "line_end": 25,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Inclusion partielle non optimisée",
+    "evidence": "<%- include(\"partials/entete\") %>",
+    "description": "L'inclusion du fichier 'partials/entete' peut contenir des scripts ou polices tiers non analysés ici.",
+    "impact": "Risque de chargement de ressources superflues via le fichier inclus.",
+    "recommendation": "Auditer le contenu de 'partials/entete' pour identifier et éliminer les scripts/polices inutiles.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "medium",
+    "file": "views/index.ejs",
+    "line_start": 1,
+    "line_end": 43,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Importation de polices tierces non essentielles",
+    "evidence": "<link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.css\">",
+    "description": "L'utilisation de la bibliothèque Font Awesome via CDN ajoute un poids inutile au chargement initial si les icônes ne sont pas critiques pour le rendu visuel immédiat.",
+    "impact": "Augmentation du temps de chargement et consommation des ressources réseau.",
+    "recommendation": "Évaluer si ces icônes peuvent être remplacées par des caractères Unicode ou une solution plus légère, ou charger uniquement les icônes nécessaires.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "views/partials/entete.ejs",
+    "line_start": 8,
+    "line_end": 9,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Importation de scripts tiers non essentiels",
+    "evidence": "<script src=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.js\"></script>",
+    "description": "Le script Leaflet est chargé dans le `<head>`, ce qui bloque le rendu du document avant que la carte ne soit prête.",
+    "impact": "Retard de l'affichage des éléments critiques et augmentation du poids initial.",
+    "recommendation": "Déplacer l'importation du script vers le corps (`<body>`) ou utiliser une version asynchrone pour éviter le blocage.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "views/partials/entete.ejs",
+    "line_start": 10,
+    "line_end": 10,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Importation de CSS tiers non essentiels",
+    "evidence": "<link rel=\"stylesheet\" href=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.css\">",
+    "description": "Le CSS de Leaflet est chargé dans le `<head>`, ce qui peut ralentir le premier rendu du page.",
+    "impact": "Augmentation du temps de chargement initial et consommation des ressources réseau.",
+    "recommendation": "Décaler le chargement du CSS vers le corps ou utiliser une technique de préchargement si la carte est indispensable au début.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "views/partials/entete.ejs",
+    "line_start": 7,
+    "line_end": 7,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Script tiers non optimisé dans le pied de page",
+    "evidence": "<script src=\"/public/js/carte.js\"></script>",
+    "description": "Un script externe est chargé dans le footer, ce qui peut ralentir le chargement initial de la page.",
+    "impact": "Augmentation du temps de chargement et consommation inutile de bande passante pour un élément non critique.",
+    "recommendation": "Évaluer si le script est nécessaire dans le footer et envisager son chargement différé ou asynchrone.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "views/partials/pied.ejs",
+    "line_start": 4,
+    "line_end": 4,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Image sans attribut alt vide",
+    "evidence": "<img src=\"/public/img/avatars/<%= trajet.avatar %>\" alt=\"\" class=\"avatar-grand\">",
+    "description": "L'attribut alt est vide, ce qui peut nuire à l'accessibilité et au référencement.",
+    "impact": "Faible impact sur la performance mais risque d'exclusion des outils d'accessibilité.",
+    "recommendation": "Ajouter un texte alternatif descriptif ou supprimer l'image si elle n'est pas essentielle.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "high",
+    "file": "views/trajet.ejs",
+    "line_start": 4,
+    "line_end": 4,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Script externe non identifié",
+    "evidence": "<a href=\"#\" class=\"bouton\" onclick=\"reserver(<%= trajet.id %>); return false;\">Réserver</a>",
+    "description": "L'événement onclick appelle une fonction 'reserver' non définie dans le fichier, suggérant un script externe ou manquant.",
+    "impact": "Le script peut être superflu si la logique est gérée côté serveur ou via AJAX sans cet événement inline.",
+    "recommendation": "Vérifier l'existence du script 'reserver' et déplacer la logique hors de l'événement onclick pour éviter le rechargement de page.",
+    "severity": "major",
+    "status": "suspected",
+    "confidence": "low",
+    "file": "views/trajet.ejs",
+    "line_start": 14,
+    "line_end": 14,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  },
+  {
+    "axis": "green-it",
+    "title": "Iframe externe potentiellement superflu",
+    "evidence": "<iframe src=\"https://www.openstreetmap.org/export/embed.html?bbox=-1.66,48.10,-1.62,48.13\" width=\"100%\" height=\"300\"></iframe>",
+    "description": "L'iframe charge une page externe (OpenStreetMap) qui peut entraîner des requêtes réseau supplémentaires et un temps de chargement.",
+    "impact": "Augmentation légère du poids des ressources et latence due au chargement d'une page externe.",
+    "recommendation": "Utiliser une API de cartes plus légère ou afficher les coordonnées directement si possible.",
+    "severity": "minor",
+    "status": "suspected",
+    "confidence": "medium",
+    "file": "views/trajet.ejs",
+    "line_start": 16,
+    "line_end": 16,
+    "reference": null,
+    "suggested_fix": null,
+    "detected_by": [
+      "llm"
+    ]
+  }
+]
